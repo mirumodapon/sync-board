@@ -15,15 +15,17 @@ for (const app of listApps()) {
   console.log(`collect: ${app.name} -> ${dest.replace(ROOT + '/', '')}`)
 }
 
-let commit = 'unknown'
-try {
-  commit = execSync('git rev-parse --short HEAD', {
-    cwd: ROOT,
-    stdio: ['ignore', 'pipe', 'ignore'],
-  })
-    .toString()
-    .trim()
-} catch {}
+// Docker builds have no .git: they pass the commit as a build argument instead.
+let commit = process.env.SYNC_BOARD_COMMIT || 'unknown'
+if (!process.env.SYNC_BOARD_COMMIT)
+  try {
+    commit = execSync('git rev-parse --short HEAD', {
+      cwd: ROOT,
+      stdio: ['ignore', 'pipe', 'ignore'],
+    })
+      .toString()
+      .trim()
+  } catch {}
 const pkg = (await import(join(ROOT, 'package.json'), { with: { type: 'json' } })).default as {
   version: string
 }

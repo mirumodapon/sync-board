@@ -1,0 +1,20 @@
+services:
+  sync-board:
+    build:
+      context: .
+      # args:
+      #   SYNC_BOARD_COMMIT: abc1234
+    image: sync-board:latest
+    ports:
+      - '3000:3000'
+    environment:
+      PORT: '3000'
+      LOG_LEVEL: info
+      # Behind a reverse proxy (Nginx, Caddy, Traefik):
+      # TRUST_PROXY: 'true'
+    volumes:
+      - data:/data
+    restart: unless-stopped
+
+volumes:
+  data: {}

@@ -22,6 +22,7 @@ function sidebar(prefix: string, zh: boolean): DefaultTheme.Sidebar {
     {
       text: t('部署', 'Deployment'),
       items: [
+        { text: t('Docker', 'Docker'), link: `${prefix}/deploy/docker` },
         { text: t('本機執行與建置', 'Run & build'), link: `${prefix}/deploy/local` },
         { text: t('區網與 HTTPS', 'LAN & HTTPS'), link: `${prefix}/deploy/lan` },
         { text: t('純前端版本', 'Frontend only'), link: `${prefix}/deploy/static` },
@@ -80,6 +81,7 @@ function nav(prefix: string, zh: boolean): DefaultTheme.NavItem[] {
       text: t('部署', 'Deploy'),
       activeMatch: `^${prefix}/deploy/`,
       items: [
+        { text: t('Docker', 'Docker'), link: `${prefix}/deploy/docker` },
         { text: t('本機執行與建置', 'Run & build'), link: `${prefix}/deploy/local` },
         { text: t('區網與 HTTPS', 'LAN & HTTPS'), link: `${prefix}/deploy/lan` },
         { text: t('純前端版本', 'Frontend only'), link: `${prefix}/deploy/static` },
