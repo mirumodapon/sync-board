@@ -1,5 +1,5 @@
 import { render } from 'preact'
-import { useMemo, useState } from 'preact/hooks'
+import { useEffect, useMemo, useState } from 'preact/hooks'
 import { DEFAULT_BOARD_THEME } from '@sync-board/theme'
 import {
   BoardEngine,
@@ -11,7 +11,9 @@ import {
 } from '@sync-board/core'
 import { appliedLocale, extraMessages, useT } from '../i18n.ts'
 import { displayId } from '../prefs.ts'
-import { match, route } from '../router.ts'
+import { match, navigate, route } from '../router.ts'
+import { createSoloBoard } from '../solo/local-transport.ts'
+import { SoloBoard } from '../solo/SoloBoard.tsx'
 import { EngineTransport } from '../sync/engine-transport.ts'
 import { SocketTransport } from '../sync/socket-transport.ts'
 import type { Transport } from '../sync/transport.ts'
@@ -23,14 +25,6 @@ export interface BoardAppOptions {
   Layout: LayoutComponent
   /** Layout-specific strings, merged over the shared dictionaries. */
   messages?: Partial<Record<Locale, Dict>>
-  /** Solo routes (#/solo/:id); provided by the solo-mode module. */
-  solo?: (props: {
-    boardId: string
-    panel: boolean
-    meta: LayoutMeta
-    Layout: LayoutComponent
-    transparent: boolean
-  }) => preact.JSX.Element
 }
 
 function OnlineBoard({
@@ -46,12 +40,27 @@ function OnlineBoard({
     () => new SocketTransport({ roomCode: code, displayId, layoutId: opts.meta.id }),
     [code],
   )
+  useEffect(() => () => transport.close(), [transport])
+  // After 30 s without the server, the shell offers to continue here, offline.
+  const goSolo = async () => {
+    const state = transport.state.value
+    if (!state) return
+    const boardId = await createSoloBoard({
+      sportId: state.sportId,
+      layoutId: opts.meta.id,
+      locale: state.settings.locale.value,
+      theme: state.settings.theme.value,
+      fromState: state,
+    })
+    navigate(`/solo/${boardId}`, { replace: true })
+  }
   return (
     <BoardShell
       transport={transport}
       meta={opts.meta}
       Layout={opts.Layout}
       transparent={transparent}
+      onGoSolo={() => void goSolo()}
     />
   )
 }
@@ -122,14 +131,17 @@ function App({ opts }: { opts: BoardAppOptions }) {
   let m: Record<string, string> | null
   if ((m = match('/r/:code', path)))
     return <OnlineBoard key={m.code} code={m.code!} opts={opts} transparent={transparent} />
-  if ((m = match('/solo/:id', path)) && opts.solo)
-    return opts.solo({
-      boardId: m.id!,
-      panel: query.get('panel') === '1',
-      meta: opts.meta,
-      Layout: opts.Layout,
-      transparent,
-    })
+  if ((m = match('/solo/:id', path)))
+    return (
+      <SoloBoard
+        key={m.id}
+        boardId={m.id!}
+        panel={query.get('panel') === '1'}
+        meta={opts.meta}
+        Layout={opts.Layout}
+        transparent={transparent}
+      />
+    )
   if (match('/preview', path)) return <PreviewBoard opts={opts} transparent={transparent} />
   return <Landing meta={opts.meta} />
 }
