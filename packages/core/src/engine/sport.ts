@@ -1,0 +1,63 @@
+import type * as v from 'valibot'
+import type { MessageRef } from '../i18n/types.ts'
+import type { TimerOps } from '../timer/ops.ts'
+import type { TimerState } from '../timer/types.ts'
+import type { CommittedAction } from '../types/action.ts'
+import type { BoardState } from '../types/board.ts'
+import type { ControlSchema, ShortcutDef } from '../types/controls.ts'
+import type { EpochMs } from '../types/common.ts'
+
+export interface ReduceContext {
+  /** = action.at. Reducers must never read the clock themselves. */
+  now: EpochMs
+  timers: TimerOps
+}
+
+export interface ActionSpec<P = any, S = any> {
+  schema: v.GenericSchema<unknown, P>
+  /** Default true. */
+  undoable?: boolean
+  /** Only the server / solo host may dispatch it (e.g. timer.expire). */
+  system?: boolean
+  describe?: (payload: P, state: BoardState<S>) => MessageRef
+}
+
+export interface SportPreset<O> {
+  id: string
+  label: MessageRef
+  options: Partial<O>
+}
+
+/** A sport's state must carry the options it was created with (used by "new game"). */
+export interface SportStateBase<O> {
+  options: O
+}
+
+export interface SportDefinition<S extends SportStateBase<O> = any, O = any> {
+  id: string
+  /** Bump when S changes shape; provide migrate(). */
+  version: number
+  teams: boolean
+  /** Tabler icon component name, e.g. "IconBallBasketball". */
+  icon: string
+  optionsSchema: v.GenericSchema<unknown, O>
+  defaultOptions: O
+  presets?: SportPreset<O>[]
+  /** layoutId suggested when creating a board */
+  defaultLayout: string
+  createInitialState(options: O): { sport: S; timers: Record<string, TimerState> }
+  actions: Record<string, ActionSpec<any, S>>
+  /** Pure: no Date.now / Math.random, no mutation. Return `state` itself when nothing changes. */
+  reduce(state: BoardState<S>, action: CommittedAction, ctx: ReduceContext): BoardState<S>
+  /** React to a timer reaching zero (e.g. end of period). */
+  onTimerExpire?(state: BoardState<S>, timerId: string, ctx: ReduceContext): BoardState<S>
+  migrate?(state: BoardState<unknown>, fromVersion: number): BoardState<S>
+  controls: ControlSchema<S>
+  shortcuts: ShortcutDef<S>[]
+}
+
+export function defineSport<S extends SportStateBase<O>, O>(
+  def: SportDefinition<S, O>,
+): SportDefinition<S, O> {
+  return def
+}
