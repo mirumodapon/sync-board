@@ -1,0 +1,57 @@
+@import 'tailwindcss';
+@import '@sync-board/theme/tailwind.css';
+@source '../../../packages/ui/src';
+
+.vb-grid {
+  --fs: var(--sb-font-scale, 1);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  grid-template-areas: 'home center away';
+  align-items: center;
+  gap: 3cqmin;
+}
+.vb-home {
+  grid-area: home;
+}
+.vb-away {
+  grid-area: away;
+}
+.vb-center {
+  grid-area: center;
+}
+.vb-name {
+  font-size: calc(6cqmin * var(--fs));
+}
+.vb-score {
+  font-size: calc(min(28cqw, 52cqh) * var(--fs));
+}
+.vb-serve {
+  font-size: calc(7cqmin * var(--fs));
+}
+.vb-meta {
+  font-size: calc(3.6cqmin * var(--fs));
+}
+.vb-status {
+  font-size: calc(5cqmin * var(--fs));
+}
+.vb-history {
+  font-size: calc(4.5cqmin * var(--fs));
+}
+
+@container (orientation: portrait) {
+  .vb-grid {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto auto;
+    grid-template-areas:
+      'center center'
+      'home away';
+    align-content: space-evenly;
+  }
+  .vb-score {
+    font-size: calc(min(36cqw, 30cqh) * var(--fs));
+  }
+  .vb-history {
+    flex-direction: row;
+    gap: 3cqmin;
+  }
+}
