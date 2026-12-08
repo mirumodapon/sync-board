@@ -72,7 +72,7 @@ export function TimerControl({ item, state, clock, label, run }: TimerControlPro
         onRun={toggle}
       >
         {running ? <IconPlayerPause size={32} /> : <IconPlayerPlay size={32} />}
-        {t(running ? 'common.pause' : timer.accumulatedMs === 0 ? 'common.start' : 'common.resume')}
+        {t(running ? 'common.pause' : 'common.start')}
       </GuardedButton>
       {item.adjust && (
         <div
