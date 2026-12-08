@@ -1,0 +1,56 @@
+import { defineConfig, type DefaultTheme } from 'vitepress'
+
+function sidebar(prefix: string, zh: boolean): DefaultTheme.Sidebar {
+  const t = (a: string, b: string) => (zh ? a : b)
+  return [
+    {
+      text: t('使用說明', 'Guide'),
+      items: [{ text: t('快速開始', 'Getting started'), link: `${prefix}/guide/getting-started` }],
+    },
+    {
+      text: t('部署', 'Deployment'),
+      items: [{ text: t('本機執行與建置', 'Run & build'), link: `${prefix}/deploy/local` }],
+    },
+    {
+      text: t('開發者指南', 'Developer guide'),
+      items: [
+        { text: t('Monorepo 結構', 'Monorepo layout'), link: `${prefix}/dev/monorepo` },
+        { text: t('Commit 規範', 'Commit convention'), link: `${prefix}/dev/commit-convention` },
+      ],
+    },
+  ]
+}
+
+export default defineConfig({
+  title: 'Sync Board',
+  base: '/docs/',
+  cleanUrls: false,
+  lastUpdated: false,
+  head: [['link', { rel: 'icon', href: '/icons/favicon.svg' }]],
+  themeConfig: {
+    search: { provider: 'local' },
+  },
+  locales: {
+    root: {
+      label: '繁體中文',
+      lang: 'zh-TW',
+      description: '可遠端操作的電子看板',
+      themeConfig: {
+        nav: [{ text: '回到 Sync Board', link: '/', target: '_self' }],
+        sidebar: sidebar('', true),
+        outline: { label: '本頁內容' },
+        docFooter: { prev: '上一頁', next: '下一頁' },
+      },
+    },
+    en: {
+      label: 'English',
+      lang: 'en',
+      link: '/en/',
+      description: 'Remote-controlled scoreboards',
+      themeConfig: {
+        nav: [{ text: 'Open Sync Board', link: '/', target: '_self' }],
+        sidebar: sidebar('/en', false),
+      },
+    },
+  },
+})
