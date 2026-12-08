@@ -19,6 +19,7 @@ Table tennis uses **rally scoring** with 11-point games. The board works out who
 ## Controls
 
 - **+1** adds a point, **−1** corrects a mistake (the serve moves back with it).
+- Each side's **games** can be corrected with −/+ (e.g. when picking up a match already under way).
 - When a game is won the +1 buttons are disabled and the board shows "Game over"; **hold** "Next game" to start the next one.
 - When the match is over the board shows "Match over"; **hold** "New match" to start again. Team settings are kept.
 

@@ -12,11 +12,15 @@ function sidebar(prefix: string, zh: boolean): DefaultTheme.Sidebar {
         { text: t('排球', 'Volleyball'), link: `${prefix}/guide/volleyball` },
         { text: t('羽球', 'Badminton'), link: `${prefix}/guide/badminton` },
         { text: t('桌球', 'Table tennis'), link: `${prefix}/guide/table-tennis` },
+        { text: t('單機模式與安裝', 'Offline & install'), link: `${prefix}/guide/offline` },
       ],
     },
     {
       text: t('部署', 'Deployment'),
-      items: [{ text: t('本機執行與建置', 'Run & build'), link: `${prefix}/deploy/local` }],
+      items: [
+        { text: t('本機執行與建置', 'Run & build'), link: `${prefix}/deploy/local` },
+        { text: t('區網與 HTTPS', 'LAN & HTTPS'), link: `${prefix}/deploy/lan` },
+      ],
     },
     {
       text: t('開發者指南', 'Developer guide'),
