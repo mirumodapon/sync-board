@@ -47,9 +47,8 @@ export default {
   },
   home: {
     categories: {
-      timing: 'Timing',
+      general: 'General',
       sports: 'Sports',
-      other: 'Other',
     },
     more: 'More',
     joinHint: 'Enter a room code or return to a recent room',

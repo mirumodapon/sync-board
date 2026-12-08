@@ -5,9 +5,11 @@ import { timer } from './timer/index.ts'
 import { volleyball } from './volleyball/index.ts'
 import { badminton } from './badminton/index.ts'
 import { tabletennis } from './tabletennis/index.ts'
+import { scoreboard } from './scoreboard/index.ts'
 
 export const sports: Record<string, SportDefinition> = {
   timer,
+  scoreboard,
   basketball,
   volleyball,
   badminton,

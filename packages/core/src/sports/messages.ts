@@ -4,6 +4,7 @@ import timer from './timer/i18n.ts'
 import volleyball from './volleyball/i18n.ts'
 import badminton from './badminton/i18n.ts'
 import tabletennis from './tabletennis/i18n.ts'
+import scoreboard from './scoreboard/i18n.ts'
 
 export const sportMessages = {
   timer,
@@ -11,4 +12,5 @@ export const sportMessages = {
   volleyball,
   badminton,
   tabletennis,
+  scoreboard,
 }

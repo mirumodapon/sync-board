@@ -39,7 +39,7 @@ export const timer = defineSport<TimerSportState, TimerOptions>({
   version: 1,
   teams: false,
   icon: 'IconClock',
-  category: 'timing',
+  category: 'general',
   defaultLayout: 'timer-classic',
   optionsSchema: v.object({
     direction: v.picklist(['up', 'down']),

@@ -45,9 +45,8 @@ export default {
   },
   home: {
     categories: {
-      timing: '計時',
+      general: '一般',
       sports: '運動',
-      other: '其他',
     },
     more: '更多',
     joinHint: '輸入房間代碼，或回到最近的房間',
