@@ -12,6 +12,7 @@ import {
 import { Clock } from '../components/Clock.tsx'
 import { useT } from '../i18n.ts'
 import type { ClockSource } from '../sync/clock.ts'
+import { Select } from '../components/Select.tsx'
 import { GuardedButton } from './HoldButton.tsx'
 
 type TimerItem = Extract<ControlItem, { kind: 'timer' }>
@@ -129,29 +130,22 @@ export function TimerControl({ item, state, clock, label, run }: TimerControlPro
           </button>
         )}
         {item.presets && (
-          <select
-            class="select flex-1"
+          <Select
+            class="flex-1"
+            label={t('timer.presets')}
+            placeholder={t('timer.presets')}
             value=""
-            aria-label={t('timer.presets')}
-            onChange={(e) => {
-              const ms = Number((e.currentTarget as HTMLSelectElement).value)
-              if (ms)
-                run({
-                  type: 'timer.configure',
-                  payload: { id, direction: timer.direction, durationMs: ms },
-                })
-              ;(e.currentTarget as HTMLSelectElement).value = ''
-            }}
-          >
-            <option value="" disabled>
-              {t('timer.presets')}
-            </option>
-            {item.presets.map((ms) => (
-              <option key={ms} value={ms}>
-                {formatClock(ms, { direction: 'up' })}
-              </option>
-            ))}
-          </select>
+            options={item.presets.map((ms) => ({
+              value: String(ms),
+              label: formatClock(ms, { direction: 'up' }),
+            }))}
+            onChange={(v) =>
+              run({
+                type: 'timer.configure',
+                payload: { id, direction: timer.direction, durationMs: Number(v) },
+              })
+            }
+          />
         )}
         {item.allowReset && (
           <GuardedButton

@@ -14,6 +14,7 @@ import { useTicker } from '../hooks.ts'
 import { useT } from '../i18n.ts'
 import { NamedIcon } from '../icons.tsx'
 import type { ClockSource } from '../sync/clock.ts'
+import { Select } from '../components/Select.tsx'
 import { GuardedButton } from './HoldButton.tsx'
 import { TimerControl } from './TimerControl.tsx'
 import { readableOn, resolveLabel, teamName, text } from './util.ts'
@@ -130,19 +131,14 @@ function Item({
     case 'select': {
       const options = typeof item.options === 'function' ? item.options(ctx) : item.options
       return (
-        <label class="select w-full">
-          <span class="label">{label}</span>
-          <select
-            value={item.value(ctx)}
-            onChange={(e) => run(item.action((e.currentTarget as HTMLSelectElement).value, ctx))}
-          >
-            {options.map((o) => (
-              <option key={o.value} value={o.value}>
-                {text(o.label, t)}
-              </option>
-            ))}
-          </select>
-        </label>
+        <Select
+          class="w-full"
+          label={label}
+          inlineLabel
+          value={item.value(ctx)}
+          options={options.map((o) => ({ value: o.value, label: text(o.label, t) }))}
+          onChange={(v) => run(item.action(v, ctx))}
+        />
       )
     }
     case 'value':

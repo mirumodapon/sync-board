@@ -1,27 +1,44 @@
 import { IconPalette } from '@tabler/icons-preact'
 import { themes, type ThemeId } from '@sync-board/theme'
+import { Select } from './Select.tsx'
 
 export interface ThemeSwitchProps {
   value: ThemeId
   onChange: (id: ThemeId) => void
   label?: string
+  size?: 'sm' | 'md'
+  class?: string
 }
 
-export function ThemeSwitch({ value, onChange, label = 'Theme' }: ThemeSwitchProps) {
+/** Theme picker; each option shows a swatch of the theme's background and accent. */
+export function ThemeSwitch({
+  value,
+  onChange,
+  label = 'Theme',
+  size = 'sm',
+  class: cls,
+}: ThemeSwitchProps) {
   return (
-    <label class="select select-sm w-auto">
-      <IconPalette size={18} aria-hidden="true" />
-      <span class="sr-only">{label}</span>
-      <select
-        value={value}
-        onChange={(e) => onChange((e.currentTarget as HTMLSelectElement).value as ThemeId)}
-      >
-        {themes.map((t) => (
-          <option key={t.id} value={t.id}>
-            {t.name}
-          </option>
-        ))}
-      </select>
-    </label>
+    <Select
+      size={size}
+      label={label}
+      {...(cls ? { class: cls } : {})}
+      icon={<IconPalette size={18} aria-hidden="true" />}
+      value={value}
+      options={themes.map((t) => ({
+        value: t.id as ThemeId,
+        label: t.name,
+        icon: (
+          <span
+            class="inline-flex rounded-sm overflow-hidden border border-base-300 shrink-0"
+            aria-hidden="true"
+          >
+            <span class="size-3" style={{ background: t.base }} />
+            <span class="size-3" style={{ background: t.board.accent }} />
+          </span>
+        ),
+      }))}
+      onChange={onChange}
+    />
   )
 }

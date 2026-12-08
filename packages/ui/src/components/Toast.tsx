@@ -1,4 +1,5 @@
 import { signal } from '@preact/signals'
+import { DialogHost } from './Dialog.tsx'
 
 export interface ToastItem {
   id: number
@@ -26,33 +27,37 @@ export function dismiss(id: number) {
   toasts.value = toasts.value.filter((t) => t.id !== id)
 }
 
+/** Toasts and dialogs; every page renders it once. */
 export function Toasts() {
   return (
-    <div
-      class="toast toast-top toast-center z-50 w-max max-w-[90vw]"
-      role="status"
-      aria-live="polite"
-    >
-      {toasts.value.map((t) => (
-        <div
-          key={t.id}
-          class={`alert ${t.kind === 'error' ? 'alert-error' : t.kind === 'success' ? 'alert-success' : 'alert-info'} shadow-lg`}
-        >
-          <span>{t.text}</span>
-          {t.action && (
-            <button
-              type="button"
-              class="btn btn-sm"
-              onClick={() => {
-                t.action!.run()
-                dismiss(t.id)
-              }}
-            >
-              {t.action.label}
-            </button>
-          )}
-        </div>
-      ))}
-    </div>
+    <>
+      <DialogHost />
+      <div
+        class="toast toast-top toast-center z-50 w-max max-w-[90vw]"
+        role="status"
+        aria-live="polite"
+      >
+        {toasts.value.map((t) => (
+          <div
+            key={t.id}
+            class={`alert ${t.kind === 'error' ? 'alert-error' : t.kind === 'success' ? 'alert-success' : 'alert-info'} shadow-lg`}
+          >
+            <span>{t.text}</span>
+            {t.action && (
+              <button
+                type="button"
+                class="btn btn-sm"
+                onClick={() => {
+                  t.action!.run()
+                  dismiss(t.id)
+                }}
+              >
+                {t.action.label}
+              </button>
+            )}
+          </div>
+        ))}
+      </div>
+    </>
   )
 }

@@ -1,7 +1,8 @@
 import { IconLanguage } from '@tabler/icons-preact'
-import type { Locale } from '@sync-board/core'
+import { LOCALES, type Locale } from '@sync-board/core'
+import { Select } from './Select.tsx'
 
-const NAMES: Record<Locale, string> = { 'zh-TW': '繁體中文', en: 'English' }
+export const LOCALE_NAMES: Record<Locale, string> = { 'zh-TW': '繁體中文', en: 'English' }
 
 export function LanguageSwitch({
   value,
@@ -13,19 +14,13 @@ export function LanguageSwitch({
   label?: string
 }) {
   return (
-    <label class="select select-sm w-auto">
-      <IconLanguage size={18} aria-hidden="true" />
-      <span class="sr-only">{label}</span>
-      <select
-        value={value}
-        onChange={(e) => onChange((e.currentTarget as HTMLSelectElement).value as Locale)}
-      >
-        {(Object.keys(NAMES) as Locale[]).map((l) => (
-          <option key={l} value={l}>
-            {NAMES[l]}
-          </option>
-        ))}
-      </select>
-    </label>
+    <Select
+      size="sm"
+      label={label}
+      icon={<IconLanguage size={18} aria-hidden="true" />}
+      value={value}
+      options={LOCALES.map((l) => ({ value: l, label: LOCALE_NAMES[l] }))}
+      onChange={onChange}
+    />
   )
 }
