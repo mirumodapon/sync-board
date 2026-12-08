@@ -9,12 +9,25 @@ const layoutId = v.pipe(v.string(), v.regex(/^[a-z0-9-]{1,60}$/))
 export const password = v.pipe(v.string(), v.minLength(4), v.maxLength(32))
 const actionInput = v.object({ type: v.pipe(v.string(), v.maxLength(40)), payload: v.unknown() })
 
+const teamInfo = v.object({
+  name: v.pipe(v.string(), v.maxLength(32)),
+  shortName: v.pipe(v.string(), v.maxLength(4)),
+  color: v.pipe(v.string(), v.regex(/^#[0-9a-f]{6}$/i)),
+})
+
 export const schemas = {
   ping: v.object({ t0: v.number() }),
   create: v.object({
     sportId: v.pipe(v.string(), v.maxLength(40)),
     options: v.optional(v.unknown()),
-    teams: v.optional(v.unknown()),
+    teams: v.optional(
+      v.partial(
+        v.object({
+          home: v.partial(teamInfo),
+          away: v.partial(teamInfo),
+        }),
+      ),
+    ),
     locale: v.picklist(LOCALES),
     theme: v.pipe(v.string(), v.regex(/^[a-z0-9-]{1,40}$/)),
     password: v.optional(v.union([v.literal(''), password])),

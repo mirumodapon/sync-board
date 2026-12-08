@@ -1,0 +1,214 @@
+import { describe, expect, it } from 'vite-plus/test'
+import { BoardEngine } from '../../engine/engine.ts'
+import { createTranslator } from '../../i18n/translate.ts'
+import { displayMsAt, isRunning } from '../../timer/math.ts'
+import type { Actor } from '../../types/action.ts'
+import type { BoardState } from '../../types/board.ts'
+import { basketball, inBonus, type BasketballOptions, type BasketballState } from './index.ts'
+
+const actor: Actor = { kind: 'client', clientId: 'c1', name: 'A', role: 'controller' }
+
+function game(preset = 'fiba', at = 0) {
+  const options = {
+    ...basketball.defaultOptions,
+    ...basketball.presets!.find((p) => p.id === preset)!.options,
+  }
+  const e = BoardEngine.create({
+    boardId: 'b',
+    sportId: 'basketball',
+    options,
+    locale: 'en',
+    theme: 'catppuccin-mocha',
+    at,
+  })
+  const run = (type: string, payload: unknown, when: number) => {
+    const r = e.dispatch({ type, payload }, { at: when, actor })
+    if (!r.ok) throw new Error(`${type}: ${r.code}`)
+    return r
+  }
+  const s = () => e.state as BoardState<BasketballState>
+  return { e, run, s }
+}
+
+describe('basketball', () => {
+  it('starts with FIBA defaults', () => {
+    const { s } = game()
+    expect(s().sport).toMatchObject({
+      period: 1,
+      score: { home: 0, away: 0 },
+      timeoutsLeft: { home: 2, away: 2 },
+      possession: null,
+    })
+    expect(s().timers.game!.durationMs).toBe(600_000)
+    expect(s().timers.shot!.durationMs).toBe(24_000)
+  })
+
+  it('scores, never below zero', () => {
+    const { run, s } = game()
+    run('score.add', { side: 'home', points: 3 }, 1)
+    run('score.add', { side: 'away', points: 2 }, 2)
+    run('score.add', { side: 'home', points: -1 }, 3)
+    expect(s().sport.score).toEqual({ home: 2, away: 2 })
+    const r = run('score.add', { side: 'home', points: -3 }, 4)
+    expect(s().sport.score.home).toBe(0)
+    expect(r.changed).toBe(true)
+    expect(run('score.add', { side: 'home', points: -1 }, 5).changed).toBe(false)
+  })
+
+  it('rejects invalid payloads', () => {
+    const { e } = game()
+    expect(
+      e.dispatch({ type: 'score.add', payload: { side: 'home', points: 0 } }, { at: 1, actor }).ok,
+    ).toBe(false)
+    expect(
+      e.dispatch({ type: 'score.add', payload: { side: 'nobody', points: 2 } }, { at: 1, actor })
+        .ok,
+    ).toBe(false)
+  })
+
+  it('counts team fouls and signals the bonus from the 4th (5th is penalised)', () => {
+    const { run, s } = game()
+    for (let i = 0; i < 4; i++) run('foul.add', { side: 'away', delta: 1 }, i + 1)
+    expect(s().sport.teamFouls.away).toBe(4)
+    expect(inBonus(s().sport, 'away')).toBe(true)
+    expect(inBonus(s().sport, 'home')).toBe(false)
+    run('foul.add', { side: 'away', delta: -1 }, 10)
+    expect(inBonus(s().sport, 'away')).toBe(false)
+  })
+
+  it('a timeout stops both clocks and uses one timeout', () => {
+    const { run, s } = game()
+    run('timer.start', { ids: ['game', 'shot'] }, 0)
+    run('timeout.take', { side: 'home' }, 5_000)
+    expect(isRunning(s().timers.game!)).toBe(false)
+    expect(isRunning(s().timers.shot!)).toBe(false)
+    expect(displayMsAt(s().timers.game!, 99_000)).toBe(595_000)
+    expect(s().sport.timeoutsLeft.home).toBe(1)
+    run('timeout.take', { side: 'home' }, 6_000)
+    expect(run('timeout.take', { side: 'home' }, 7_000).changed).toBe(false)
+  })
+
+  it('shot clock resets to 24 / 14 and keeps running only during live play', () => {
+    const { run, s } = game()
+    run('shot.reset', { ms: 14_000 }, 0)
+    expect(displayMsAt(s().timers.shot!, 50_000)).toBe(14_000)
+    expect(isRunning(s().timers.shot!)).toBe(false)
+    run('timer.start', { ids: ['game', 'shot'] }, 1_000)
+    run('shot.reset', { ms: 24_000 }, 5_000)
+    expect(isRunning(s().timers.shot!)).toBe(true)
+    expect(displayMsAt(s().timers.shot!, 6_000)).toBe(23_000)
+  })
+
+  it('shot clock expiry does not stop the game clock (decision Q12)', () => {
+    const { e, run, s } = game()
+    run('timer.start', { ids: ['game', 'shot'] }, 0)
+    e.expireDue(30_000)
+    expect(s().timers.shot!.expiredAt).toBe(24_000)
+    expect(isRunning(s().timers.game!)).toBe(true)
+    expect(displayMsAt(s().timers.game!, 30_000)).toBe(570_000)
+  })
+
+  it('optionally stops the game clock on shot clock expiry', () => {
+    const options: BasketballOptions = {
+      ...basketball.defaultOptions,
+      shotClockExpiryStopsGameClock: true,
+    }
+    const e = BoardEngine.create({
+      boardId: 'b',
+      sportId: 'basketball',
+      options,
+      locale: 'en',
+      theme: 'x',
+      at: 0,
+    })
+    e.dispatch({ type: 'timer.start', payload: { ids: ['game', 'shot'] } }, { at: 0, actor })
+    e.expireDue(30_000)
+    expect(isRunning(e.state.timers.game!)).toBe(false)
+    expect(displayMsAt(e.state.timers.game!, 30_000)).toBe(576_000)
+  })
+
+  it('game clock expiry ends the period and stops the shot clock', () => {
+    const { e, run, s } = game()
+    run('timer.set', { id: 'game', ms: 10_000 }, 0)
+    run('timer.start', { ids: ['game', 'shot'] }, 0)
+    e.expireDue(11_000)
+    expect(s().sport.phase).toBe('break')
+    expect(isRunning(s().timers.shot!)).toBe(false)
+    expect(displayMsAt(s().timers.shot!, 20_000)).toBe(14_000)
+  })
+
+  it('moves through periods: fouls reset, timeouts refill for the second half, overtime', () => {
+    const { run, s } = game()
+    run('foul.add', { side: 'home', delta: 1 }, 1)
+    run('timeout.take', { side: 'home' }, 2)
+    run('period.next', {}, 3)
+    expect(s().sport).toMatchObject({
+      period: 2,
+      teamFouls: { home: 0, away: 0 },
+      timeoutsLeft: { home: 1, away: 2 },
+    })
+    run('period.next', {}, 4)
+    expect(s().sport.timeoutsLeft).toEqual({ home: 3, away: 3 })
+    run('period.next', {}, 5)
+    run('foul.add', { side: 'away', delta: 1 }, 6)
+    run('period.next', {}, 7)
+    expect(s().sport.period).toBe(5)
+    expect(s().timers.game!.durationMs).toBe(300_000)
+    expect(s().sport.teamFouls.away).toBe(1) // overtime continues the 4th period's fouls
+    expect(s().sport.timeoutsLeft).toEqual({ home: 1, away: 1 })
+  })
+
+  it('declares the game final when the last period ends with a winner', () => {
+    const { e, run, s } = game()
+    for (let i = 0; i < 3; i++) run('period.next', {}, i)
+    run('score.add', { side: 'home', points: 2 }, 10)
+    run('timer.start', { ids: ['game'] }, 100)
+    e.expireDue(700_000)
+    expect(s().sport.phase).toBe('final')
+  })
+
+  it('3x3 preset: one period, 12-second shot clock, no overtime clock', () => {
+    const { run, s } = game('threeByThree')
+    expect(s().timers.shot!.durationMs).toBe(12_000)
+    expect(s().sport.options.pointValues).toEqual([1, 2])
+    expect(run('period.next', {}, 1).changed).toBe(false)
+  })
+
+  it('NBA preset uses per-game timeouts that carry over halftime', () => {
+    const { run, s } = game('nba')
+    expect(s().sport.timeoutsLeft.home).toBe(7)
+    run('timeout.take', { side: 'home' }, 1)
+    run('period.next', {}, 2)
+    run('period.next', {}, 3)
+    expect(s().sport.timeoutsLeft.home).toBe(6)
+  })
+
+  it('possession arrow and its history description', () => {
+    const { e, run, s } = game()
+    run('team.update', { side: 'away', patch: { name: 'Tigers' } }, 1)
+    run('possession.set', { side: 'away' }, 2)
+    expect(s().sport.possession).toBe('away')
+    const t = createTranslator('en')
+    expect(t.ref(e.history(1)[0]!.description!)).toBe('Possession → Tigers')
+    run('score.add', { side: 'home', points: 3 }, 3)
+    expect(t.ref(e.history(1)[0]!.description!)).toBe('Home +3')
+  })
+
+  it('undo of an old score keeps the running clock', () => {
+    const { e, run, s } = game()
+    run('score.add', { side: 'home', points: 2 }, 0)
+    run('timer.start', { ids: ['game', 'shot'] }, 1_000)
+    run('score.add', { side: 'away', points: 3 }, 2_000)
+    // undo the away basket while the clock runs
+    e.undo(5_000)
+    expect(s().sport.score).toEqual({ home: 2, away: 0 })
+    expect(isRunning(s().timers.game!)).toBe(true)
+    expect(displayMsAt(s().timers.game!, 6_000)).toBe(595_000)
+  })
+
+  it('every shortcut key maps to one definition', () => {
+    const keys = basketball.shortcuts.flatMap((d) => (d.hidden ? d.keys : []))
+    const first = (k: string) => basketball.shortcuts.find((d) => d.keys.includes(k))!
+    for (const k of keys) expect(first(k).hidden).toBe(true)
+  })
+})
