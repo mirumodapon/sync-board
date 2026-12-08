@@ -14,6 +14,8 @@ import {
   type SocketTransport,
 } from '@sync-board/ui'
 
+import { TeamsEditor } from './TeamEditor.tsx'
+
 const LOCALE_NAMES: Record<Locale, string> = { 'zh-TW': '繁體中文', en: 'English' }
 
 export function SettingsTab({
@@ -50,6 +52,16 @@ export function SettingsTab({
           onBlur={() => setClientName(name.trim())}
         />
       </fieldset>
+
+      {state.teams && (
+        <fieldset class="fieldset bg-base-200 rounded-box p-4" disabled={!canEdit}>
+          <legend class="fieldset-legend">{t('settings.teams')}</legend>
+          <TeamsEditor
+            teams={state.teams}
+            onChange={(side, patch) => run({ type: 'team.update', payload: { side, patch } })}
+          />
+        </fieldset>
+      )}
 
       <fieldset class="fieldset bg-base-200 rounded-box p-4 gap-3" disabled={!canEdit}>
         <legend class="fieldset-legend">{t('settings.displays')}</legend>

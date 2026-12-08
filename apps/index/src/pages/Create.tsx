@@ -1,7 +1,13 @@
 import { IconArrowLeft, IconLoader2 } from '@tabler/icons-preact'
 import { useEffect, useState } from 'preact/hooks'
 import { DEFAULT_BOARD_THEME } from '@sync-board/theme'
-import { getSport, type RoomCreateRes } from '@sync-board/core'
+import {
+  DEFAULT_TEAMS,
+  getSport,
+  type RoomCreateRes,
+  type TeamInfo,
+  type TeamSide,
+} from '@sync-board/core'
 import {
   NamedIcon,
   appliedLocale,
@@ -16,6 +22,7 @@ import {
   useT,
 } from '@sync-board/ui'
 import { TopBar } from '../TopBar.tsx'
+import { TeamsEditor } from './TeamEditor.tsx'
 
 export function Create({ sportId }: { sportId: string }) {
   const t = useT()
@@ -23,6 +30,7 @@ export function Create({ sportId }: { sportId: string }) {
   const [preset, setPreset] = useState(sport?.presets?.[0]?.id ?? '')
   const [layoutId, setLayoutId] = useState(sport?.defaultLayout ?? '')
   const [password, setPassword] = useState('')
+  const [teams, setTeams] = useState<Record<TeamSide, TeamInfo>>(DEFAULT_TEAMS)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   useEffect(() => void loadLayouts(), [])
@@ -40,6 +48,7 @@ export function Create({ sportId }: { sportId: string }) {
     const res = await lobbyRequest<RoomCreateRes>('room:create', {
       sportId,
       options,
+      ...(sport.teams ? { teams } : {}),
       locale: appliedLocale.value,
       theme: DEFAULT_BOARD_THEME,
       password: password.trim(),
@@ -107,6 +116,18 @@ export function Create({ sportId }: { sportId: string }) {
                   </option>
                 ))}
               </select>
+            </fieldset>
+          )}
+
+          {sport.teams && (
+            <fieldset class="fieldset">
+              <legend class="fieldset-legend">{t('create.teams')}</legend>
+              <TeamsEditor
+                teams={teams}
+                onChange={(side, patch) =>
+                  setTeams({ ...teams, [side]: { ...teams[side], ...patch } })
+                }
+              />
             </fieldset>
           )}
 

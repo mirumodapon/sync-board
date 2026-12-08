@@ -35,7 +35,7 @@ import { ShareTab } from './ShareTab.tsx'
 type Tab = 'control' | 'share' | 'history' | 'settings'
 
 /** Actions that get an undo toast. */
-const DESTRUCTIVE = /(^|\.)(reset|set|configure)$/
+const DESTRUCTIVE = /(^|\.)reset$|^timer\.(set|configure)$|^mode\.set$|^period\.next$/
 
 export function Room({ code }: { code: string }) {
   const t = useT()
