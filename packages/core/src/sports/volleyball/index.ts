@@ -59,6 +59,7 @@ export const volleyball = defineSport<VolleyballState, VolleyballOptions>({
   version: 1,
   teams: true,
   icon: 'IconBallVolleyball',
+  category: 'sports',
   defaultLayout: 'volleyball-classic',
   optionsSchema: v.object({
     setsToWin: v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(5)),

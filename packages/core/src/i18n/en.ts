@@ -46,6 +46,16 @@ export default {
     latency: 'Latency {ms} ms',
   },
   home: {
+    categories: {
+      timing: 'Timing',
+      sports: 'Sports',
+      other: 'Other',
+    },
+    more: 'More',
+    joinHint: 'Enter a room code or return to a recent room',
+    pairHint: 'Use this device as a board: pair it with a code',
+    docsHint: 'How to use and deploy Sync Board',
+    noRecent: 'No recent rooms yet',
     createBoard: 'Create a board',
     joinRoom: 'Join a room',
     asDisplay: 'Use as display',

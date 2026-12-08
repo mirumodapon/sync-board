@@ -19,6 +19,7 @@ export const __id__ = defineSport<__Name__State, __Name__Options>({
   version: 1,
   teams: true,
   icon: 'IconScoreboard',
+  category: 'other',
   defaultLayout: '__id__-classic',
   optionsSchema: v.object({
     pointsToWin: v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(999)),

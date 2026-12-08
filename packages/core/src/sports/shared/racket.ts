@@ -89,6 +89,7 @@ export function defineRacketSport({
     version: 1,
     teams: true,
     icon,
+    category: 'sports',
     defaultLayout,
     optionsSchema: v.object({
       pointsToWin: v.pipe(v.number(), v.integer(), v.minValue(5), v.maxValue(50)),

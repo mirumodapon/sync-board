@@ -22,6 +22,10 @@ export interface ActionSpec<P = any, S = any> {
   describe?: (payload: P, state: BoardState<S>) => MessageRef
 }
 
+/** Home-page groups, in display order. */
+export const SPORT_CATEGORIES = ['timing', 'sports', 'other'] as const
+export type SportCategory = (typeof SPORT_CATEGORIES)[number]
+
 export interface SportPreset<O> {
   id: string
   label: MessageRef
@@ -40,6 +44,8 @@ export interface SportDefinition<S extends SportStateBase<O> = any, O = any> {
   teams: boolean
   /** Tabler icon component name, e.g. "IconBallBasketball". */
   icon: string
+  /** Group on the home page. */
+  category: SportCategory
   optionsSchema: v.GenericSchema<unknown, O>
   defaultOptions: O
   presets?: SportPreset<O>[]

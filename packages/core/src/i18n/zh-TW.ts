@@ -44,6 +44,16 @@ export default {
     latency: '延遲 {ms} ms',
   },
   home: {
+    categories: {
+      timing: '計時',
+      sports: '運動',
+      other: '其他',
+    },
+    more: '更多',
+    joinHint: '輸入房間代碼，或回到最近的房間',
+    pairHint: '讓這台裝置當作看板，掃描或輸入配對碼',
+    docsHint: '操作方式與部署說明',
+    noRecent: '還沒有最近的房間',
     createBoard: '建立看板',
     joinRoom: '加入房間',
     asDisplay: '當作顯示端',

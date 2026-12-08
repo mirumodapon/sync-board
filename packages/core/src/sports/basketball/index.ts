@@ -311,6 +311,7 @@ export const basketball = defineSport<BasketballState, BasketballOptions>({
   version: 1,
   teams: true,
   icon: 'IconBallBasketball',
+  category: 'sports',
   defaultLayout: 'basketball-classic',
   optionsSchema,
   defaultOptions: FIBA,

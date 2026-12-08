@@ -1,21 +1,55 @@
 import {
   IconBook,
+  IconChevronRight,
   IconDeviceTv,
   IconLogin2,
   IconPlugConnectedX,
-  IconPlus,
-  IconTrash,
   IconWifiOff,
 } from '@tabler/icons-preact'
+import type { ComponentChildren } from 'preact'
 import { useEffect, useState } from 'preact/hooks'
-import { SPORT_IDS, getSport } from '@sync-board/core'
-import { NamedIcon, forgetRoom, lobbySocket, navigate, recentRooms, useT } from '@sync-board/ui'
+import { SPORT_CATEGORIES, SPORT_IDS, getSport } from '@sync-board/core'
+import { NamedIcon, lobbySocket, recentRooms, useT } from '@sync-board/ui'
 import { TopBar } from '../TopBar.tsx'
+
+function Entry({
+  href,
+  icon,
+  title,
+  hint,
+  badge,
+}: {
+  href: string
+  icon: ComponentChildren
+  title: string
+  hint: string
+  badge?: number
+}) {
+  return (
+    <li>
+      <a
+        href={href}
+        class="flex items-center gap-3 rounded-box p-3 hover:bg-base-200 transition-colors"
+      >
+        <span class="grid place-items-center size-10 rounded-field bg-base-200 shrink-0">
+          {icon}
+        </span>
+        <span class="flex-1 min-w-0">
+          <span class="flex items-center gap-2 font-semibold">
+            {title}
+            {badge ? <span class="badge badge-sm badge-primary">{badge}</span> : null}
+          </span>
+          <span class="block text-sm opacity-60 truncate">{hint}</span>
+        </span>
+        <IconChevronRight size={18} class="opacity-40 shrink-0" aria-hidden="true" />
+      </a>
+    </li>
+  )
+}
 
 export function Home() {
   const t = useT()
-  const [code, setCode] = useState('')
-  const [recent, setRecent] = useState(recentRooms)
+  const recent = recentRooms().length
   // No server within 3 s (or no network): steer towards solo mode.
   const [unreachable, setUnreachable] = useState(false)
   useEffect(() => {
@@ -29,11 +63,16 @@ export function Home() {
       socket.off('connect', up)
     }
   }, [])
+  const groups = SPORT_CATEGORIES.map((c) => ({
+    id: c,
+    sports: SPORT_IDS.filter((id) => getSport(id)!.category === c),
+  })).filter((g) => g.sports.length > 0)
+
   return (
     <>
       <TopBar />
-      <main class="mx-auto w-full max-w-2xl p-4 flex flex-col gap-6">
-        <header class="text-center py-4">
+      <main class="mx-auto w-full max-w-2xl p-4 flex flex-col gap-8">
+        <header class="text-center pt-6">
           <h1 class="text-4xl font-bold">{t('app.name')}</h1>
           <p class="opacity-70">{t('app.tagline')}</p>
         </header>
@@ -48,99 +87,65 @@ export function Home() {
           </div>
         )}
 
-        <section class="card bg-base-200">
-          <div class="card-body">
-            <h2 class="card-title">
-              <IconPlus size={22} />
-              {t('home.createBoard')}
-            </h2>
-            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
-              {SPORT_IDS.map((id) => (
-                <a key={id} class="btn btn-lg h-auto py-4 flex-col" href={`#/new/${id}`}>
-                  <NamedIcon name={getSport(id)!.icon} size={32} />
-                  {t.raw(`${id}.name`)}
-                </a>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section class="card bg-base-200">
-          <form
-            class="card-body"
-            onSubmit={(e) => {
-              e.preventDefault()
-              const c = code.trim().toUpperCase()
-              if (c) navigate(`/r/${c}`)
-            }}
-          >
-            <h2 class="card-title">
-              <IconLogin2 size={22} />
-              {t('home.joinRoom')}
-            </h2>
-            <div class="join w-full">
-              <input
-                class="input input-lg join-item flex-1 uppercase tracking-[0.3em] font-mono"
-                maxLength={6}
-                autocomplete="off"
-                aria-label={t('join.roomCode')}
-                placeholder={t('join.roomCode')}
-                value={code}
-                onInput={(e) => setCode((e.currentTarget as HTMLInputElement).value)}
-              />
-              <button type="submit" class="btn btn-lg btn-primary join-item">
-                {t('join.join')}
-              </button>
-            </div>
-            <a class="btn btn-ghost justify-start" href="#/pair">
-              <IconDeviceTv size={20} />
-              {t('home.asDisplay')}
-            </a>
-          </form>
-        </section>
-
-        {recent.length > 0 && (
-          <section class="flex flex-col gap-2">
-            <h2 class="font-semibold opacity-70">{t('home.recent')}</h2>
-            {recent.map((r) => (
-              <div key={r.code} class="flex items-center gap-2 rounded-box bg-base-200 p-2 pl-4">
-                <NamedIcon name={getSport(r.sportId)?.icon} />
-                <span class="font-mono tracking-widest">{r.code}</span>
-                <span class="opacity-60 text-sm">{t.raw(`${r.sportId}.name`)}</span>
-                <span class="flex-1" />
-                <a class="btn btn-sm btn-primary" href={`#/r/${r.code}`}>
-                  {t('home.continue')}
-                </a>
-                <button
-                  type="button"
-                  class="btn btn-sm btn-ghost btn-square"
-                  aria-label={t('common.delete')}
-                  onClick={() => {
-                    forgetRoom(r.code)
-                    setRecent(recentRooms())
-                  }}
-                >
-                  <IconTrash size={18} />
-                </button>
+        <section class="flex flex-col gap-5" aria-labelledby="create-title">
+          <h2 id="create-title" class="text-xl font-bold">
+            {t('home.createBoard')}
+          </h2>
+          {groups.map((g) => (
+            <div key={g.id} class="flex flex-col gap-2">
+              <h3 class="text-sm font-semibold uppercase tracking-wide opacity-60">
+                {t.raw(`home.categories.${g.id}`)}
+              </h3>
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                {g.sports.map((id) => (
+                  <a
+                    key={id}
+                    class="card bg-base-200 hover:bg-base-300 transition-colors"
+                    href={`#/new/${id}`}
+                  >
+                    <div class="card-body items-center text-center p-4 gap-2">
+                      <NamedIcon name={getSport(id)!.icon} size={36} />
+                      <span class="font-semibold">{t.raw(`${id}.name`)}</span>
+                    </div>
+                  </a>
+                ))}
               </div>
-            ))}
-          </section>
-        )}
-
-        <a class="card bg-base-200 hover:bg-base-300 transition-colors" href="#/solo">
-          <div class="card-body flex-row items-center gap-4">
-            <IconWifiOff size={28} />
-            <div>
-              <h2 class="card-title">{t('home.solo')}</h2>
-              <p class="opacity-70 text-sm">{t('home.soloHint')}</p>
             </div>
-          </div>
-        </a>
+          ))}
+        </section>
 
-        <a class="btn btn-ghost" href="/docs/">
-          <IconBook size={20} />
-          {t('home.docs')}
-        </a>
+        <section aria-labelledby="more-title" class="flex flex-col gap-1">
+          <h2 id="more-title" class="text-sm font-semibold uppercase tracking-wide opacity-60">
+            {t('home.more')}
+          </h2>
+          <ul class="flex flex-col">
+            <Entry
+              href="#/join"
+              icon={<IconLogin2 size={22} />}
+              title={t('home.joinRoom')}
+              hint={t('home.joinHint')}
+              {...(recent ? { badge: recent } : {})}
+            />
+            <Entry
+              href="#/pair"
+              icon={<IconDeviceTv size={22} />}
+              title={t('home.asDisplay')}
+              hint={t('home.pairHint')}
+            />
+            <Entry
+              href="#/solo"
+              icon={<IconWifiOff size={22} />}
+              title={t('home.solo')}
+              hint={t('home.soloHint')}
+            />
+            <Entry
+              href="/docs/"
+              icon={<IconBook size={22} />}
+              title={t('home.docs')}
+              hint={t('home.docsHint')}
+            />
+          </ul>
+        </section>
       </main>
     </>
   )

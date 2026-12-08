@@ -2,6 +2,7 @@ import { render } from 'preact'
 import { match, route, startThemeSync } from '@sync-board/ui'
 import { Claim } from './pages/Claim.tsx'
 import { Create } from './pages/Create.tsx'
+import { Join } from './pages/Join.tsx'
 import { Home } from './pages/Home.tsx'
 import { Pair } from './pages/Pair.tsx'
 import { Room } from './pages/Room.tsx'
@@ -20,6 +21,7 @@ function App() {
   if ((m = match('/solo/new/:sport', path)))
     return <Create key={`solo-${m.sport}`} sportId={m.sport!} solo />
   if ((m = match('/solo/:id', path))) return <SoloRoom key={m.id} boardId={m.id!} />
+  if (match('/join', path)) return <Join />
   if (match('/pair', path)) return <Pair />
   if ((m = match('/claim/:code', path))) return <Claim pairCode={m.code!} />
   return <Home />
