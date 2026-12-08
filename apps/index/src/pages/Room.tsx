@@ -34,6 +34,9 @@ import { ShareTab } from './ShareTab.tsx'
 
 type Tab = 'control' | 'share' | 'history' | 'settings'
 
+/** Actions that get an undo toast. */
+const DESTRUCTIVE = /(^|\.)(reset|set|configure)$/
+
 export function Room({ code }: { code: string }) {
   const t = useT()
   const transport = useMemo(
@@ -91,7 +94,19 @@ export function Room({ code }: { code: string }) {
   }
   const run = (a: ActionInput | ActionInput[] | null) => {
     if (a === null || (Array.isArray(a) && a.length === 0)) return
-    void transport.dispatch(a).then(report)
+    const list = Array.isArray(a) ? a : [a]
+    void transport.dispatch(a).then((r) => {
+      report(r)
+      // Destructive actions get a one-tap undo.
+      if (r.ok && r.data.changed && list.some((x) => DESTRUCTIVE.test(x.type)))
+        // history:changed arrives right after the ack; describe the entry it adds.
+        setTimeout(() => {
+          const last = transport.history.value?.entries[0]
+          if (!last?.undoable || last.reverted || !DESTRUCTIVE.test(last.type)) return
+          const text = last.description ? t.ref(last.description) : last.type
+          toast(text, 'info', { label: t('common.undo'), run: undo }, 5000)
+        }, 150)
+    })
   }
   const undo = () => void transport.undo().then(report)
   const redo = () => void transport.redo().then(report)
