@@ -1,0 +1,33 @@
+import { displayMsAt, formatClock, isRunning, type TimerState } from '@sync-board/core'
+import { useTicker } from '../hooks.ts'
+import type { ClockSource } from '../sync/clock.ts'
+
+export interface ClockProps {
+  timer: TimerState
+  clock: ClockSource
+  tenthsBelowMs?: number
+  /** Switch to the alert colour below this many ms (countdowns only). */
+  alertBelowMs?: number
+  class?: string
+}
+
+/** A timer display computed locally from the synced clock: no per-second network traffic. */
+export function Clock({ timer, clock, tenthsBelowMs, alertBelowMs, class: cls = '' }: ClockProps) {
+  const now = useTicker(clock, tenthsBelowMs !== undefined ? 50 : 100, isRunning(timer))
+  const ms = displayMsAt(timer, now)
+  const fmt =
+    tenthsBelowMs === undefined
+      ? { direction: timer.direction }
+      : { direction: timer.direction, tenthsBelowMs }
+  const alert =
+    timer.direction === 'down' &&
+    ((alertBelowMs !== undefined && ms <= alertBelowMs) || timer.expiredAt !== null)
+  return (
+    <span
+      class={`font-board tabular-nums ${alert ? 'text-board-alert' : ''} ${timer.expiredAt !== null ? 'sb-flash' : ''} ${cls}`}
+      data-running={isRunning(timer) ? '' : undefined}
+    >
+      {formatClock(ms, fmt)}
+    </span>
+  )
+}

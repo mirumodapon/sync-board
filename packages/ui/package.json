@@ -14,6 +14,8 @@
     "@sync-board/core": "workspace:*",
     "@sync-board/theme": "workspace:*",
     "@tabler/icons-preact": "catalog:",
-    "preact": "catalog:"
+    "preact": "catalog:",
+    "socket.io-client": "catalog:",
+    "uqr": "catalog:"
   }
 }

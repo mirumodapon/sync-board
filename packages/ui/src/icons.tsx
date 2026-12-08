@@ -1,0 +1,57 @@
+// Tabler icons referenced by name from sport definitions (which live in core and cannot import
+// Preact components). Only the icons listed here are bundled.
+import {
+  IconArrowBigLeft,
+  IconArrowBigRight,
+  IconArrowsExchange,
+  IconBallBasketball,
+  IconBallFootball,
+  IconBallTennis,
+  IconBallVolleyball,
+  IconClock,
+  IconHandStop,
+  IconMinus,
+  IconPingPong,
+  IconPlayerPause,
+  IconPlayerPlay,
+  IconPlayerTrackNext,
+  IconPlus,
+  IconRefresh,
+  IconScoreboard,
+  IconStopwatch,
+  type Icon,
+} from '@tabler/icons-preact'
+
+export const ICONS: Record<string, Icon> = {
+  IconArrowBigLeft,
+  IconArrowBigRight,
+  IconArrowsExchange,
+  IconBallBasketball,
+  IconBallFootball,
+  IconBallTennis,
+  IconBallVolleyball,
+  IconClock,
+  IconHandStop,
+  IconMinus,
+  IconPingPong,
+  IconPlayerPause,
+  IconPlayerPlay,
+  IconPlayerTrackNext,
+  IconPlus,
+  IconRefresh,
+  IconScoreboard,
+  IconStopwatch,
+}
+
+export function NamedIcon({
+  name,
+  size = 20,
+  class: cls,
+}: {
+  name: string | undefined
+  size?: number
+  class?: string
+}) {
+  const C = name ? ICONS[name] : undefined
+  return C ? <C size={size} class={cls} aria-hidden="true" /> : null
+}
