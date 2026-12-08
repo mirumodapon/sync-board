@@ -31,7 +31,9 @@ test('countdown expiry shows time up', async ({ browser }) => {
   await expect(digits(d)).toHaveClass(/sb-flash/)
 })
 
-test('controller changes display language and theme; a newer local change wins', async ({ browser }) => {
+test('controller changes display language and theme; a newer local change wins', async ({
+  browser,
+}) => {
   const { ctl, code } = await createTimerRoom(browser)
   const d = await openDisplay(browser, code)
   await ctl.getByRole('button', { name: 'Settings' }).click()

@@ -18,4 +18,3 @@ test('a TV pairs with a 4-digit code and lands on the board', async ({ browser }
   await expect(digits(tv)).toHaveText('5:00')
   await expect(ctl.locator('.status-success')).toHaveCount(1)
 })
-

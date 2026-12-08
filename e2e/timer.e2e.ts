@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { createTimerRoom } from './helpers.ts'
 
 test('create a timer, show it on a display, control it from a second device', async ({
   browser,
@@ -43,4 +44,17 @@ test('create a timer, show it on a display, control it from a second device', as
   // Undo from the first controller restores the time
   await ctl.getByRole('button', { name: 'Undo' }).first().click()
   await expect(display.locator('.font-board')).toHaveText(frozen!)
+})
+
+test('resetting offers a one-tap undo', async ({ browser }) => {
+  const { ctl } = await createTimerRoom(browser)
+  await ctl.getByRole('button', { name: '+1:00' }).click()
+  const reset = ctl.getByRole('button', { name: 'Reset' })
+  await reset.hover()
+  await ctl.mouse.down()
+  await ctl.waitForTimeout(800)
+  await ctl.mouse.up()
+  await expect(ctl.locator('.font-board').first()).toHaveText('5:00')
+  await ctl.locator('.toast').getByRole('button', { name: 'Undo' }).click()
+  await expect(ctl.locator('.font-board').first()).toHaveText('6:00')
 })

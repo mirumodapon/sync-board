@@ -1,6 +1,9 @@
 import { expect, type Browser, type Page } from '@playwright/test'
 
-export async function createTimerRoom(browser: Browser, password = '4321'): Promise<{ ctl: Page; code: string }> {
+export async function createTimerRoom(
+  browser: Browser,
+  password = '4321',
+): Promise<{ ctl: Page; code: string }> {
   const ctl = await (await browser.newContext()).newPage()
   await ctl.goto('/')
   await ctl.getByRole('link', { name: 'Timer' }).click()
