@@ -2,7 +2,7 @@
 // keep working offline. Docs are cached on first visit; the API and socket.io never are.
 import { generateSW } from 'workbox-build'
 import { join } from 'node:path'
-import { PUBLIC_DIR, SITE_BASE } from './lib/apps.ts'
+import { PUBLIC_DIR } from './lib/apps.ts'
 
 // build:static passes its own output folder.
 const OUT = process.env.SB_PUBLIC_DIR || PUBLIC_DIR
@@ -20,7 +20,6 @@ const { count, size, warnings } = await generateSW({
   clientsClaim: true,
   // The page asks before switching to a new version (see packages/ui/src/pwa.ts).
   skipWaiting: false,
-  navigateFallbackDenylist: [/^\/api\//, /^\/socket\.io\//, new RegExp(`^${SITE_BASE}docs/`)],
   runtimeCaching: [
     {
       urlPattern: ({ url }) => /\/(layouts|version)\.json$/.test(url.pathname),

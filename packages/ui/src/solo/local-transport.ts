@@ -76,6 +76,8 @@ export class LocalTransport implements Transport {
   #seen = new Map<string, AckResult<DispatchRes>>()
   #saveTimer: ReturnType<typeof setTimeout> | null = null
   #releaseLock: (() => void) | null = null
+  /** A queued host-lock request, cancelled when the page goes into the back/forward cache. */
+  #pendingLock: AbortController | null = null
   #closed = false
   #onHide = () => {
     if (document.visibilityState === 'hidden') void this.#save()
@@ -85,6 +87,9 @@ export class LocalTransport implements Transport {
   #onPageHide = (e: PageTransitionEvent) => {
     void this.#save()
     if (!e.persisted || this.#closed) return
+    // Leave the queue too: pageshow asks again, and two requests could make this tab host twice.
+    this.#pendingLock?.abort()
+    this.#pendingLock = null
     this.#host?.close()
     this.#host = null
     this.isHost.value = false
@@ -119,13 +124,20 @@ export class LocalTransport implements Transport {
       void this.#becomeHost()
       return
     }
-    void locks.request(`sb:solo:${this.boardId}`, () => {
-      if (this.#closed) return
-      return new Promise<void>((release) => {
-        this.#releaseLock = release
-        void this.#becomeHost()
+    this.#pendingLock?.abort()
+    const pending = new AbortController()
+    this.#pendingLock = pending
+    locks
+      .request(`sb:solo:${this.boardId}`, { signal: pending.signal }, () => {
+        if (this.#pendingLock === pending) this.#pendingLock = null
+        if (this.#closed) return
+        return new Promise<void>((release) => {
+          this.#releaseLock = release
+          void this.#becomeHost()
+        })
       })
-    })
+      // Aborted while still queued (the page went into the back/forward cache, or closed).
+      .catch(() => {})
   }
 
   async #becomeHost() {
@@ -299,6 +311,7 @@ export class LocalTransport implements Transport {
     void this.#save()
     this.#host?.close()
     this.#host = null
+    this.#pendingLock?.abort()
     this.#releaseLock?.()
     this.#channel?.close()
     window.removeEventListener('pagehide', this.#onPageHide)

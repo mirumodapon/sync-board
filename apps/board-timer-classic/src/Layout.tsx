@@ -22,8 +22,10 @@ export function TimerClassic({ state, clock, t, transparent }: LayoutProps<Timer
     const left = Math.max(0, Math.min(1, ms / timer.durationMs!))
     background = `oklch(0.55 0.16 ${RED + (GREEN - RED) * left})`
   }
+  // Only once the countdown is under way (or over): a short timer must not flash before it starts.
+  const started = isRunning(timer) || ms < timer.durationMs! || timer.expiredAt !== null
   const flashing =
-    countdown && !transparent && display.flashBelowMs > 0 && ms <= display.flashBelowMs
+    countdown && started && !transparent && display.flashBelowMs > 0 && ms <= display.flashBelowMs
   return (
     <div
       class={`tm-root h-full flex flex-col items-center justify-center gap-[2cqh] ${transparent ? 'text-board-fg [text-shadow:0_0_1cqh_#000a]' : ''} ${background ? 'tm-tinted' : ''} ${flashing ? 'tm-flash' : ''}`}

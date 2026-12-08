@@ -1,9 +1,8 @@
 import { defineConfig, type DefaultTheme } from 'vitepress'
 
-// The site base ("/" or a GitHub Pages project path such as "/repo/"); docs live under it.
-const SITE = process.env.SB_BASE
-  ? `/${process.env.SB_BASE.replace(/^\/+|\/+$/g, '')}/`.replace('//', '/')
-  : '/'
+// The site base ("/", or "/repo/" for a GitHub Pages project site); docs live under it.
+// Same rule as SITE_BASE in scripts/lib/apps.ts (the config is bundled on its own by VitePress).
+const SITE = ((b) => (b ? `/${b}/` : '/'))((process.env.SB_BASE ?? '').replace(/^\/+|\/+$/g, ''))
 
 function sidebar(prefix: string, zh: boolean): DefaultTheme.Sidebar {
   const t = (a: string, b: string) => (zh ? a : b)
