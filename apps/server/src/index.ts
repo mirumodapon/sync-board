@@ -1,47 +1,26 @@
-import { createServer as createHttpServer } from 'node:http'
-import { createServer as createHttpsServer } from 'node:https'
-import { readFileSync } from 'node:fs'
-import { createApp } from './app.ts'
 import { loadConfig } from './config.ts'
-import { createIo } from './io/index.ts'
 import { createLogger } from './logger.ts'
-
-const VERSION = process.env.SYNC_BOARD_VERSION ?? '0.0.0'
+import { startServer } from './server.ts'
 
 const config = loadConfig()
 const logger = await createLogger(config.logLevel, config.dev)
-
-let sockets = 0
-const app = createApp({ config, logger, version: VERSION, stats: () => ({ rooms: 0, sockets }) })
-const server =
-  config.tlsCert && config.tlsKey
-    ? createHttpsServer(
-        { cert: readFileSync(config.tlsCert), key: readFileSync(config.tlsKey) },
-        app,
-      )
-    : createHttpServer(app)
-
-const { io, board } = createIo(server, logger)
-board.on('connection', (socket) => {
-  sockets++
-  socket.on('disconnect', () => sockets--)
-})
-
-if (process.env.SYNC_BOARD_DEV) {
-  const { attachDevProxy } = await import('./dev-proxy.ts')
-  attachDevProxy(app, server, logger)
+const server = await startServer(config, logger, process.env.SYNC_BOARD_VERSION ?? '0.0.0')
+logger.info(
+  `Sync Board listening on ${config.tlsCert ? 'https' : 'http'}://localhost:${server.port}`,
+)
+if (!config.dev && config.host === '0.0.0.0') {
+  const { printLanAddresses } = await import('./lan.ts')
+  printLanAddresses(server.port, Boolean(config.tlsCert), logger)
 }
 
-server.listen(config.port, config.host, () => {
-  const scheme = config.tlsCert ? 'https' : 'http'
-  logger.info(`Sync Board listening on ${scheme}://localhost:${config.port}`)
-})
-
-function shutdown(signal: string) {
+let stopping = false
+async function shutdown(signal: string) {
+  if (stopping) return
+  stopping = true
   logger.info({ signal }, 'shutting down')
-  io.close()
-  server.close(() => process.exit(0))
   setTimeout(() => process.exit(0), 5000).unref()
+  await server.close()
+  process.exit(0)
 }
-process.on('SIGTERM', () => shutdown('SIGTERM'))
-process.on('SIGINT', () => shutdown('SIGINT'))
+process.on('SIGTERM', () => void shutdown('SIGTERM'))
+process.on('SIGINT', () => void shutdown('SIGINT'))
