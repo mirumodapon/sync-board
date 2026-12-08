@@ -30,6 +30,7 @@ Tap the display once when it opens: browsers only allow sound after a tap, and i
 - **Adjust**: ±10 s, ±1 min.
 - **Set**: type a time such as `90` (seconds), `5:00` or `1:30:00`.
 - **Reset**: **press and hold** to avoid accidents.
+- **Tenths**: choose when to show tenths of a second: board default, never, last minute only, or always (e.g. `4:59.8`).
 - **Undo / redo**: arrows at the top right, or `Ctrl/⌘ + Z`, `Ctrl/⌘ + Shift + Z`.
 
 ### Keyboard shortcuts (timer)

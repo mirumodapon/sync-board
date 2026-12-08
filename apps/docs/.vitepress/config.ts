@@ -8,10 +8,9 @@ function sidebar(prefix: string, zh: boolean): DefaultTheme.Sidebar {
       items: [
         { text: t('快速開始', 'Getting started'), link: `${prefix}/guide/getting-started` },
         { text: t('籃球', 'Basketball'), link: `${prefix}/guide/basketball` },
-        {
-          text: t('排球、羽球與桌球', 'Volleyball, badminton, table tennis'),
-          link: `${prefix}/guide/rally-sports`,
-        },
+        { text: t('排球', 'Volleyball'), link: `${prefix}/guide/volleyball` },
+        { text: t('羽球', 'Badminton'), link: `${prefix}/guide/badminton` },
+        { text: t('桌球', 'Table tennis'), link: `${prefix}/guide/table-tennis` },
       ],
     },
     {

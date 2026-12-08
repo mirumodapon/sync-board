@@ -14,7 +14,7 @@ When creating the board you can enter team names, a short name (up to 4 characte
 ## Clocks
 
 - **Start / pause** controls the game clock and the shot clock together.
-- The game clock shows tenths under one minute; the shot clock shows tenths under five seconds.
+- The game clock shows tenths under one minute; the shot clock shows tenths under five seconds. The **Tenths** option under the game clock switches this to never, last minute or always, on every display.
 - **The game clock keeps running when the shot clock expires**: only the shot clock stops and the buzzer sounds. Press `24` or `14` to reset it; during live play it keeps counting after a reset.
 - **When the game clock expires** the shot clock stops, the buzzer sounds and the period ends. After the last period the board shows **Final** if a team leads; on a tie, **Next period** starts overtime.
 - A **timeout** (tap twice to confirm) stops both clocks and uses one timeout.
