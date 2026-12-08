@@ -20,7 +20,7 @@ When creating the board you can enter team names, a short name (up to 4 characte
 - The **eye icon** next to the shot clock switches it off: hidden, not running and silent. Press it again to bring it back at 24.
 - By default the shot clock **switches itself off while the game clock shows less time** (hidden and silent). Turn this off under **Settings → Board options**.
 - **When the game clock expires** the shot clock stops, the buzzer sounds and the period ends. After the last period the board shows **Final** if a team leads; on a tie, **Next period** starts overtime.
-- **Timeouts** use −/+: − uses a timeout and stops both clocks, + gives one back if it was pressed by mistake.
+- **Timeouts** count the timeouts **used**: + takes a timeout and stops both clocks, − gives one back if it was pressed by mistake. The timeout lights on the board light up as they are used.
 
 ## Fouls and periods
 

@@ -638,15 +638,19 @@ export const basketball = defineSport<BasketballState, BasketballOptions>({
           dec: ({ side: t }) => ({ type: 'foul.add', payload: { side: t, delta: -1 } }),
         },
         {
-          // − takes a timeout (stops the clocks); + gives one back.
+          // Counts up: + takes a timeout (stops the clocks), − gives one back.
           kind: 'stepper',
           label: { key: 'basketball.timeouts' },
-          value: ({ state, side: t }) => state.sport.timeoutsLeft[t!],
-          dec: ({ state, side: t }) =>
+          value: ({ state, side: t }) =>
+            Math.max(0, timeoutsAllowed(state.sport) - state.sport.timeoutsLeft[t!]),
+          inc: ({ state, side: t }) =>
             state.sport.timeoutsLeft[t!] > 0
               ? { type: 'timeout.take', payload: { side: t } }
               : null,
-          inc: ({ side: t }) => ({ type: 'timeout.adjust', payload: { side: t, delta: 1 } }),
+          dec: ({ state, side: t }) =>
+            state.sport.timeoutsLeft[t!] < timeoutsAllowed(state.sport)
+              ? { type: 'timeout.adjust', payload: { side: t, delta: 1 } }
+              : null,
         },
         {
           kind: 'button',

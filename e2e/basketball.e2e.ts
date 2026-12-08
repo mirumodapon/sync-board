@@ -69,7 +69,7 @@ test('basketball: score, fouls, shot clock and two layouts', async ({ browser })
   await expect(classic.locator('.bb-shotbox')).not.toHaveClass(/invisible/)
 
   // A timeout stops both clocks
-  await home.getByRole('button', { name: 'Timeouts −1' }).click()
+  await home.getByRole('button', { name: 'Timeouts +1' }).click()
   // Timeout lights turn on as they are used
   await expect(classic.locator('.bb-home .bb-timeouts')).toHaveAttribute('aria-label', '1')
   await expect(classic.locator('.bb-away .bb-timeouts')).toHaveAttribute('aria-label', '0')
