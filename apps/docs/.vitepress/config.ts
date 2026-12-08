@@ -8,6 +8,10 @@ function sidebar(prefix: string, zh: boolean): DefaultTheme.Sidebar {
       items: [
         { text: t('快速開始', 'Getting started'), link: `${prefix}/guide/getting-started` },
         { text: t('籃球', 'Basketball'), link: `${prefix}/guide/basketball` },
+        {
+          text: t('排球、羽球與桌球', 'Volleyball, badminton, table tennis'),
+          link: `${prefix}/guide/rally-sports`,
+        },
       ],
     },
     {
@@ -18,6 +22,9 @@ function sidebar(prefix: string, zh: boolean): DefaultTheme.Sidebar {
       text: t('開發者指南', 'Developer guide'),
       items: [
         { text: t('Monorepo 結構', 'Monorepo layout'), link: `${prefix}/dev/monorepo` },
+        { text: t('新增球類', 'Adding a sport'), link: `${prefix}/dev/new-sport` },
+        { text: t('新增版面', 'Adding a layout'), link: `${prefix}/dev/new-board` },
+        { text: t('新增主題', 'Adding a theme'), link: `${prefix}/dev/new-theme` },
         { text: t('Commit 規範', 'Commit convention'), link: `${prefix}/dev/commit-convention` },
       ],
     },
