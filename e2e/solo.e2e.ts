@@ -57,3 +57,34 @@ test('single-screen mode shows the board and the control panel together', async 
   await home.getByRole('button', { name: '+3' }).click()
   await expect(page.locator('.bb-home .bb-score')).toHaveText('3')
 })
+
+test('solo board: swipe a number up or down to change it', async ({ page }) => {
+  await page.goto('/#/solo/new/basketball')
+  await page.getByRole('button', { name: 'Create', exact: true }).click()
+  await page.getByRole('link', { name: /Single screen/ }).click()
+  await page.getByText('Tap to enable sound and full screen').click()
+  const score = page.locator('.bb-away .bb-score')
+  const swipe = async (dy: number) => {
+    const box = (await score.boundingBox())!
+    const x = box.x + box.width / 2
+    const y = box.y + box.height / 2
+    await page.mouse.move(x, y)
+    await page.mouse.down()
+    await page.mouse.move(x, y + dy / 2)
+    await page.mouse.move(x, y + dy)
+    await page.mouse.up()
+  }
+  await swipe(-80)
+  await expect(score).toHaveText('1')
+  await swipe(-80)
+  await expect(score).toHaveText('2')
+  await swipe(80)
+  await expect(score).toHaveText('1')
+  // A horizontal drag does nothing
+  const box = (await score.boundingBox())!
+  await page.mouse.move(box.x + 5, box.y + box.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(box.x + 120, box.y + box.height / 2 + 10)
+  await page.mouse.up()
+  await expect(score).toHaveText('1')
+})

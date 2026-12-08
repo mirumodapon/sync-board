@@ -23,6 +23,7 @@ export function TimerClassic({ state, clock, t, transparent }: LayoutProps<Timer
         timer={timer}
         clock={clock}
         alertBelowMs={timer.direction === 'down' ? 10_000 : undefined}
+        swipe="main"
         class="font-bold leading-none"
       />
       <div

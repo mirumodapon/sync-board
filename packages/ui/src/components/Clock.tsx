@@ -16,6 +16,8 @@ export interface ClockProps {
   /** Switch to the alert colour below this many ms (countdowns only). */
   alertBelowMs?: number
   secondsOnly?: boolean
+  /** Swipe target on solo boards (sets `data-swipe`). */
+  swipe?: string
   class?: string
 }
 
@@ -26,6 +28,7 @@ export function Clock({
   tenthsBelowMs: layoutTenths,
   alertBelowMs,
   secondsOnly,
+  swipe,
   class: cls = '',
 }: ClockProps) {
   const tenthsBelowMs = tenthsThreshold(timer.tenths, layoutTenths)
@@ -43,6 +46,7 @@ export function Clock({
     <span
       class={`font-board tabular-nums ${alert ? 'text-board-alert' : ''} ${timer.expiredAt !== null ? 'sb-flash' : ''} ${cls}`}
       data-running={isRunning(timer) ? '' : undefined}
+      data-swipe={swipe}
     >
       {formatClock(ms, fmt)}
     </span>

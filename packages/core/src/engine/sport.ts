@@ -4,7 +4,7 @@ import type { TimerOps } from '../timer/ops.ts'
 import type { TimerState } from '../timer/types.ts'
 import type { CommittedAction } from '../types/action.ts'
 import type { BoardState } from '../types/board.ts'
-import type { ControlSchema, ShortcutDef } from '../types/controls.ts'
+import type { ControlSchema, ShortcutDef, SwipeTargets } from '../types/controls.ts'
 import type { EpochMs } from '../types/common.ts'
 
 export interface ReduceContext {
@@ -60,6 +60,8 @@ export interface SportDefinition<S extends SportStateBase<O> = any, O = any> {
   migrate?(state: BoardState<unknown>, fromVersion: number): BoardState<S>
   controls: ControlSchema<S>
   shortcuts: ShortcutDef<S>[]
+  /** Numbers that can be swiped up / down on a solo board. */
+  swipe?: SwipeTargets<S>
 }
 
 export function defineSport<S extends SportStateBase<O>, O>(

@@ -131,6 +131,12 @@ export const timer = defineSport<TimerSportState, TimerOptions>({
       ],
     },
   ],
+  swipe: {
+    main: (_c, dir) => ({
+      type: 'timer.adjust',
+      payload: { ids: ['main'], deltaMs: dir * 10_000 },
+    }),
+  },
   shortcuts: [
     { keys: ['Space'], label: { key: 'timer.shortcuts.toggle' }, group: 'timer', run: toggle },
     {

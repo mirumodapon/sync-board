@@ -94,6 +94,12 @@ export function SoloBoard({ boardId, panel, meta, Layout, transparent }: SoloBoa
       meta={meta}
       Layout={Layout}
       transparent={transparent}
+      onSwipe={(target, side, dir) => {
+        const handler = sport.swipe?.[target]
+        const s = transport.state.peek()
+        if (handler && s)
+          run(handler({ state: s, now: transport.clock.now(), ...(side ? { side } : {}) }, dir))
+      }}
       footer={footer || undefined}
       onShowShortcuts={() => setHelp(true)}
       overlay={

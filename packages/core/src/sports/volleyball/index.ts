@@ -240,6 +240,9 @@ export const volleyball = defineSport<VolleyballState, VolleyballOptions>({
       ],
     },
   ],
+  swipe: {
+    score: ({ side }, dir) => (side ? { type: 'point.add', payload: { side, delta: dir } } : null),
+  },
   shortcuts: [
     {
       keys: ['ArrowLeft'],

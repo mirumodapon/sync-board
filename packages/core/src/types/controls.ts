@@ -11,6 +11,13 @@ export interface ControlContext<S = unknown> {
   now: EpochMs
 }
 
+/**
+ * Swiping a number on a solo board: `dir` is +1 for up, −1 for down. Layouts mark the number
+ * with `data-swipe="<target>"` (and `data-side` inside a team column).
+ */
+export type SwipeHandler<S = unknown> = (ctx: ControlContext<S>, dir: 1 | -1) => ActionInput | null
+export type SwipeTargets<S = unknown> = Record<string, SwipeHandler<S>>
+
 /** Returns the action(s) to dispatch, or null to do nothing. */
 export type ActionBuilder<S = unknown> = (
   ctx: ControlContext<S>,

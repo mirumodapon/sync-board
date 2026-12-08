@@ -241,6 +241,10 @@ export function defineRacketSport({
         ],
       },
     ],
+    swipe: {
+      score: ({ side }, dir) =>
+        side ? { type: 'point.add', payload: { side, delta: dir } } : null,
+    },
     shortcuts: [
       {
         keys: ['ArrowLeft'],

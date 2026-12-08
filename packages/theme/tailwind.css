@@ -61,6 +61,35 @@
   animation: sb-flash 0.5s steps(1) 6;
 }
 
+/* Solo boards: numbers that can be swiped up / down */
+.sb-swipeable [data-swipe] {
+  touch-action: none;
+  cursor: ns-resize;
+  user-select: none;
+}
+@keyframes sb-swiped-up {
+  from {
+    transform: translateY(-6%);
+  }
+}
+@keyframes sb-swiped-down {
+  from {
+    transform: translateY(6%);
+  }
+}
+.sb-swiped-up {
+  animation: sb-swiped-up 0.2s ease-out;
+}
+.sb-swiped-down {
+  animation: sb-swiped-down 0.2s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sb-swiped-up,
+  .sb-swiped-down {
+    animation: none;
+  }
+}
+
 /* OBS / streaming overlay: page background fully transparent */
 :root.sb-transparent-root,
 :root.sb-transparent-root body,

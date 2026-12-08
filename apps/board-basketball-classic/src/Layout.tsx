@@ -4,7 +4,7 @@ import { inBonus, periodLabel, type BasketballState, type TeamSide } from '@sync
 import { Clock, teamName, type LayoutProps } from '@sync-board/ui'
 
 /** Re-triggers a CSS animation whenever `value` changes. */
-function Bump({ value, class: cls }: { value: number; class?: string }) {
+function Bump({ value, swipe, class: cls }: { value: number; swipe?: string; class?: string }) {
   const ref = useRef<HTMLSpanElement>(null)
   const first = useRef(true)
   useEffect(() => {
@@ -15,7 +15,7 @@ function Bump({ value, class: cls }: { value: number; class?: string }) {
     el?.classList.add('bb-bump')
   }, [value])
   return (
-    <span ref={ref} class={cls}>
+    <span ref={ref} data-swipe={swipe} class={cls}>
       {value}
     </span>
   )
@@ -45,7 +45,10 @@ function Team({
   const team = state.teams![side]
   const bonus = inBonus(s, side)
   return (
-    <section class={`bb-team bb-${side} flex flex-col items-center justify-center min-w-0`}>
+    <section
+      data-side={side}
+      class={`bb-team bb-${side} flex flex-col items-center justify-center min-w-0`}
+    >
       <div class="flex items-center gap-[1.5cqmin] max-w-full">
         <span
           class="shrink-0 rounded-[0.6cqmin] size-[3.5cqmin]"
@@ -55,12 +58,16 @@ function Team({
       </div>
       <Bump
         value={s.score[side]}
+        swipe="score"
         class="bb-score inline-block font-board font-bold tabular-nums leading-none"
       />
       <div class="bb-stats flex items-center gap-[3cqmin] text-board-muted">
         <span class="flex items-center gap-[1cqmin]">
           {t('basketball.fouls')}
-          <b class={`font-board tabular-nums ${bonus ? 'text-board-alert' : 'text-board-fg'}`}>
+          <b
+            data-swipe="fouls"
+            class={`font-board tabular-nums ${bonus ? 'text-board-alert' : 'text-board-fg'}`}
+          >
             {s.teamFouls[side]}
           </b>
           {bonus && <span class="text-board-alert font-semibold">{t('basketball.bonus')}</span>}
@@ -94,6 +101,7 @@ export function BasketballClassic({ state, clock, t }: LayoutProps<BasketballSta
           clock={clock}
           tenthsBelowMs={60_000}
           alertBelowMs={0}
+          swipe="game"
           class="bb-game font-bold leading-none"
         />
         <div class="flex items-center gap-[4cqmin]">
@@ -110,6 +118,7 @@ export function BasketballClassic({ state, clock, t }: LayoutProps<BasketballSta
               tenthsBelowMs={5_000}
               alertBelowMs={5_000}
               secondsOnly
+              swipe="shot"
               class="bb-shot font-bold leading-none text-board-accent"
             />
           </div>

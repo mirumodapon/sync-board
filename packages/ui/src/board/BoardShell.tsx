@@ -21,6 +21,7 @@ import type { Transport } from '../sync/transport.ts'
 import { useTimerAlarm } from './alarm.ts'
 import { isFullscreen, keepAwake, toggleFullscreen } from './device.ts'
 import { followBoardSettings } from './settings.ts'
+import { swipeHandlers, type SwipeFn } from './swipe.ts'
 import { audioUnlocked, unlockAudio } from './sound.ts'
 
 export interface LayoutProps<S = any> {
@@ -37,6 +38,8 @@ export interface BoardShellProps {
   meta: LayoutMeta
   Layout: LayoutComponent
   transparent: boolean
+  /** Solo boards: swiping a marked number up / down. */
+  onSwipe?: SwipeFn
   /** Extra UI under the board (solo single-screen control panel). */
   footer?: preact.ComponentChildren
   /** Shown as a button when the connection has been down for a while. */
@@ -51,6 +54,7 @@ export function BoardShell({
   meta,
   Layout,
   transparent,
+  onSwipe,
   footer,
   onGoSolo,
   overlay,
@@ -125,7 +129,11 @@ export function BoardShell({
     <div
       class={`sb-shell flex flex-col w-dvw h-dvh overflow-hidden ${transparent ? 'sb-transparent' : 'bg-board-bg text-board-fg'}`}
     >
-      <div class="sb-board relative flex-1 min-h-0" style={{ containerType: 'size' }}>
+      <div
+        class={`sb-board relative flex-1 min-h-0 ${onSwipe ? 'sb-swipeable' : ''}`}
+        style={{ containerType: 'size' }}
+        {...(onSwipe ? swipeHandlers(onSwipe) : {})}
+      >
         {state ? (
           <Layout
             state={state}

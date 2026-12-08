@@ -9,7 +9,7 @@ function TeamCell({
   const s = state.sport
   const color = state.teams![side].color
   return (
-    <div class="ov-team flex items-stretch">
+    <div data-side={side} class="ov-team flex items-stretch">
       <div
         class="ov-name flex items-center px-[1.2em] font-bold uppercase tracking-wide"
         style={{ background: color, color: readableOn(color) }}
@@ -17,7 +17,10 @@ function TeamCell({
         {teamShort(state, side, t)}
         {s.possession === side && <span class="ml-[0.5em] text-[0.7em]">●</span>}
       </div>
-      <div class="ov-score flex items-center justify-center min-w-[2.6em] px-[0.5em] font-board font-bold tabular-nums bg-base-100 text-base-content">
+      <div
+        data-swipe="score"
+        class="ov-score flex items-center justify-center min-w-[2.6em] px-[0.5em] font-board font-bold tabular-nums bg-base-100 text-base-content"
+      >
         {s.score[side]}
       </div>
       <div class="flex flex-col justify-center gap-[0.15em] px-[0.5em] bg-base-200 text-[0.45em] leading-none">
@@ -46,6 +49,7 @@ export function BasketballOverlay({ state, clock, t }: LayoutProps<BasketballSta
             clock={clock}
             tenthsBelowMs={60_000}
             alertBelowMs={0}
+            swipe="game"
             class="font-bold tabular-nums"
           />
           <Clock
@@ -54,6 +58,7 @@ export function BasketballOverlay({ state, clock, t }: LayoutProps<BasketballSta
             tenthsBelowMs={5_000}
             alertBelowMs={5_000}
             secondsOnly
+            swipe="shot"
             class="text-[0.8em] font-bold tabular-nums min-w-[1.8em] text-center rounded-[0.2em] bg-base-100 px-[0.2em]"
           />
         </div>

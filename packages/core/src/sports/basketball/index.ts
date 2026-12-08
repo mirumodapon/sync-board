@@ -576,5 +576,11 @@ export const basketball = defineSport<BasketballState, BasketballOptions>({
       ],
     },
   ],
+  swipe: {
+    score: ({ side }, dir) => (side ? { type: 'score.add', payload: { side, points: dir } } : null),
+    fouls: ({ side }, dir) => (side ? { type: 'foul.add', payload: { side, delta: dir } } : null),
+    game: (_c, dir) => ({ type: 'timer.adjust', payload: { ids: ['game'], deltaMs: dir * 1000 } }),
+    shot: (_c, dir) => ({ type: 'timer.adjust', payload: { ids: ['shot'], deltaMs: dir * 1000 } }),
+  },
   shortcuts: expand(shortcuts),
 })

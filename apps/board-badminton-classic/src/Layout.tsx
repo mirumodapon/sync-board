@@ -20,6 +20,7 @@ function Side({
   const serving = s.serving === side
   return (
     <section
+      data-side={side}
       class={`bm-team bm-${side} flex flex-col items-center justify-center gap-[1.5cqmin] min-w-0`}
     >
       <div class="flex items-center gap-[1.5cqmin] max-w-full">
@@ -27,7 +28,7 @@ function Side({
         <h2 class="bm-name font-semibold truncate">{teamName(state, side, t)}</h2>
       </div>
       <div class="relative">
-        <span class="bm-score font-board font-bold tabular-nums leading-none">
+        <span data-swipe="score" class="bm-score font-board font-bold tabular-nums leading-none">
           {currentGame(s)[side]}
         </span>
         <IconBallTennis

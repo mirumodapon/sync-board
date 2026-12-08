@@ -19,6 +19,7 @@ function Side({
   const serving = s.serving === side
   return (
     <section
+      data-side={side}
       class={`vb-team vb-${side} flex flex-col items-center justify-center gap-[1.5cqmin] min-w-0`}
     >
       <div class="flex items-center gap-[1.5cqmin] max-w-full">
@@ -26,7 +27,7 @@ function Side({
         <h2 class="vb-name font-semibold truncate">{teamName(state, side, t)}</h2>
       </div>
       <div class="relative">
-        <span class="vb-score font-board font-bold tabular-nums leading-none">
+        <span data-swipe="score" class="vb-score font-board font-bold tabular-nums leading-none">
           {currentSet(s)[side]}
         </span>
         <IconBallVolleyball
