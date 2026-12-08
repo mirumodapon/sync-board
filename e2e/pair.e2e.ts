@@ -14,7 +14,6 @@ test('a TV pairs with a 4-digit code and lands on the board', async ({ browser }
   await ctl.getByRole('button', { name: 'Pair', exact: true }).click()
 
   await expect(tv).toHaveURL(new RegExp(`/board-timer-classic/#/r/${code}`))
-  await tv.getByText('Tap to enable sound and full screen').click()
   await expect(digits(tv)).toHaveText('5:00')
   await expect(ctl.locator('.status-success')).toHaveCount(1)
 })

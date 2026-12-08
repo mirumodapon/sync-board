@@ -60,6 +60,10 @@ export interface SportDefinition<S extends SportStateBase<O> = any, O = any> {
   migrate?(state: BoardState<unknown>, fromVersion: number): BoardState<S>
   controls: ControlSchema<S>
   shortcuts: ShortcutDef<S>[]
+  /** Options shown in the Settings tab (display preferences), not in the control panel. */
+  settings?: ControlSchema<S>
+  /** Timers that are switched off or hidden right now: no buzzer, no flash. */
+  silentTimers?: (state: BoardState<S>, now: EpochMs) => string[]
   /** Numbers that can be swiped up / down on a solo board. */
   swipe?: SwipeTargets<S>
 }

@@ -1,5 +1,18 @@
-import { inBonus, periodLabel, type BasketballState, type TeamSide } from '@sync-board/core'
-import { Clock, readableOn, teamShort, type LayoutProps } from '@sync-board/ui'
+import {
+  inBonus,
+  isRunning,
+  periodLabel,
+  shotClockVisible,
+  type BasketballState,
+  type TeamSide,
+} from '@sync-board/core'
+import { Clock, readableOn, teamShort, useTicker, type LayoutProps } from '@sync-board/ui'
+
+/** Re-checks every 200 ms while the game clock runs (it can drop below the shot clock). */
+function useShotVisible(state: LayoutProps<BasketballState>['state'], clock: LayoutProps['clock']) {
+  const now = useTicker(clock, 200, isRunning(state.timers.game!))
+  return shotClockVisible(state, now)
+}
 
 function TeamCell({
   side,
@@ -35,6 +48,7 @@ function TeamCell({
 
 export function BasketballOverlay({ state, clock, t }: LayoutProps<BasketballState>) {
   const s = state.sport
+  const shotVisible = useShotVisible(state, clock)
   return (
     <div class="h-full w-full flex items-end p-[3cqh]">
       <div class="ov-bar flex items-stretch rounded-[0.3em] overflow-hidden shadow-xl">
@@ -52,15 +66,17 @@ export function BasketballOverlay({ state, clock, t }: LayoutProps<BasketballSta
             swipe="game"
             class="font-bold tabular-nums"
           />
-          <Clock
-            timer={state.timers.shot!}
-            clock={clock}
-            tenthsBelowMs={5_000}
-            alertBelowMs={5_000}
-            secondsOnly
-            swipe="shot"
-            class="text-[0.8em] font-bold tabular-nums min-w-[1.8em] text-center rounded-[0.2em] bg-base-100 px-[0.2em]"
-          />
+          {shotVisible && (
+            <Clock
+              timer={state.timers.shot!}
+              clock={clock}
+              tenthsBelowMs={5_000}
+              alertBelowMs={5_000}
+              secondsOnly
+              swipe="shot"
+              class="text-[0.8em] font-bold tabular-nums min-w-[1.8em] text-center rounded-[0.2em] bg-base-100 px-[0.2em]"
+            />
+          )}
         </div>
       </div>
     </div>

@@ -72,6 +72,7 @@ export function useShortcuts(defs: ShortcutDef[], h: ShortcutHandlers) {
       if (!def) return
       e.preventDefault()
       if (e.repeat) return
+      if (def.release) pressed.set(e.code, def)
       if (def.hold) {
         holds.set(
           e.code,
@@ -79,7 +80,14 @@ export function useShortcuts(defs: ShortcutDef[], h: ShortcutHandlers) {
         )
       } else fire(def)
     }
+    const pressed = new Map<string, ShortcutDef>()
     const up = (e: KeyboardEvent) => {
+      const released = pressed.get(e.code)
+      pressed.delete(e.code)
+      if (released?.release) {
+        const { state, clock, run } = ref.current
+        if (state) run(released.release({ state, now: clock.now() }))
+      }
       const t = holds.get(e.code)
       if (t) clearTimeout(t)
       holds.delete(e.code)

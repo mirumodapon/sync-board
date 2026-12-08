@@ -5,6 +5,7 @@ import {
   type ActionInput,
   type BoardState,
   type ControlContext,
+  type ControlSchema,
   type ControlItem,
   type ControlSection,
   type SportDefinition,
@@ -15,7 +16,7 @@ import { useT } from '../i18n.ts'
 import { NamedIcon } from '../icons.tsx'
 import type { ClockSource } from '../sync/clock.ts'
 import { Select } from '../components/Select.tsx'
-import { GuardedButton } from './HoldButton.tsx'
+import { GuardedButton, PressButton } from './HoldButton.tsx'
 import { TimerControl } from './TimerControl.tsx'
 import { readableOn, resolveLabel, teamName, text } from './util.ts'
 
@@ -38,6 +39,8 @@ export interface ControlPanelProps {
   /** Sends actions; the panel never talks to a transport directly. */
   run: (a: ActionInput | ActionInput[] | null) => void
   disabled?: boolean
+  /** Defaults to the sport's controls (the Settings tab passes `sport.settings`). */
+  schema?: ControlSchema
 }
 
 const SIZE = { xl: 'btn-xl h-20 text-2xl', lg: 'btn-lg h-16 text-xl', md: '', sm: 'btn-sm' }
@@ -70,6 +73,25 @@ function Item({
       const teamColor =
         item.variant === 'team' && ctx.side ? ctx.state.teams?.[ctx.side].color : undefined
       const active = item.active?.(ctx)
+      const btnClass = `btn ${SIZE[item.size ?? 'lg']} ${VARIANT[item.variant ?? 'neutral']} ${active ? 'btn-active ring-2 ring-primary' : ''} w-full`
+      const btnStyle = teamColor
+        ? { background: teamColor, color: readableOn(teamColor), borderColor: teamColor }
+        : undefined
+      if (item.release) {
+        const release = item.release
+        return (
+          <PressButton
+            class={btnClass}
+            disabled={item.disabled?.(ctx) ?? false}
+            {...(btnStyle ? { style: btnStyle } : {})}
+            onPress={() => run(item.action(ctx))}
+            onRelease={() => run(release(ctx))}
+          >
+            <NamedIcon name={item.icon} size={22} />
+            {label}
+          </PressButton>
+        )
+      }
       return (
         <GuardedButton
           guard={item.guard}
@@ -226,7 +248,7 @@ function Section({
 }
 
 /** Renders a sport's declarative control schema. Used by the controller and solo mode. */
-export function ControlPanel({ sport, state, clock, run, disabled }: ControlPanelProps) {
+export function ControlPanel({ sport, state, clock, run, disabled, schema }: ControlPanelProps) {
   // Some labels depend on time (e.g. start vs pause); a slow tick keeps them fresh.
   const now = useTicker(clock, 500)
   const ctx: ControlContext = { state, now }
@@ -235,7 +257,7 @@ export function ControlPanel({ sport, state, clock, run, disabled }: ControlPane
       class={`flex flex-col gap-4 ${disabled ? 'pointer-events-none opacity-50 grayscale' : ''}`}
       aria-disabled={disabled}
     >
-      {sport.controls.map((section) => (
+      {(schema ?? sport.controls).map((section) => (
         <Section key={section.id} section={section} ctx={ctx} clock={clock} run={run} />
       ))}
     </div>

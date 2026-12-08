@@ -1,3 +1,4 @@
+import { tenthsSetting } from '../../timer/settings.ts'
 import * as v from 'valibot'
 import { defineSport } from '../../engine/sport.ts'
 import { displayMsAt, isRunning } from '../../timer/math.ts'
@@ -130,6 +131,9 @@ export const timer = defineSport<TimerSportState, TimerOptions>({
         },
       ],
     },
+  ],
+  settings: [
+    { id: 'display', layout: 'stack', items: [tenthsSetting('main', { key: 'timer.name' })] },
   ],
   swipe: {
     main: (_c, dir) => ({

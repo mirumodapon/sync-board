@@ -1,8 +1,9 @@
 import { IconDoorExit, IconKey } from '@tabler/icons-preact'
 import { useState } from 'preact/hooks'
 import type { ThemeId } from '@sync-board/theme'
-import { LOCALES, type ActionInput, type BoardState } from '@sync-board/core'
+import { LOCALES, getSport, type ActionInput, type BoardState } from '@sync-board/core'
 import {
+  ControlPanel,
   LOCALE_NAMES,
   Select,
   ThemeSwitch,
@@ -32,7 +33,7 @@ export function SettingsTab({
   transport: Transport
   /** Online rooms only: enables password change and closing the room. */
   roomCode?: string
-  run: (a: ActionInput | null) => void
+  run: (a: ActionInput | ActionInput[] | null) => void
   isOwner: boolean
   canEdit: boolean
 }) {
@@ -43,6 +44,7 @@ export function SettingsTab({
   const [pw, setPw] = useState('')
   const [name, setName] = useState(clientName.value)
   const code = roomCode ?? ''
+  const sport = getSport(state.sportId)
 
   return (
     <div class="flex flex-col gap-4">
@@ -64,6 +66,20 @@ export function SettingsTab({
           <TeamsEditor
             teams={state.teams}
             onChange={(side, patch) => run({ type: 'team.update', payload: { side, patch } })}
+          />
+        </fieldset>
+      )}
+
+      {sport?.settings && (
+        <fieldset class="fieldset bg-base-200 rounded-box p-4" disabled={!canEdit}>
+          <legend class="fieldset-legend">{t('settings.sportOptions')}</legend>
+          <ControlPanel
+            sport={sport}
+            schema={sport.settings}
+            state={state}
+            clock={transport.clock}
+            run={run}
+            disabled={!canEdit}
           />
         </fieldset>
       )}

@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'preact/hooks'
-import { displayMsAt, type BoardState } from '@sync-board/core'
+import { displayMsAt, getSport, type BoardState } from '@sync-board/core'
 import type { ClockSource } from '../sync/clock.ts'
 import { play } from './sound.ts'
 
@@ -16,8 +16,10 @@ export function useTimerAlarm(state: BoardState | null, clock: ClockSource) {
       const s = ref.current
       if (!s) return
       const sound = s.settings.sound.value
+      const silent = getSport(s.sportId)?.silentTimers?.(s, clock.now()) ?? []
       for (const [timerId, t] of Object.entries(s.timers)) {
         if (t.direction !== 'down' || t.durationMs === null) continue
+        if (silent.includes(timerId)) continue
         const key =
           t.startedAt !== null
             ? `${timerId}:${t.startedAt}:${t.accumulatedMs}`

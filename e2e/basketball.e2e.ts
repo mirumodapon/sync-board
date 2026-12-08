@@ -20,7 +20,6 @@ async function display(browser: Browser, app: string, code: string, query = '') 
     await browser.newContext({ viewport: { width: 1280, height: 720 } })
   ).newPage()
   await page.goto(`/${app}/${query}#/r/${code}`)
-  if (!query) await page.getByText('Tap to enable sound and full screen').click()
   return page
 }
 
@@ -48,9 +47,28 @@ test('basketball: score, fouls, shot clock and two layouts', async ({ browser })
   await ctl.getByRole('button', { name: '14', exact: true }).click()
   await expect(classic.locator('.bb-shot')).toHaveText('14')
 
-  // Start both clocks; a timeout stops them
+  // Start both clocks
   await ctl.getByRole('button', { name: 'Start', exact: true }).click()
   await expect(classic.locator('.bb-shot')).not.toHaveText('14', { timeout: 3000 })
+
+  // Holding 24 shows 24 and waits; letting go starts the countdown
+  await ctl.getByRole('button', { name: '24', exact: true }).hover()
+  await ctl.mouse.down()
+  await expect(classic.locator('.bb-shot')).toHaveText('24')
+  await ctl.waitForTimeout(1500)
+  await expect(classic.locator('.bb-shot')).toHaveText('24')
+  await ctl.mouse.up()
+  await expect(classic.locator('.bb-shot')).toHaveText('23', { timeout: 2500 })
+
+  // Switching the shot clock off hides it
+  await ctl.getByRole('button', { name: 'Shot clock off' }).click()
+  await expect(classic.locator('.bb-shotbox')).toHaveClass(/invisible/)
+  await expect(ctl.getByRole('button', { name: 'Shot clock on' })).toBeVisible()
+  await ctl.waitForTimeout(200) // repeat taps within 150 ms are ignored
+  await ctl.getByRole('button', { name: 'Shot clock on' }).click()
+  await expect(classic.locator('.bb-shotbox')).not.toHaveClass(/invisible/)
+
+  // A timeout stops both clocks
   await home.getByRole('button', { name: /Timeout/ }).click()
   await home.getByRole('button', { name: 'OK' }).click()
   await expect(ctl.getByRole('button', { name: 'Start', exact: true })).toBeVisible()

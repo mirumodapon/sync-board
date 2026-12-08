@@ -131,6 +131,8 @@ export default {
     viewer: 'Viewer',
   },
   settings: {
+    tenthsFor: '{timer}: tenths of a second',
+    sportOptions: 'Board options',
     title: 'Settings',
     thisDevice: 'This device',
     displays: 'All displays',
@@ -150,7 +152,7 @@ export default {
     digitsDseg7: 'Seven-segment',
   },
   board: {
-    tapToStart: 'Tap to enable sound and full screen',
+    tapToStart: 'Tap to enable sound',
     timeUp: "Time's up",
     shortcuts: 'Keyboard shortcuts',
     updateAvailable: 'Update available',

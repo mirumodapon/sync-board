@@ -113,3 +113,56 @@ export function GuardedButton({
     </button>
   )
 }
+
+export interface PressButtonProps {
+  class?: string
+  disabled?: boolean
+  style?: Record<string, string>
+  onPress: () => void
+  onRelease: () => void
+  children: ComponentChildren
+}
+
+/** Acts on press and on release (e.g. hold 24 to show it, let go to start the countdown). */
+export function PressButton({
+  class: cls = '',
+  disabled,
+  style,
+  onPress,
+  onRelease,
+  children,
+}: PressButtonProps) {
+  const down = useRef(false)
+  const press = () => {
+    if (disabled || down.current) return
+    down.current = true
+    haptic(10)
+    onPress()
+  }
+  const release = () => {
+    if (!down.current) return
+    down.current = false
+    onRelease()
+  }
+  return (
+    <button
+      type="button"
+      class={`${cls} select-none touch-none`}
+      disabled={disabled}
+      style={style}
+      onPointerDown={(e) => {
+        ;(e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId)
+        press()
+      }}
+      onPointerUp={release}
+      onPointerCancel={release}
+      onLostPointerCapture={release}
+      onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && !e.repeat && press()}
+      onKeyUp={(e) => (e.key === 'Enter' || e.key === ' ') && release()}
+      onBlur={release}
+      onContextMenu={(e) => e.preventDefault()}
+    >
+      {children}
+    </button>
+  )
+}

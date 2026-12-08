@@ -15,7 +15,6 @@ test('solo board: two windows stay in sync, survive closing the host and a reloa
   // A display window of the same browser
   const display = await ctx.newPage()
   await display.goto(`/board-timer-classic/#/solo/${boardId}`)
-  await display.getByText('Tap to enable sound and full screen').click()
   const digits = display.locator('.sb-board .font-board')
   await expect(digits).toHaveText('5:00')
 
@@ -35,7 +34,6 @@ test('solo board: two windows stay in sync, survive closing the host and a reloa
   // Reload: state comes back from IndexedDB (give the write a moment to commit)
   await display.waitForTimeout(300)
   await display.reload()
-  await display.getByText('Tap to enable sound and full screen').click()
   await expect(display.locator('.sb-board .font-board')).toHaveText('6:00')
 
   // It is listed on the solo page
@@ -52,7 +50,6 @@ test('single-screen mode shows the board and the control panel together', async 
   await expect(page).toHaveURL(/#\/solo\//)
   await page.getByRole('link', { name: /Single screen/ }).click()
   await expect(page).toHaveURL(/board-basketball-classic\/#\/solo\/.+\?panel=1/)
-  await page.getByText('Tap to enable sound and full screen').click()
   const home = page.locator('section.grid > div').nth(0)
   await home.getByRole('button', { name: '+3' }).click()
   await expect(page.locator('.bb-home .bb-score')).toHaveText('3')
@@ -62,8 +59,8 @@ test('solo board: swipe a number up or down to change it', async ({ page }) => {
   await page.goto('/#/solo/new/basketball')
   await page.getByRole('button', { name: 'Create', exact: true }).click()
   await page.getByRole('link', { name: /Single screen/ }).click()
-  await page.getByText('Tap to enable sound and full screen').click()
   const score = page.locator('.bb-away .bb-score')
+  await expect(score).toHaveText('0')
   const swipe = async (dy: number) => {
     const box = (await score.boundingBox())!
     const x = box.x + box.width / 2

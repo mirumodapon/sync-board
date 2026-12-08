@@ -5,8 +5,6 @@ import {
   formatClock,
   isRunning,
   parseClock,
-  TENTHS_MODES,
-  type TenthsMode,
   type ActionInput,
   type BoardState,
   type ControlItem,
@@ -16,13 +14,6 @@ import { useT } from '../i18n.ts'
 import type { ClockSource } from '../sync/clock.ts'
 import { Select } from '../components/Select.tsx'
 import { GuardedButton } from './HoldButton.tsx'
-
-const TENTHS_LABEL: Record<TenthsMode, string> = {
-  auto: 'timer.tenthsAuto',
-  never: 'timer.tenthsNever',
-  lastMinute: 'timer.tenthsLastMinute',
-  always: 'timer.tenthsAlways',
-}
 
 type TimerItem = Extract<ControlItem, { kind: 'timer' }>
 
@@ -44,7 +35,10 @@ export function TimerControl({ item, state, clock, label, run }: TimerControlPro
   const t = useT()
   const id = item.timerIds[0]!
   const timer = state.timers[id]
-  const runIds = item.runIds ?? item.timerIds
+  const runIds =
+    typeof item.runIds === 'function'
+      ? item.runIds({ state, now: clock.now() })
+      : (item.runIds ?? item.timerIds)
   const dialog = useRef<HTMLDialogElement>(null)
   const [draft, setDraft] = useState('')
   if (!timer) return null
@@ -167,15 +161,6 @@ export function TimerControl({ item, state, clock, label, run }: TimerControlPro
           </GuardedButton>
         )}
       </div>
-      <Select
-        class="w-full"
-        size="sm"
-        label={t('timer.tenths')}
-        inlineLabel
-        value={timer.tenths ?? 'auto'}
-        options={TENTHS_MODES.map((m) => ({ value: m, label: t.raw(TENTHS_LABEL[m]) }))}
-        onChange={(mode) => run({ type: 'timer.tenths', payload: { id, mode } })}
-      />
       <dialog ref={dialog} class="modal">
         <form class="modal-box flex flex-col gap-4" onSubmit={submitSet}>
           <h3 class="font-bold text-lg">{t('timer.setTime')}</h3>

@@ -26,7 +26,6 @@ export async function openDisplay(browser: Browser, code: string, skewMs = 0): P
       Date.now = () => now() + skew
     }, skewMs)
   await page.goto(`/board-timer-classic/#/r/${code}`)
-  await page.getByText('Tap to enable sound and full screen').click()
   await expect(page.locator('.sb-board .font-board')).toBeVisible()
   return page
 }

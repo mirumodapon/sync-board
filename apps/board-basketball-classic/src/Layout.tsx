@@ -1,7 +1,20 @@
 import { useEffect, useRef } from 'preact/hooks'
 import { IconCaretLeftFilled, IconCaretRightFilled } from '@tabler/icons-preact'
-import { inBonus, periodLabel, type BasketballState, type TeamSide } from '@sync-board/core'
-import { Clock, teamName, type LayoutProps } from '@sync-board/ui'
+import {
+  inBonus,
+  isRunning,
+  periodLabel,
+  shotClockVisible,
+  type BasketballState,
+  type TeamSide,
+} from '@sync-board/core'
+import { Clock, teamName, useTicker, type LayoutProps } from '@sync-board/ui'
+
+/** Re-checks every 200 ms while the game clock runs (it can drop below the shot clock). */
+function useShotVisible(state: LayoutProps<BasketballState>['state'], clock: LayoutProps['clock']) {
+  const now = useTicker(clock, 200, isRunning(state.timers.game!))
+  return shotClockVisible(state, now)
+}
 
 /** Re-triggers a CSS animation whenever `value` changes. */
 function Bump({ value, swipe, class: cls }: { value: number; swipe?: string; class?: string }) {
@@ -92,6 +105,7 @@ export function BasketballClassic({ state, clock, t }: LayoutProps<BasketballSta
   const s = state.sport
   const game = state.timers.game!
   const shot = state.timers.shot!
+  const shotVisible = useShotVisible(state, clock)
   return (
     <div class="bb-grid h-full w-full p-[3cqmin]">
       <Team side="home" s={s} t={t} state={state} />
@@ -110,7 +124,7 @@ export function BasketballClassic({ state, clock, t }: LayoutProps<BasketballSta
           >
             <IconCaretLeftFilled size="1em" />
           </span>
-          <div class="flex flex-col items-center">
+          <div class={`bb-shotbox flex flex-col items-center ${shotVisible ? '' : 'invisible'}`}>
             <span class="bb-label text-board-muted">{t('basketball.shotClock')}</span>
             <Clock
               timer={shot}

@@ -16,7 +16,6 @@ test('create a timer, show it on a display, control it from a second device', as
   // A display joins via the board app
   const display = await (await browser.newContext()).newPage()
   await display.goto(`/board-timer-classic/#/r/${code}`)
-  await display.getByText('Tap to enable sound and full screen').click()
   await expect(display.locator('.font-board')).toHaveText('5:00')
 
   // The share tab lists the display; start the timer from the control tab

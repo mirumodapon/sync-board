@@ -4,7 +4,13 @@ import { createTranslator } from '../../i18n/translate.ts'
 import { displayMsAt, isRunning } from '../../timer/math.ts'
 import type { Actor } from '../../types/action.ts'
 import type { BoardState } from '../../types/board.ts'
-import { basketball, inBonus, type BasketballOptions, type BasketballState } from './index.ts'
+import {
+  basketball,
+  inBonus,
+  shotClockVisible,
+  type BasketballOptions,
+  type BasketballState,
+} from './index.ts'
 
 const actor: Actor = { kind: 'client', clientId: 'c1', name: 'A', role: 'controller' }
 
@@ -211,5 +217,55 @@ describe('basketball', () => {
     const keys = basketball.shortcuts.flatMap((d) => (d.hidden ? d.keys : []))
     const first = (k: string) => basketball.shortcuts.find((d) => d.keys.includes(k))!
     for (const k of keys) expect(first(k).hidden).toBe(true)
+  })
+})
+
+describe('basketball shot clock controls', () => {
+  it('holding 24 shows 24 and waits; releasing starts the countdown with a live game clock', () => {
+    const { run, s } = game()
+    run('timer.start', { ids: ['game', 'shot'] }, 1000)
+    run('shot.reset', { ms: 24_000, hold: true }, 6000)
+    expect(isRunning(s().timers.shot!)).toBe(false)
+    expect(displayMsAt(s().timers.shot!, 9000)).toBe(24_000)
+    run('shot.release', {}, 9000)
+    expect(isRunning(s().timers.shot!)).toBe(true)
+    expect(displayMsAt(s().timers.shot!, 10_000)).toBe(23_000)
+    // A stray release changes nothing
+    expect(run('shot.release', {}, 10_500).changed).toBe(false)
+  })
+
+  it('releasing with the game clock stopped waits for the start', () => {
+    const { run, s } = game()
+    run('shot.reset', { ms: 14_000, hold: true }, 1000)
+    run('shot.release', {}, 2000)
+    expect(isRunning(s().timers.shot!)).toBe(false)
+    expect(displayMsAt(s().timers.shot!, 3000)).toBe(14_000)
+  })
+
+  it('switched off: hidden, not started with the game clock, silent', () => {
+    const { run, s } = game()
+    run('shot.toggle', { on: false }, 1000)
+    expect(shotClockVisible(s(), 1000)).toBe(false)
+    expect(basketball.silentTimers!(s(), 1000)).toEqual(['shot'])
+    const start = basketball.shortcuts.find((d) => d.keys.includes('Space'))!
+    const action = (start.run as (c: unknown) => { payload: { ids: string[] } })({
+      state: s(),
+      now: 2000,
+    })
+    expect(action.payload.ids).toEqual(['game'])
+    run('shot.toggle', { on: true }, 3000)
+    expect(shotClockVisible(s(), 3000)).toBe(true)
+    expect(displayMsAt(s().timers.shot!, 3000)).toBe(24_000)
+  })
+
+  it('auto-off hides the shot clock once the game clock shows less', () => {
+    const { run, s } = game()
+    run('timer.set', { id: 'game', ms: 20_000 }, 1000)
+    expect(shotClockVisible(s(), 1000)).toBe(false)
+    run('shot.autoOff', { on: false }, 2000)
+    expect(shotClockVisible(s(), 2000)).toBe(true)
+    run('shot.autoOff', { on: true }, 3000)
+    run('timer.set', { id: 'game', ms: 30_000 }, 4000)
+    expect(shotClockVisible(s(), 4000)).toBe(true)
   })
 })

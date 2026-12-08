@@ -1,5 +1,5 @@
 import { useSignal, useSignalEffect } from '@preact/signals'
-import { useEffect } from 'preact/hooks'
+import { useEffect, useMemo, useRef } from 'preact/hooks'
 import type { ComponentType } from 'preact'
 import {
   IconArrowsMaximize,
@@ -65,7 +65,6 @@ export function BoardShell({
   const status = transport.status.value
   const identify = useSignal(false)
   const closed = useSignal<string | null>(null)
-  const started = useSignal(transparent || audioUnlocked.value)
   const chrome = useSignal(true)
   const longOffline = useSignal(false)
 
@@ -118,12 +117,30 @@ export function BoardShell({
 
   useTimerAlarm(state, transport.clock)
 
-  const begin = () => {
-    unlockAudio()
-    keepAwake()
-    void toggleFullscreen()
-    started.value = true
-  }
+  // Stable across renders: a re-render between pointer down and up must not lose the swipe.
+  const swipeFn = useRef(onSwipe)
+  swipeFn.current = onSwipe
+  const swipe = useMemo(
+    () => (onSwipe ? swipeHandlers((...a) => swipeFn.current?.(...a)) : null),
+    [Boolean(onSwipe)],
+  )
+
+  // Browsers allow sound and a wake lock only after a user gesture: take the first one, on
+  // purpose without going full screen (that stays on the explicit button).
+  useEffect(() => {
+    const first = () => {
+      unlockAudio()
+      keepAwake()
+    }
+    window.addEventListener('pointerdown', first, { once: true })
+    window.addEventListener('keydown', first, { once: true })
+    return () => {
+      window.removeEventListener('pointerdown', first)
+      window.removeEventListener('keydown', first)
+    }
+  }, [])
+  const soundLocked =
+    !transparent && !audioUnlocked.value && Boolean(state?.settings.sound.value.enabled)
 
   return (
     <div
@@ -132,7 +149,7 @@ export function BoardShell({
       <div
         class={`sb-board relative flex-1 min-h-0 ${onSwipe ? 'sb-swipeable' : ''}`}
         style={{ containerType: 'size' }}
-        {...(onSwipe ? swipeHandlers(onSwipe) : {})}
+        {...(swipe ?? {})}
       >
         {state ? (
           <Layout
@@ -241,12 +258,13 @@ export function BoardShell({
           </div>
         )}
 
-        {!started.value && (
+        {soundLocked && (
           <button
             type="button"
-            class="absolute inset-0 grid place-items-center bg-base-100/70 text-base-content text-[4cqh] font-semibold backdrop-blur-sm"
-            onClick={begin}
+            class="sb-sound-hint absolute bottom-3 left-3 btn btn-sm gap-2 opacity-80"
+            onClick={unlockAudio}
           >
+            <IconVolumeOff size={18} class="text-warning" />
             {t('board.tapToStart')}
           </button>
         )}

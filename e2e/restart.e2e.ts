@@ -63,7 +63,6 @@ test('displays keep counting through a server restart and resync afterwards', as
 
   const display = await (await browser.newContext({ baseURL: base, locale: 'en-US' })).newPage()
   await display.goto(`/board-timer-classic/#/r/${code}`)
-  await display.getByText('Tap to enable sound and full screen').click()
   const digits = display.locator('.sb-board .font-board')
   await expect(digits).toHaveText(/^4:5\d$/)
 

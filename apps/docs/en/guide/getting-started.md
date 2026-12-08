@@ -22,7 +22,7 @@ Pick any of these:
 | Pairing code | TVs, projectors (no keyboard) | Open `/#/pair` on the display; enter the 4-digit code under **Share → Add display** |
 | Room code    | any device                    | Open a board URL (e.g. `/board-timer-classic/`) and type the room code              |
 
-Tap the display once when it opens: browsers only allow sound after a tap, and it also enters full screen.
+Browsers only play sound after the page has been touched: if "Tap to enable sound" shows at the bottom left, tap the screen once. Tapping does **not** enter full screen; use the full-screen button at the top right (or the `F` key) when you want it.
 
 ## 3. Operating the timer
 

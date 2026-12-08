@@ -129,6 +129,8 @@ export default {
     viewer: '觀看者',
   },
   settings: {
+    tenthsFor: '{timer}：1/10 秒顯示',
+    sportOptions: '看板選項',
     title: '設定',
     thisDevice: '這台裝置',
     displays: '所有顯示端',
@@ -148,7 +150,7 @@ export default {
     digitsDseg7: '七段顯示器',
   },
   board: {
-    tapToStart: '點一下以啟用音效與全螢幕',
+    tapToStart: '點一下以啟用音效',
     timeUp: '時間到',
     shortcuts: '鍵盤快捷鍵',
     updateAvailable: '有新版本',

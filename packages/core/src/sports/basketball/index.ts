@@ -2,6 +2,7 @@ import * as v from 'valibot'
 import type { MessageParam, MessageRef } from '../../i18n/types.ts'
 import { defineSport, type ReduceContext } from '../../engine/sport.ts'
 import { displayMsAt, isRunning } from '../../timer/math.ts'
+import { tenthsSetting } from '../../timer/settings.ts'
 import { createTimer, type TimerState } from '../../timer/types.ts'
 import type { BoardState } from '../../types/board.ts'
 import type { TeamSide } from '../../types/common.ts'
@@ -38,6 +39,12 @@ export interface BasketballState {
   timeoutsLeft: Record<TeamSide, number>
   possession: TeamSide | null
   phase: BasketballPhase
+  /** Shot clock switched on (shown, running with the game clock, buzzing). Absent = on. */
+  shotClockOn?: boolean
+  /** Hide and silence the shot clock while the game clock shows less time. Absent = on. */
+  shotAutoOff?: boolean
+  /** A 24 / 14 button is held down: the shot clock waits at the reset value. */
+  shotHeld?: boolean
 }
 
 const MIN = 60_000
@@ -104,6 +111,20 @@ function periodTimer(o: BasketballOptions, period: number): TimerState {
   return createTimer('down', period > o.periods ? o.overtimeLengthMs : o.periodLengthMs)
 }
 
+export const isShotClockOn = (s: BasketballState) => s.shotClockOn !== false
+export const isShotAutoOff = (s: BasketballState) => s.shotAutoOff !== false
+
+/**
+ * Whether the shot clock is shown and may buzz: switched on, and (with auto-off) not longer
+ * than the time left on the game clock.
+ */
+export function shotClockVisible(state: BoardState<BasketballState>, now: number): boolean {
+  const s = state.sport
+  if (!isShotClockOn(s)) return false
+  if (!isShotAutoOff(s)) return true
+  return displayMsAt(state.timers.game!, now) >= displayMsAt(state.timers.shot!, now)
+}
+
 export const canStartNextPeriod = (s: BasketballState) =>
   !(s.period >= s.options.periods && s.options.overtimeLengthMs === 0)
 
@@ -118,8 +139,11 @@ const toggleClocks = ({ state, now }: ControlContext<BasketballState>) => {
   const game = state.timers.game!
   if (isRunning(game)) return { type: 'timer.pause', payload: { ids: ['game', 'shot'] } }
   if (displayMsAt(game, now) === 0) return null
-  return { type: 'timer.start', payload: { ids: ['game', 'shot'] } }
+  return { type: 'timer.start', payload: { ids: runIds({ state }) } }
 }
+/** Start / pause the game clock, and the shot clock with it when it is on and not held. */
+const runIds = ({ state }: { state: BoardState<BasketballState> }) =>
+  isShotClockOn(state.sport) && !state.sport.shotHeld ? ['game', 'shot'] : ['game']
 const score = (team: TeamSide, points: number) => () => ({
   type: 'score.add',
   payload: { side: team, points },
@@ -128,14 +152,18 @@ const foul = (team: TeamSide, delta: number) => () => ({
   type: 'foul.add',
   payload: { side: team, delta },
 })
+/** Pressing 24 / 14 shows the value and holds it; `shotRelease` starts the countdown. */
 const shotReset =
   (short: boolean) =>
   ({ state }: ControlContext<BasketballState>) => ({
     type: 'shot.reset',
     payload: {
       ms: short ? state.sport.options.shotClockResetShortMs : state.sport.options.shotClockMs,
+      hold: true,
     },
   })
+// Always sent (the press may not have come back yet); a no-op when nothing is held.
+const shotRelease = () => ({ type: 'shot.release', payload: {} })
 
 const shortcuts: ShortcutDef<BasketballState>[] = [
   {
@@ -183,6 +211,7 @@ const shortcuts: ShortcutDef<BasketballState>[] = [
     label: { key: 'basketball.shortcuts.shot' },
     group: 'timer',
     run: () => null,
+    release: shotRelease,
   },
   {
     keys: ['ArrowLeft', 'ArrowRight'],
@@ -276,11 +305,39 @@ function reduce(
     case 'shot.reset': {
       const shot = state.timers.shot!
       const game = state.timers.game!
-      // Keep running if the game clock is running (live ball), otherwise wait for the start.
       let next = ctx.timers.set(ctx.timers.reset(shot), p.ms, ctx.now)
-      if (isRunning(game)) next = ctx.timers.start(next, ctx.now)
-      return { ...state, timers: { ...state.timers, shot: next } }
+      // Held: wait at the reset value until shot.release. Otherwise keep running with a live
+      // game clock (live ball), or wait for the start.
+      if (!p.hold && isShotClockOn(s) && isRunning(game)) next = ctx.timers.start(next, ctx.now)
+      return {
+        ...state,
+        timers: { ...state.timers, shot: next },
+        sport: { ...s, shotHeld: Boolean(p.hold) },
+      }
     }
+    case 'shot.release': {
+      if (!s.shotHeld) return state
+      const game = state.timers.game!
+      const shot =
+        isShotClockOn(s) && isRunning(game)
+          ? ctx.timers.start(state.timers.shot!, ctx.now)
+          : state.timers.shot!
+      return { ...state, timers: { ...state.timers, shot }, sport: { ...s, shotHeld: false } }
+    }
+    case 'shot.toggle': {
+      if (p.on === isShotClockOn(s)) return state
+      const game = state.timers.game!
+      let shot = ctx.timers.reset(state.timers.shot!, s.options.shotClockMs)
+      // Switched back on during live play: start from the full value right away.
+      if (p.on && isRunning(game)) shot = ctx.timers.start(shot, ctx.now)
+      return {
+        ...state,
+        timers: { ...state.timers, shot },
+        sport: { ...s, shotClockOn: p.on, shotHeld: false },
+      }
+    }
+    case 'shot.autoOff':
+      return p.on === isShotAutoOff(s) ? state : sport({ shotAutoOff: p.on })
     case 'period.next': {
       if (!canStartNextPeriod(s)) return state
       const period = s.period + 1
@@ -358,6 +415,9 @@ export const basketball = defineSport<BasketballState, BasketballOptions>({
       timeoutsLeft: both(timeoutsFor(options, 1)),
       possession: null,
       phase: 'live',
+      shotClockOn: true,
+      shotAutoOff: true,
+      shotHeld: false,
     },
     timers: { game: periodTimer(options, 1), shot: createTimer('down', options.shotClockMs) },
   }),
@@ -403,10 +463,25 @@ export const basketball = defineSport<BasketballState, BasketballOptions>({
     'shot.reset': {
       schema: v.object({
         ms: v.pipe(v.number(), v.integer(), v.minValue(1000), v.maxValue(60_000)),
+        hold: v.optional(v.boolean()),
       }),
       describe: (p) => ({
         key: 'basketball.history.shotReset',
         params: { s: Math.round(p.ms / 1000) },
+      }),
+    },
+    'shot.release': {
+      schema: v.object({}),
+      undoable: false,
+    },
+    'shot.toggle': {
+      schema: v.object({ on: v.boolean() }),
+      describe: (p) => ({ key: p.on ? 'basketball.history.shotOn' : 'basketball.history.shotOff' }),
+    },
+    'shot.autoOff': {
+      schema: v.object({ on: v.boolean() }),
+      describe: (p) => ({
+        key: p.on ? 'basketball.history.shotAutoOffOn' : 'basketball.history.shotAutoOffOff',
       }),
     },
     'period.next': {
@@ -444,7 +519,7 @@ export const basketball = defineSport<BasketballState, BasketballOptions>({
           kind: 'timer',
           label: { key: 'basketball.gameClock' },
           timerIds: ['game'],
-          runIds: ['game', 'shot'],
+          runIds,
           adjust: [-10_000, -1_000, 1_000, 10_000],
           allowSet: true,
           allowReset: true,
@@ -470,17 +545,36 @@ export const basketball = defineSport<BasketballState, BasketballOptions>({
           kind: 'button',
           label: ({ state }) => String(state.sport.options.shotClockMs / 1000),
           action: shotReset(false),
+          release: shotRelease,
           variant: 'primary',
           size: 'xl',
+          disabled: ({ state }) => !isShotClockOn(state.sport),
         },
         {
           kind: 'button',
           label: ({ state }) => String(state.sport.options.shotClockResetShortMs / 1000),
           action: shotReset(true),
+          release: shotRelease,
           variant: 'secondary',
           size: 'xl',
           disabled: ({ state }) =>
+            !isShotClockOn(state.sport) ||
             state.sport.options.shotClockResetShortMs === state.sport.options.shotClockMs,
+        },
+        {
+          kind: 'button',
+          label: ({ state }) => ({
+            key: isShotClockOn(state.sport)
+              ? 'basketball.shotClockOff'
+              : 'basketball.shotClockOnAgain',
+          }),
+          icon: 'IconEyeOff',
+          variant: 'ghost',
+          size: 'xl',
+          action: ({ state }) => ({
+            type: 'shot.toggle',
+            payload: { on: !isShotClockOn(state.sport) },
+          }),
         },
       ],
     },
@@ -576,6 +670,26 @@ export const basketball = defineSport<BasketballState, BasketballOptions>({
       ],
     },
   ],
+  settings: [
+    {
+      id: 'display',
+      layout: 'stack',
+      items: [
+        tenthsSetting('game', { key: 'basketball.gameClock' }),
+        tenthsSetting('shot', { key: 'basketball.shotClock' }),
+        {
+          kind: 'toggle',
+          label: { key: 'basketball.shotAutoOff' },
+          value: ({ state }) => isShotAutoOff(state.sport),
+          action: ({ state }) => ({
+            type: 'shot.autoOff',
+            payload: { on: !isShotAutoOff(state.sport) },
+          }),
+        },
+      ],
+    },
+  ],
+  silentTimers: (state, now) => (shotClockVisible(state, now) ? [] : ['shot']),
   swipe: {
     score: ({ side }, dir) => (side ? { type: 'score.add', payload: { side, points: dir } } : null),
     fouls: ({ side }, dir) => (side ? { type: 'foul.add', payload: { side, delta: dir } } : null),

@@ -32,7 +32,10 @@ export type ControlItem<S = unknown> =
       kind: 'button'
       label: Label<S>
       icon?: string
+      /** With `release`: runs when pressed (pointer / key down) instead of on click. */
       action: ActionBuilder<S>
+      /** Runs when a pressed button is let go (e.g. hold 24 to show it, release to start). */
+      release?: ActionBuilder<S>
       size?: 'xl' | 'lg' | 'md' | 'sm'
       variant?: 'primary' | 'secondary' | 'accent' | 'neutral' | 'danger' | 'team' | 'ghost'
       guard?: Guard
@@ -51,7 +54,7 @@ export type ControlItem<S = unknown> =
       kind: 'timer'
       /** The first id is displayed; start/pause apply to `runIds` (default: all ids). */
       timerIds: string[]
-      runIds?: string[]
+      runIds?: Dynamic<string[], S>
       label?: Label<S>
       presets?: DurationMs[]
       adjust?: DurationMs[]
@@ -101,6 +104,8 @@ export interface ShortcutDef<S = unknown> {
   label: MessageRef
   group: 'timer' | 'score' | 'game' | 'app'
   run: ActionBuilder<S> | ShortcutCommand
+  /** Runs on key up (after `run` on key down). */
+  release?: ActionBuilder<S>
   /** Must be held for 600 ms (for destructive actions). */
   hold?: boolean
   /** Not listed in the help overlay (another def documents this key). */
