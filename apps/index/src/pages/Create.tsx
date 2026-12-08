@@ -12,6 +12,7 @@ import {
   NamedIcon,
   appliedLocale,
   clientId,
+  createSoloBoard,
   clientName,
   layoutsFor,
   loadLayouts,
@@ -24,7 +25,7 @@ import {
 import { TopBar } from '../TopBar.tsx'
 import { TeamsEditor } from './TeamEditor.tsx'
 
-export function Create({ sportId }: { sportId: string }) {
+export function Create({ sportId, solo = false }: { sportId: string; solo?: boolean }) {
   const t = useT()
   const sport = getSport(sportId)
   const [preset, setPreset] = useState(sport?.presets?.[0]?.id ?? '')
@@ -45,6 +46,17 @@ export function Create({ sportId }: { sportId: string }) {
     e.preventDefault()
     setBusy(true)
     setError(null)
+    if (solo) {
+      const boardId = await createSoloBoard({
+        sportId,
+        layoutId,
+        options,
+        ...(sport.teams ? { teams } : {}),
+        locale: appliedLocale.value,
+        theme: DEFAULT_BOARD_THEME,
+      })
+      return navigate(`/solo/${boardId}`, { replace: true })
+    }
     const res = await lobbyRequest<RoomCreateRes>('room:create', {
       sportId,
       options,
@@ -67,10 +79,14 @@ export function Create({ sportId }: { sportId: string }) {
   return (
     <>
       <TopBar>
-        <a class="btn btn-ghost btn-sm btn-square" href="#/" aria-label={t('common.back')}>
+        <a
+          class="btn btn-ghost btn-sm btn-square"
+          href={solo ? '#/solo' : '#/'}
+          aria-label={t('common.back')}
+        >
           <IconArrowLeft size={20} />
         </a>
-        <span class="font-semibold truncate">{t('create.title')}</span>
+        <span class="font-semibold truncate">{t(solo ? 'solo.new' : 'create.title')}</span>
       </TopBar>
       <main class="mx-auto w-full max-w-xl p-4">
         <form class="flex flex-col gap-5" onSubmit={submit}>
@@ -131,19 +147,21 @@ export function Create({ sportId }: { sportId: string }) {
             </fieldset>
           )}
 
-          <fieldset class="fieldset">
-            <legend class="fieldset-legend">{t('create.password')}</legend>
-            <input
-              class="input w-full font-mono"
-              type="text"
-              autocomplete="off"
-              maxLength={32}
-              placeholder="123456"
-              value={password}
-              onInput={(e) => setPassword((e.currentTarget as HTMLInputElement).value)}
-            />
-            <p class="label whitespace-normal">{t('create.passwordHint')}</p>
-          </fieldset>
+          {!solo && (
+            <fieldset class="fieldset">
+              <legend class="fieldset-legend">{t('create.password')}</legend>
+              <input
+                class="input w-full font-mono"
+                type="text"
+                autocomplete="off"
+                maxLength={32}
+                placeholder="123456"
+                value={password}
+                onInput={(e) => setPassword((e.currentTarget as HTMLInputElement).value)}
+              />
+              <p class="label whitespace-normal">{t('create.passwordHint')}</p>
+            </fieldset>
+          )}
 
           {error && (
             <div role="alert" class="alert alert-error">

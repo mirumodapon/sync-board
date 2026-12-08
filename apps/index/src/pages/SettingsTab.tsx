@@ -11,7 +11,7 @@ import {
   setToken,
   toast,
   useT,
-  type SocketTransport,
+  type Transport,
 } from '@sync-board/ui'
 
 import { TeamsEditor } from './TeamEditor.tsx'
@@ -21,12 +21,15 @@ const LOCALE_NAMES: Record<Locale, string> = { 'zh-TW': '繁體中文', en: 'Eng
 export function SettingsTab({
   state,
   transport,
+  roomCode,
   run,
   isOwner,
   canEdit,
 }: {
   state: BoardState
-  transport: SocketTransport
+  transport: Transport
+  /** Online rooms only: enables password change and closing the room. */
+  roomCode?: string
   run: (a: ActionInput | null) => void
   isOwner: boolean
   canEdit: boolean
@@ -37,7 +40,7 @@ export function SettingsTab({
     run({ type: 'settings.set', payload: { key, value } })
   const [pw, setPw] = useState('')
   const [name, setName] = useState(clientName.value)
-  const code = transport.opts.roomCode
+  const code = roomCode ?? ''
 
   return (
     <div class="flex flex-col gap-4">
@@ -173,7 +176,7 @@ export function SettingsTab({
         </label>
       </fieldset>
 
-      {isOwner && (
+      {isOwner && roomCode && (
         <fieldset class="fieldset bg-base-200 rounded-box p-4 gap-3">
           <legend class="fieldset-legend">{t('settings.room')}</legend>
           <form

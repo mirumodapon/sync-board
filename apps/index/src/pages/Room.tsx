@@ -210,6 +210,7 @@ export function Room({ code }: { code: string }) {
           <HistoryTab history={transport.history.value} onUndo={undo} onRedo={redo} />
         ) : (
           <SettingsTab
+            roomCode={code}
             state={state}
             transport={transport}
             run={run}

@@ -1,13 +1,34 @@
-import { IconBook, IconDeviceTv, IconLogin2, IconPlus, IconTrash } from '@tabler/icons-preact'
-import { useState } from 'preact/hooks'
+import {
+  IconBook,
+  IconDeviceTv,
+  IconLogin2,
+  IconPlugConnectedX,
+  IconPlus,
+  IconTrash,
+  IconWifiOff,
+} from '@tabler/icons-preact'
+import { useEffect, useState } from 'preact/hooks'
 import { SPORT_IDS, getSport } from '@sync-board/core'
-import { NamedIcon, forgetRoom, navigate, recentRooms, useT } from '@sync-board/ui'
+import { NamedIcon, forgetRoom, lobbySocket, navigate, recentRooms, useT } from '@sync-board/ui'
 import { TopBar } from '../TopBar.tsx'
 
 export function Home() {
   const t = useT()
   const [code, setCode] = useState('')
   const [recent, setRecent] = useState(recentRooms)
+  // No server within 3 s (or no network): steer towards solo mode.
+  const [unreachable, setUnreachable] = useState(false)
+  useEffect(() => {
+    const socket = lobbySocket()
+    if (socket.connected) return
+    const timer = setTimeout(() => setUnreachable(!socket.connected), navigator.onLine ? 3000 : 0)
+    const up = () => setUnreachable(false)
+    socket.on('connect', up)
+    return () => {
+      clearTimeout(timer)
+      socket.off('connect', up)
+    }
+  }, [])
   return (
     <>
       <TopBar />
@@ -16,6 +37,16 @@ export function Home() {
           <h1 class="text-4xl font-bold">{t('app.name')}</h1>
           <p class="opacity-70">{t('app.tagline')}</p>
         </header>
+
+        {unreachable && (
+          <div role="alert" class="alert alert-warning">
+            <IconPlugConnectedX size={22} />
+            <span>{t('connection.serverUnreachable')}</span>
+            <a class="btn btn-sm" href="#/solo">
+              {t('connection.useSolo')}
+            </a>
+          </div>
+        )}
 
         <section class="card bg-base-200">
           <div class="card-body">
@@ -95,6 +126,16 @@ export function Home() {
             ))}
           </section>
         )}
+
+        <a class="card bg-base-200 hover:bg-base-300 transition-colors" href="#/solo">
+          <div class="card-body flex-row items-center gap-4">
+            <IconWifiOff size={28} />
+            <div>
+              <h2 class="card-title">{t('home.solo')}</h2>
+              <p class="opacity-70 text-sm">{t('home.soloHint')}</p>
+            </div>
+          </div>
+        </a>
 
         <a class="btn btn-ghost" href="/docs/">
           <IconBook size={20} />
