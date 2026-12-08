@@ -17,7 +17,7 @@ When creating the board you can enter team names, a short name (up to 4 characte
 - The game clock shows tenths under one minute; the shot clock shows tenths under five seconds. Change either under **Settings → Board options** to never, last minute or always; every display follows.
 - **Hold `24` or `14`** (or the `Z` / `X` key) and the shot clock stays at 24 / 14; **let go and it starts counting** (if the game clock is stopped, it waits for Start).
 - **The game clock keeps running when the shot clock expires**: only the shot clock stops, with three short horn blasts. The game clock ends with one long buzzer, so the two are easy to tell apart.
-- **Shot clock off** hides the shot clock: it does not run and never sounds. **Shot clock on** brings it back at 24.
+- The **eye icon** next to the shot clock switches it off: hidden, not running and silent. Press it again to bring it back at 24.
 - By default the shot clock **switches itself off while the game clock shows less time** (hidden and silent). Turn this off under **Settings → Board options**.
 - **When the game clock expires** the shot clock stops, the buzzer sounds and the period ends. After the last period the board shows **Final** if a team leads; on a tie, **Next period** starts overtime.
 - **Timeouts** use −/+: − uses a timeout and stops both clocks, + gives one back if it was pressed by mistake.

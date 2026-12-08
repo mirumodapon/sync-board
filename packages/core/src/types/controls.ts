@@ -31,7 +31,9 @@ export type ControlItem<S = unknown> =
   | {
       kind: 'button'
       label: Label<S>
-      icon?: string
+      icon?: Dynamic<string, S>
+      /** Show only the icon; the label becomes the tooltip and accessible name. */
+      iconOnly?: boolean
       /** With `release`: runs when pressed (pointer / key down) instead of on click. */
       action: ActionBuilder<S>
       /** Runs when a pressed button is let go (e.g. hold 24 to show it, release to start). */

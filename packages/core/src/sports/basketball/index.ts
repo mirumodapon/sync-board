@@ -589,9 +589,10 @@ export const basketball = defineSport<BasketballState, BasketballOptions>({
               ? 'basketball.shotClockOff'
               : 'basketball.shotClockOnAgain',
           }),
-          icon: 'IconEyeOff',
+          icon: ({ state }) => (isShotClockOn(state.sport) ? 'IconEyeOff' : 'IconEye'),
+          iconOnly: true,
           variant: 'ghost',
-          size: 'md',
+          size: 'xl',
           action: ({ state }) => ({
             type: 'shot.toggle',
             payload: { on: !isShotClockOn(state.sport) },

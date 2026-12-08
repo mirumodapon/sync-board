@@ -73,7 +73,15 @@ function Item({
       const teamColor =
         item.variant === 'team' && ctx.side ? ctx.state.teams?.[ctx.side].color : undefined
       const active = item.active?.(ctx)
-      const btnClass = `btn ${SIZE[item.size ?? 'lg']} ${VARIANT[item.variant ?? 'neutral']} ${active ? 'btn-active ring-2 ring-primary' : ''} w-full`
+      const icon = typeof item.icon === 'function' ? item.icon(ctx) : item.icon
+      const width = item.iconOnly ? 'btn-square flex-none! w-auto aspect-square' : 'w-full'
+      const btnClass = `btn ${SIZE[item.size ?? 'lg']} ${VARIANT[item.variant ?? 'neutral']} ${active ? 'btn-active ring-2 ring-primary' : ''} ${width}`
+      const content = (
+        <>
+          <NamedIcon name={icon} size={item.iconOnly ? 28 : 22} />
+          {!item.iconOnly && label}
+        </>
+      )
       const btnStyle = teamColor
         ? { background: teamColor, color: readableOn(teamColor), borderColor: teamColor }
         : undefined
@@ -87,8 +95,7 @@ function Item({
             onPress={() => run(item.action(ctx))}
             onRelease={() => run(release(ctx))}
           >
-            <NamedIcon name={item.icon} size={22} />
-            {label}
+            {content}
           </PressButton>
         )
       }
@@ -96,20 +103,12 @@ function Item({
         <GuardedButton
           guard={item.guard}
           disabled={item.disabled?.(ctx) ?? false}
-          class={`btn ${SIZE[item.size ?? 'lg']} ${VARIANT[item.variant ?? 'neutral']} ${active ? 'btn-active ring-2 ring-primary' : ''} w-full`}
-          {...(teamColor
-            ? {
-                style: {
-                  background: teamColor,
-                  color: readableOn(teamColor),
-                  borderColor: teamColor,
-                },
-              }
-            : {})}
+          class={btnClass}
+          {...(btnStyle ? { style: btnStyle } : {})}
+          {...(item.iconOnly ? { title: label } : {})}
           onRun={() => run(item.action(ctx))}
         >
-          <NamedIcon name={item.icon} size={22} />
-          {label}
+          {content}
         </GuardedButton>
       )
     }
@@ -276,7 +275,7 @@ function TeamCard({
             const label = resolveLabel(item.label, ctx, t)
             return (
               <li key={i} class="flex items-center gap-1 py-1">
-                <span class="flex-1 min-w-0 text-sm leading-tight break-words">{label}</span>
+                <span class="flex-1 min-w-0 text-xs sm:text-sm leading-tight">{label}</span>
                 <GuardedButton
                   class="btn btn-sm btn-ghost btn-square"
                   onRun={() => run(item.dec(ctx))}
