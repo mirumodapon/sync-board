@@ -7,6 +7,7 @@ function sidebar(prefix: string, zh: boolean): DefaultTheme.Sidebar {
       text: t('使用說明', 'Guide'),
       items: [
         { text: t('快速開始', 'Getting started'), link: `${prefix}/guide/getting-started` },
+        { text: t('一般計分板', 'Scoreboard'), link: `${prefix}/guide/scoreboard` },
         { text: t('籃球', 'Basketball'), link: `${prefix}/guide/basketball` },
         { text: t('排球', 'Volleyball'), link: `${prefix}/guide/volleyball` },
         { text: t('羽球', 'Badminton'), link: `${prefix}/guide/badminton` },

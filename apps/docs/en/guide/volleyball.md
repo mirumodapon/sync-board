@@ -19,7 +19,7 @@ Volleyball uses **rally scoring**: every rally scores a point, and the board wor
 
 - **+1** adds a point, **−1** corrects a mistake.
 - When a set is won the +1 buttons are disabled and the board shows "Set over"; **hold** "Next set" to start the next one. Time-outs are refilled.
-- "Time-out" needs a second tap to confirm.
+- **Time-outs** use −/+: − uses one, + gives it back if it was pressed by mistake.
 - When the match is over the board shows "Match over"; **hold** "New match" to start again. Team settings are kept.
 
 ## Keyboard shortcuts

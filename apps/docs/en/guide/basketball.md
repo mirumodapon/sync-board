@@ -14,10 +14,13 @@ When creating the board you can enter team names, a short name (up to 4 characte
 ## Clocks
 
 - **Start / pause** controls the game clock and the shot clock together.
-- The game clock shows tenths under one minute; the shot clock shows tenths under five seconds. The **Tenths** option under the game clock switches this to never, last minute or always, on every display.
-- **The game clock keeps running when the shot clock expires**: only the shot clock stops and the buzzer sounds. Press `24` or `14` to reset it; during live play it keeps counting after a reset.
+- The game clock shows tenths under one minute; the shot clock shows tenths under five seconds. Change either under **Settings → Board options** to never, last minute or always; every display follows.
+- **Hold `24` or `14`** (or the `Z` / `X` key) and the shot clock stays at 24 / 14; **let go and it starts counting** (if the game clock is stopped, it waits for Start).
+- **The game clock keeps running when the shot clock expires**: only the shot clock stops, with three short horn blasts. The game clock ends with one long buzzer, so the two are easy to tell apart.
+- **Shot clock off** hides the shot clock: it does not run and never sounds. **Shot clock on** brings it back at 24.
+- By default the shot clock **switches itself off while the game clock shows less time** (hidden and silent). Turn this off under **Settings → Board options**.
 - **When the game clock expires** the shot clock stops, the buzzer sounds and the period ends. After the last period the board shows **Final** if a team leads; on a tie, **Next period** starts overtime.
-- A **timeout** (tap twice to confirm) stops both clocks and uses one timeout.
+- **Timeouts** use −/+: − uses a timeout and stops both clocks, + gives one back if it was pressed by mistake.
 
 ## Fouls and periods
 
