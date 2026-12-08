@@ -7,6 +7,7 @@ export interface ThemeSwitchProps {
   onChange: (id: ThemeId) => void
   label?: string
   size?: 'sm' | 'md'
+  compact?: boolean
   class?: string
 }
 
@@ -16,11 +17,13 @@ export function ThemeSwitch({
   onChange,
   label = 'Theme',
   size = 'sm',
+  compact = false,
   class: cls,
 }: ThemeSwitchProps) {
   return (
     <Select
       size={size}
+      compact={compact}
       label={label}
       {...(cls ? { class: cls } : {})}
       icon={<IconPalette size={18} aria-hidden="true" />}

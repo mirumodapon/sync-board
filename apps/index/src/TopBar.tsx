@@ -20,6 +20,7 @@ export function TopBar({ children }: { children?: ComponentChildren }) {
       </a>
       <div class="flex-1 flex items-center gap-2 min-w-0">{children}</div>
       <LanguageSwitch
+        compact
         value={appliedLocale.value}
         label={t('settings.language')}
         onChange={(l) => {
@@ -28,6 +29,7 @@ export function TopBar({ children }: { children?: ComponentChildren }) {
         }}
       />
       <ThemeSwitch
+        compact
         value={appliedTheme.value}
         label={t('settings.theme')}
         onChange={(id) => {

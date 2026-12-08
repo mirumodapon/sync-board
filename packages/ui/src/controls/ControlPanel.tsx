@@ -18,7 +18,7 @@ import type { ClockSource } from '../sync/clock.ts'
 import { Select } from '../components/Select.tsx'
 import { GuardedButton, PressButton } from './HoldButton.tsx'
 import { TimerControl } from './TimerControl.tsx'
-import { readableOn, resolveLabel, teamName, text } from './util.ts'
+import { readableOn, resolveLabel, teamName, teamShort, text } from './util.ts'
 
 export interface CustomControlProps {
   state: BoardState
@@ -187,6 +187,130 @@ function Item({
   }
 }
 
+/**
+ * One team's column, laid out like a scorer's sheet: name tag and score on top, the scoring
+ * buttons in one row, counters (fouls, timeouts…) as compact rows, then any other buttons.
+ */
+function TeamCard({
+  section,
+  ctx,
+  clock,
+  run,
+}: {
+  section: ControlSection
+  ctx: ControlContext
+  clock: ClockSource
+  run: ControlPanelProps['run']
+}) {
+  const t = useT()
+  const side = ctx.side!
+  const color = ctx.state.teams?.[side].color ?? '#888888'
+  const fg = readableOn(color)
+  const items = section.items.filter((i) => !(i.kind === 'button' && i.hidden?.(ctx)))
+  const score = items.find((i) => i.kind === 'value' && i.big)
+  const scoring = items.filter((i) => i.kind === 'button' && i.variant === 'team')
+  const fixes = items.filter((i) => i.kind === 'button' && i.variant === 'ghost')
+  const counters = items.filter((i) => i.kind === 'stepper')
+  const placed = new Set<ControlItem>([...scoring, ...fixes, ...counters])
+  if (score) placed.add(score)
+  const rest = items.filter((i) => !placed.has(i))
+  return (
+    <div class="flex flex-col min-w-0 rounded-field bg-base-200 border border-base-300 overflow-hidden">
+      <header class="flex items-center gap-2 pl-2 pr-3 py-2 border-b border-base-300">
+        <span
+          class="shrink-0 rounded-[3px] px-1.5 py-0.5 text-xs font-bold uppercase tracking-wider"
+          style={{ background: color, color: fg }}
+        >
+          {teamShort(ctx.state, side, t)}
+        </span>
+        <span class="flex-1 min-w-0 truncate text-sm font-semibold">
+          {/* Without a custom name the tag already says it all. */}
+          {ctx.state.teams?.[side].name ? teamName(ctx.state, side, t) : ''}
+        </span>
+        {score?.kind === 'value' && (
+          <span class="font-board text-4xl sm:text-5xl font-bold tabular-nums leading-none">
+            {text(score.value(ctx), t)}
+          </span>
+        )}
+      </header>
+
+      {(scoring.length > 0 || fixes.length > 0) && (
+        <div
+          class="grid gap-1 p-2"
+          style={{
+            gridTemplateColumns: `repeat(${scoring.length}, minmax(0, 1fr)) ${'auto '.repeat(fixes.length)}`,
+          }}
+        >
+          {scoring.map((item, i) =>
+            item.kind === 'button' ? (
+              <GuardedButton
+                key={i}
+                class={`btn ${scoring.length === 1 ? 'h-24 sm:h-28 text-3xl' : 'h-14 sm:h-16 text-xl'} px-0 font-bold border-0 shadow-none`}
+                style={{ background: color, color: fg }}
+                disabled={item.disabled?.(ctx) ?? false}
+                onRun={() => run(item.action(ctx))}
+              >
+                {resolveLabel(item.label, ctx, t)}
+              </GuardedButton>
+            ) : null,
+          )}
+          {fixes.map((item, i) =>
+            item.kind === 'button' ? (
+              <GuardedButton
+                key={`f${i}`}
+                class={`btn btn-ghost ${scoring.length === 1 ? 'h-24 sm:h-28' : 'h-14 sm:h-16'} w-12 px-0 text-lg tabular-nums`}
+                disabled={item.disabled?.(ctx) ?? false}
+                onRun={() => run(item.action(ctx))}
+              >
+                {resolveLabel(item.label, ctx, t)}
+              </GuardedButton>
+            ) : null,
+          )}
+        </div>
+      )}
+
+      {counters.length > 0 && (
+        <ul class="flex flex-col divide-y divide-base-300 border-t border-base-300 px-2">
+          {counters.map((item, i) => {
+            if (item.kind !== 'stepper') return null
+            const label = resolveLabel(item.label, ctx, t)
+            return (
+              <li key={i} class="flex items-center gap-1 py-1">
+                <span class="flex-1 min-w-0 text-sm leading-tight break-words">{label}</span>
+                <GuardedButton
+                  class="btn btn-sm btn-ghost btn-square"
+                  onRun={() => run(item.dec(ctx))}
+                  title={`${label} −1`}
+                >
+                  <IconMinus size={18} />
+                </GuardedButton>
+                <span class="w-8 text-center font-board text-2xl font-bold tabular-nums leading-none">
+                  {text(item.value(ctx), t)}
+                </span>
+                <GuardedButton
+                  class="btn btn-sm btn-ghost btn-square"
+                  onRun={() => run(item.inc(ctx))}
+                  title={`${label} +1`}
+                >
+                  <IconPlus size={18} />
+                </GuardedButton>
+              </li>
+            )
+          })}
+        </ul>
+      )}
+
+      {rest.length > 0 && (
+        <div class="flex flex-col gap-1 p-2 border-t border-base-300 [&_.btn]:btn-sm [&_.btn]:h-10">
+          {rest.map((item, i) => (
+            <Item key={i} item={item} ctx={ctx} clock={clock} run={run} />
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
 function Section({
   section,
   ctx,
@@ -204,28 +328,9 @@ function Section({
   if (section.layout === 'teams') {
     return (
       <section class="grid grid-cols-2 gap-2">
-        {TEAM_SIDES.map((side) => {
-          const color = ctx.state.teams?.[side].color ?? '#888888'
-          const sideCtx = { ...ctx, side }
-          return (
-            <div
-              key={side}
-              class="flex flex-col gap-2 rounded-box bg-base-200 p-2 border-t-8"
-              style={{ borderTopColor: color }}
-            >
-              <div class="flex items-center gap-2 font-bold truncate">
-                <span
-                  class="inline-block size-3 rounded-full shrink-0"
-                  style={{ background: color, outline: `1px solid ${readableOn(color)}33` }}
-                />
-                <span class="truncate">{teamName(ctx.state, side, t)}</span>
-              </div>
-              {section.items.map((item, i) => (
-                <Item key={i} item={item} ctx={sideCtx} clock={clock} run={run} />
-              ))}
-            </div>
-          )
-        })}
+        {TEAM_SIDES.map((side) => (
+          <TeamCard key={side} section={section} ctx={{ ...ctx, side }} clock={clock} run={run} />
+        ))}
       </section>
     )
   }
@@ -252,14 +357,35 @@ export function ControlPanel({ sport, state, clock, run, disabled, schema }: Con
   // Some labels depend on time (e.g. start vs pause); a slow tick keeps them fresh.
   const now = useTicker(clock, 500)
   const ctx: ControlContext = { state, now }
+  const sections = schema ?? sport.controls
+  const render = (section: ControlSection, i: number) => (
+    <div key={section.id} style={{ order: i }}>
+      <Section section={section} ctx={ctx} clock={clock} run={run} />
+    </div>
+  )
+  const indexed = sections.map((s, i) => [s, i] as const)
+  const teams = indexed.filter(([s]) => s.layout === 'teams')
+  const others = indexed.filter(([s]) => s.layout !== 'teams')
+  const state_ = disabled ? 'pointer-events-none opacity-50 grayscale' : ''
+  // Wide screens: clocks and game controls on the left, the teams on the right, so the
+  // whole panel fits without scrolling. Narrow screens keep the sport's own order.
+  if (teams.length === 0 || others.length === 0)
+    return (
+      <div class={`flex flex-col gap-4 ${state_}`} aria-disabled={disabled}>
+        {indexed.map(([s, i]) => render(s, i))}
+      </div>
+    )
   return (
     <div
-      class={`flex flex-col gap-4 ${disabled ? 'pointer-events-none opacity-50 grayscale' : ''}`}
+      class={`flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] lg:items-start ${state_}`}
       aria-disabled={disabled}
     >
-      {(schema ?? sport.controls).map((section) => (
-        <Section key={section.id} section={section} ctx={ctx} clock={clock} run={run} />
-      ))}
+      <div class="max-lg:contents lg:flex lg:flex-col lg:gap-4">
+        {others.map(([s, i]) => render(s, i))}
+      </div>
+      <div class="max-lg:contents lg:flex lg:flex-col lg:gap-4">
+        {teams.map(([s, i]) => render(s, i))}
+      </div>
     </div>
   )
 }

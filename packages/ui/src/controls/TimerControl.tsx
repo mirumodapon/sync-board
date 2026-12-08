@@ -103,7 +103,7 @@ export function TimerControl({ item, state, clock, label, run }: TimerControlPro
         class="text-6xl sm:text-7xl font-bold leading-none"
       />
       <GuardedButton
-        class={`btn btn-xl w-full h-20 text-2xl ${running ? 'btn-warning' : 'btn-primary'}`}
+        class={`btn btn-xl w-full h-16 sm:h-20 text-2xl ${running ? 'btn-warning' : 'btn-primary'}`}
         onRun={toggle}
       >
         {running ? <IconPlayerPause size={32} /> : <IconPlayerPlay size={32} />}

@@ -22,6 +22,8 @@ export interface SelectProps<T extends string = string> {
   icon?: ComponentChildren
   size?: 'xs' | 'sm' | 'md' | 'lg'
   disabled?: boolean
+  /** Below the `sm` breakpoint show only the icon (e.g. in a crowded top bar). */
+  compact?: boolean
   class?: string
 }
 
@@ -41,6 +43,7 @@ export function Select<T extends string = string>({
   icon,
   size = 'md',
   disabled = false,
+  compact = false,
   class: cls = '',
 }: SelectProps<T>) {
   const [open, setOpen] = useState(false)
@@ -169,8 +172,10 @@ export function Select<T extends string = string>({
         <span class="flex items-center gap-2 min-w-0">
           {icon}
           {inlineLabel && <span class="opacity-60 whitespace-nowrap">{label}</span>}
-          {current?.icon}
-          <span class="truncate">{current?.label ?? placeholder ?? ''}</span>
+          <span class={`contents ${compact ? 'max-sm:hidden' : ''}`}>
+            {current?.icon}
+            <span class="truncate">{current?.label ?? placeholder ?? ''}</span>
+          </span>
         </span>
         <IconChevronDown
           size={16}

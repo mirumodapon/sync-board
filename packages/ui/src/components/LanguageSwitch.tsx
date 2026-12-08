@@ -8,14 +8,17 @@ export function LanguageSwitch({
   value,
   onChange,
   label = 'Language',
+  compact = false,
 }: {
   value: Locale
   onChange: (l: Locale) => void
   label?: string
+  compact?: boolean
 }) {
   return (
     <Select
       size="sm"
+      compact={compact}
       label={label}
       icon={<IconLanguage size={18} aria-hidden="true" />}
       value={value}
