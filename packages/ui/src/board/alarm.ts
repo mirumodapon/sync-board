@@ -16,7 +16,8 @@ export function useTimerAlarm(state: BoardState | null, clock: ClockSource) {
       const s = ref.current
       if (!s) return
       const sound = s.settings.sound.value
-      const silent = getSport(s.sportId)?.silentTimers?.(s, clock.now()) ?? []
+      const sport = getSport(s.sportId)
+      const silent = sport?.silentTimers?.(s, clock.now()) ?? []
       for (const [timerId, t] of Object.entries(s.timers)) {
         if (t.direction !== 'down' || t.durationMs === null) continue
         if (silent.includes(timerId)) continue
@@ -34,7 +35,7 @@ export function useTimerAlarm(state: BoardState | null, clock: ClockSource) {
         fired.current.add(key)
         // Do not buzz for timers that were already expired when the page loaded.
         if (t.expiredAt !== null && clock.now() - t.expiredAt > 3000) continue
-        if (sound.enabled) play('buzzer', sound.volume)
+        if (sound.enabled) play(sport?.timerSounds?.[timerId] ?? 'buzzer', sound.volume)
       }
     }, 50)
     return () => clearInterval(id)

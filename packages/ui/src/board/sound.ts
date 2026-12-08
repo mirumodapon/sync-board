@@ -1,3 +1,4 @@
+import type { SoundKind } from '@sync-board/core'
 import { signal } from '@preact/signals'
 
 let ctx: AudioContext | null = null
@@ -13,7 +14,7 @@ export function unlockAudio() {
   }
 }
 
-export type SoundKind = 'buzzer' | 'beep' | 'chime'
+export type { SoundKind }
 
 /** Synthesised sounds: no audio files to download or license. */
 export function play(kind: SoundKind, volume = 0.8) {
@@ -37,6 +38,12 @@ export function play(kind: SoundKind, volume = 0.8) {
   if (kind === 'buzzer') {
     tone('square', 220, 0, 1.4, 0.25)
     tone('sawtooth', 330, 0, 1.4, 0.15)
+  } else if (kind === 'horn') {
+    // Shot clock: three short, higher blasts, clearly unlike the long game-clock buzzer.
+    for (const start of [0, 0.3, 0.6]) {
+      tone('square', 520, start, 0.22, 0.22)
+      tone('sawtooth', 780, start, 0.22, 0.12)
+    }
   } else if (kind === 'beep') {
     tone('sine', 880, 0, 0.15, 0.4)
   } else {

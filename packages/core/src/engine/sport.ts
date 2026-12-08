@@ -26,6 +26,9 @@ export interface ActionSpec<P = any, S = any> {
 export const SPORT_CATEGORIES = ['timing', 'sports', 'other'] as const
 export type SportCategory = (typeof SPORT_CATEGORIES)[number]
 
+/** Synthesised sounds the boards can play. */
+export type SoundKind = 'buzzer' | 'horn' | 'beep' | 'chime'
+
 export interface SportPreset<O> {
   id: string
   label: MessageRef
@@ -62,6 +65,8 @@ export interface SportDefinition<S extends SportStateBase<O> = any, O = any> {
   shortcuts: ShortcutDef<S>[]
   /** Options shown in the Settings tab (display preferences), not in the control panel. */
   settings?: ControlSchema<S>
+  /** Sound when a timer reaches zero (default `buzzer`), e.g. a different one for a shot clock. */
+  timerSounds?: Record<string, SoundKind>
   /** Timers that are switched off or hidden right now: no buzzer, no flash. */
   silentTimers?: (state: BoardState<S>, now: EpochMs) => string[]
   /** Numbers that can be swiped up / down on a solo board. */
