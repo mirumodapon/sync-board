@@ -1,0 +1,68 @@
+import { expect, test, type Browser } from '@playwright/test'
+
+async function createGame(browser: Browser) {
+  const ctl = await (await browser.newContext({ viewport: { width: 430, height: 932 } })).newPage()
+  await ctl.goto('/')
+  await ctl.getByRole('link', { name: 'Basketball' }).click()
+  await ctl.getByLabel('Home Team name').fill('Lions')
+  await ctl.getByLabel('Away Team name').fill('Tigers')
+  await ctl.getByLabel('Away Short name').fill('TGR')
+  await ctl.getByRole('button', { name: 'Create', exact: true }).click()
+  await expect(ctl).toHaveURL(/#\/r\/[0-9A-Z]{6}/)
+  const code = /#\/r\/([0-9A-Z]{6})/.exec(ctl.url())![1]!
+  await ctl.getByRole('button', { name: 'Control' }).click()
+  return { ctl, code }
+}
+
+async function display(browser: Browser, app: string, code: string, query = '') {
+  const page = await (
+    await browser.newContext({ viewport: { width: 1280, height: 720 } })
+  ).newPage()
+  await page.goto(`/${app}/${query}#/r/${code}`)
+  if (!query) await page.getByText('Tap to enable sound and full screen').click()
+  return page
+}
+
+test('basketball: score, fouls, shot clock and two layouts', async ({ browser }) => {
+  const { ctl, code } = await createGame(browser)
+  const classic = await display(browser, 'board-basketball-classic', code)
+  await expect(classic.getByText('Lions')).toBeVisible()
+  await expect(classic.locator('.bb-game')).toHaveText('10:00')
+
+  const home = ctl.locator('section.grid > div').nth(0)
+  const away = ctl.locator('section.grid > div').nth(1)
+  await home.getByRole('button', { name: '+3' }).click()
+  await away.getByRole('button', { name: '+2' }).click()
+  await expect(classic.locator('.bb-home .bb-score')).toHaveText('3')
+  await expect(classic.locator('.bb-away .bb-score')).toHaveText('2')
+
+  // (buttons ignore repeat taps within 150 ms)
+  for (let i = 0; i < 4; i++)
+    await away
+      .getByRole('button', { name: / \+1$/ })
+      .click({ delay: 10 })
+      .then(() => ctl.waitForTimeout(200))
+  await expect(classic.locator('.bb-away')).toContainText('Bonus')
+
+  await ctl.getByRole('button', { name: '14', exact: true }).click()
+  await expect(classic.locator('.bb-shot')).toHaveText('14')
+
+  // Start both clocks; a timeout stops them
+  await ctl.getByRole('button', { name: 'Start', exact: true }).click()
+  await expect(classic.locator('.bb-shot')).not.toHaveText('14', { timeout: 3000 })
+  await home.getByRole('button', { name: /Timeout/ }).click()
+  await home.getByRole('button', { name: 'OK' }).click()
+  await expect(ctl.getByRole('button', { name: 'Start', exact: true })).toBeVisible()
+
+  // Broadcast overlay with a transparent background
+  const overlay = await display(browser, 'board-basketball-overlay', code, '?transparent=1')
+  await expect(overlay.locator('.ov-bar')).toContainText('TGR')
+  const bg = await overlay.evaluate(() => getComputedStyle(document.body).backgroundColor)
+  expect(bg).toBe('rgba(0, 0, 0, 0)')
+
+  // Switch the classic display to the overlay layout from the controller
+  await ctl.getByRole('button', { name: 'Share' }).click()
+  const row = ctl.locator('li', { has: ctl.locator('.status-success') }).first()
+  await row.getByLabel('Layout').selectOption('basketball-overlay')
+  await expect(classic).toHaveURL(/board-basketball-overlay/)
+})
