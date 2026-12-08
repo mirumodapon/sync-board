@@ -11,6 +11,10 @@
     "gen": "node scripts/gen-css.ts",
     "typecheck": "tsc -p tsconfig.json"
   },
+  "dependencies": {
+    "@fontsource/barlow-condensed": "catalog:",
+    "dseg": "catalog:"
+  },
   "devDependencies": {
     "@catppuccin/palette": "catalog:",
     "@rose-pine/palette": "catalog:"

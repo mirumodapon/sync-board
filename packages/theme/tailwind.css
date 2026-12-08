@@ -5,7 +5,7 @@
 @import './generated/themes.css';
 
 /* Fallback board tokens before a theme attribute is set (Mocha). */
-:root {
+:where(:root) {
   --sb-board-bg: #1e1e2e;
   --sb-board-fg: #cdd6f4;
   --sb-board-accent: #f9e2af;
@@ -19,4 +19,57 @@
   --color-board-accent: var(--sb-board-accent);
   --color-board-alert: var(--sb-board-alert);
   --color-board-muted: var(--sb-board-muted);
+}
+
+/* ---- Board digits fonts (bundled locally, OFL) ---- */
+@import '@fontsource/barlow-condensed/latin-600.css';
+@import '@fontsource/barlow-condensed/latin-700.css';
+
+@font-face {
+  font-family: 'DSEG7 Classic';
+  font-weight: 700;
+  font-display: block;
+  src: url('./node_modules/dseg/fonts/DSEG7-Classic/DSEG7Classic-Bold.woff2') format('woff2');
+}
+
+@theme {
+  --font-board: 'Barlow Condensed', ui-sans-serif, system-ui, sans-serif;
+}
+
+:root[data-digits='dseg7'] .font-board {
+  font-family: 'DSEG7 Classic', 'Barlow Condensed', monospace;
+  font-style: normal;
+}
+
+/* High-contrast (dark themes): the darkest palette colour as background. */
+:root[data-contrast='high'][data-scheme='dark'] {
+  --sb-board-bg: var(--color-base-300);
+}
+
+/* "Time's up" flash */
+@keyframes sb-flash {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0.15;
+  }
+}
+.sb-flash {
+  animation: sb-flash 0.5s steps(1) 6;
+}
+
+/* OBS / streaming overlay: page background fully transparent */
+:root.sb-transparent-root,
+:root.sb-transparent-root body,
+.sb-transparent {
+  background: transparent !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sb-flash {
+    animation: none;
+  }
 }

@@ -41,14 +41,16 @@ export function setLocalTheme(value: ThemeId, now = Date.now()) {
 export const appliedTheme = signal<ThemeId>(localTheme.value?.value ?? systemTheme())
 
 export function applyTheme(id: ThemeId) {
+  const meta = themeMeta(id)
   document.documentElement.dataset.theme = id
-  let meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
-  if (!meta) {
-    meta = document.createElement('meta')
-    meta.name = 'theme-color'
-    document.head.append(meta)
+  document.documentElement.dataset.scheme = meta.scheme
+  let tag = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
+  if (!tag) {
+    tag = document.createElement('meta')
+    tag.name = 'theme-color'
+    document.head.append(tag)
   }
-  meta.content = themeMeta(id).base
+  tag.content = meta.base
 }
 
 /** Keep <html data-theme> in sync with `appliedTheme`. Call once at startup. */
