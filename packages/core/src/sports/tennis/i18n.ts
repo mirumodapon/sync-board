@@ -1,0 +1,68 @@
+import { defineMessages } from '../../i18n/types.ts'
+
+export default defineMessages({
+  'zh-TW': {
+    name: '網球',
+    description: '0／15／30／40、平分與占先、搶七；自動換發球',
+    presets: {
+      bo3: '三盤兩勝',
+      bo5: '五盤三勝',
+      doubles: '雙打（無占先、決勝盤搶十）',
+      oneSet: '一盤決勝',
+    },
+    point: '得分',
+    games: '局數',
+    sets: '各盤比分',
+    setN: '第 {n} 盤',
+    serve: '發球',
+    undoPoint: '取消上一分',
+    newMatch: '新比賽',
+    deuce: '平分',
+    advantage: '{team} 占先',
+    decidingPoint: '決勝分',
+    tiebreak: '搶七',
+    matchTiebreak: '決勝搶十',
+    matchWon: '{team} 獲勝',
+    history: {
+      point: '{team} 得分',
+      undo: '取消上一分',
+      serve: '{team} 發球',
+    },
+    shortcuts: {
+      point: '主隊 / 客隊得分',
+      undo: '取消上一分',
+    },
+  },
+  en: {
+    name: 'Tennis',
+    description: '0/15/30/40, deuce and advantage, tiebreaks; the server switches automatically',
+    presets: {
+      bo3: 'Best of three sets',
+      bo5: 'Best of five sets',
+      doubles: 'Doubles (no-ad, match tiebreak)',
+      oneSet: 'One set',
+    },
+    point: 'Point',
+    games: 'Games',
+    sets: 'Sets',
+    setN: 'Set {n}',
+    serve: 'Serve',
+    undoPoint: 'Remove last point',
+    newMatch: 'New match',
+    deuce: 'Deuce',
+    advantage: 'Advantage {team}',
+    decidingPoint: 'Deciding point',
+    tiebreak: 'Tiebreak',
+    matchTiebreak: 'Match tiebreak',
+    matchWon: '{team} wins',
+    history: {
+      point: 'Point {team}',
+      undo: 'Last point removed',
+      serve: '{team} to serve',
+    },
+    shortcuts: {
+      point: 'Point to home / away',
+      undo: 'Remove last point',
+    },
+  },
+})

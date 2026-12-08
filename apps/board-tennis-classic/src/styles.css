@@ -1,0 +1,51 @@
+@import 'tailwindcss';
+@import '@sync-board/theme/tailwind.css';
+@source '../../../packages/ui/src';
+
+.tn-root {
+  --fs: var(--sb-font-scale, 1);
+}
+.tn-grid {
+  display: grid;
+  align-items: center;
+  column-gap: 2.5cqmin;
+  row-gap: 3cqmin;
+  width: min(100%, 160cqh);
+  font-size: calc(min(9cqw, 13cqh) * var(--fs));
+}
+.tn-serve {
+  width: 0.4em;
+  height: 0.4em;
+  border-radius: 999px;
+  background: var(--color-board-accent);
+}
+.tn-name {
+  font-weight: 600;
+  font-size: 0.75em;
+}
+.tn-set {
+  font-size: 0.75em;
+  min-width: 1.2ch;
+  text-align: center;
+}
+.tn-games {
+  min-width: 1.4ch;
+  text-align: center;
+  padding-inline: 0.25em;
+  border-radius: 0.15em;
+  background: color-mix(in oklab, var(--color-board-fg) 10%, transparent);
+}
+.tn-points {
+  min-width: 2.4ch;
+  text-align: center;
+  color: var(--color-board-accent);
+}
+.tn-status {
+  font-size: calc(6cqmin * var(--fs));
+}
+
+@container (orientation: portrait) {
+  .tn-grid {
+    font-size: calc(min(11cqw, 9cqh) * var(--fs));
+  }
+}

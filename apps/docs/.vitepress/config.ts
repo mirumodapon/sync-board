@@ -13,6 +13,9 @@ function sidebar(prefix: string, zh: boolean): DefaultTheme.Sidebar {
         { text: t('排球', 'Volleyball'), link: `${prefix}/guide/volleyball` },
         { text: t('羽球', 'Badminton'), link: `${prefix}/guide/badminton` },
         { text: t('桌球', 'Table tennis'), link: `${prefix}/guide/table-tennis` },
+        { text: t('網球', 'Tennis'), link: `${prefix}/guide/tennis` },
+        { text: t('匹克球', 'Pickleball'), link: `${prefix}/guide/pickleball` },
+        { text: t('棒壘球', 'Baseball / softball'), link: `${prefix}/guide/baseball` },
         { text: t('單機模式與安裝', 'Offline & install'), link: `${prefix}/guide/offline` },
       ],
     },
@@ -50,7 +53,7 @@ function nav(prefix: string, zh: boolean): DefaultTheme.NavItem[] {
     },
     {
       text: t('看板類型', 'Boards'),
-      activeMatch: `^${prefix}/guide/(scoreboard|leaderboard|basketball|volleyball|badminton|table-tennis)`,
+      activeMatch: `^${prefix}/guide/(scoreboard|leaderboard|basketball|volleyball|badminton|table-tennis|tennis|pickleball|baseball)`,
       items: [
         {
           text: t('一般', 'General'),
@@ -66,6 +69,9 @@ function nav(prefix: string, zh: boolean): DefaultTheme.NavItem[] {
             { text: t('排球', 'Volleyball'), link: `${prefix}/guide/volleyball` },
             { text: t('羽球', 'Badminton'), link: `${prefix}/guide/badminton` },
             { text: t('桌球', 'Table tennis'), link: `${prefix}/guide/table-tennis` },
+            { text: t('網球', 'Tennis'), link: `${prefix}/guide/tennis` },
+            { text: t('匹克球', 'Pickleball'), link: `${prefix}/guide/pickleball` },
+            { text: t('棒壘球', 'Baseball / softball'), link: `${prefix}/guide/baseball` },
           ],
         },
       ],

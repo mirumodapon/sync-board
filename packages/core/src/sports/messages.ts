@@ -6,6 +6,9 @@ import badminton from './badminton/i18n.ts'
 import tabletennis from './tabletennis/i18n.ts'
 import scoreboard from './scoreboard/i18n.ts'
 import leaderboard from './leaderboard/i18n.ts'
+import tennis from './tennis/i18n.ts'
+import pickleball from './pickleball/i18n.ts'
+import baseball from './baseball/i18n.ts'
 
 export const sportMessages = {
   timer,
@@ -15,4 +18,7 @@ export const sportMessages = {
   tabletennis,
   scoreboard,
   leaderboard,
+  tennis,
+  pickleball,
+  baseball,
 }

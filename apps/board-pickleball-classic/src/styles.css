@@ -1,0 +1,58 @@
+@import 'tailwindcss';
+@import '@sync-board/theme/tailwind.css';
+@source '../../../packages/ui/src';
+
+.pb-grid {
+  --fs: var(--sb-font-scale, 1);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  grid-template-areas: 'home center away';
+  align-items: center;
+  gap: 3cqmin;
+}
+.pb-home {
+  grid-area: home;
+}
+.pb-away {
+  grid-area: away;
+}
+.pb-center {
+  grid-area: center;
+}
+.pb-name {
+  font-size: calc(6cqmin * var(--fs));
+}
+.pb-score {
+  font-size: calc(min(26cqw, 50cqh) * var(--fs));
+}
+.pb-meta {
+  font-size: calc(4cqmin * var(--fs));
+}
+.pb-status {
+  font-size: calc(5cqmin * var(--fs));
+}
+.pb-call {
+  font-size: calc(9cqmin * var(--fs));
+  color: var(--color-board-accent);
+}
+.pb-history {
+  font-size: calc(4.5cqmin * var(--fs));
+}
+
+@container (orientation: portrait) {
+  .pb-grid {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto auto;
+    grid-template-areas:
+      'center center'
+      'home away';
+    align-content: space-evenly;
+  }
+  .pb-score {
+    font-size: calc(min(34cqw, 28cqh) * var(--fs));
+  }
+  .pb-history {
+    flex-direction: row;
+    gap: 3cqmin;
+  }
+}

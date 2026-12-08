@@ -118,14 +118,15 @@ function Item({
         </GuardedButton>
       )
     }
-    case 'stepper':
+    case 'stepper': {
+      const btn = item.compact
+        ? 'btn btn-sm btn-square shrink-0'
+        : 'btn btn-md sm:btn-lg btn-square shrink-0'
       return (
-        <div class="flex items-center gap-2 w-full flex-[2_1_14rem]!">
-          <GuardedButton
-            class="btn btn-md sm:btn-lg btn-square shrink-0"
-            onRun={() => run(item.dec(ctx))}
-            title={`${label} −1`}
-          >
+        <div
+          class={`flex items-center gap-1 sm:gap-2 w-full ${item.compact ? 'flex-[1_1_7rem]!' : 'flex-[2_1_14rem]!'}`}
+        >
+          <GuardedButton class={btn} onRun={() => run(item.dec(ctx))} title={`${label} −1`}>
             <IconMinus />
           </GuardedButton>
           <div class="flex-1 min-w-0 text-center">
@@ -134,15 +135,12 @@ function Item({
               {text(item.value(ctx), t)}
             </div>
           </div>
-          <GuardedButton
-            class="btn btn-md sm:btn-lg btn-square shrink-0"
-            onRun={() => run(item.inc(ctx))}
-            title={`${label} +1`}
-          >
+          <GuardedButton class={btn} onRun={() => run(item.inc(ctx))} title={`${label} +1`}>
             <IconPlus />
           </GuardedButton>
         </div>
       )
+    }
     case 'timer':
       return <TimerControl item={item} state={ctx.state} clock={clock} label={label} run={run} />
     case 'toggle':

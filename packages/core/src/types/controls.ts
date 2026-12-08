@@ -53,6 +53,8 @@ export type ControlItem<S = unknown> =
       value: (ctx: ControlContext<S>) => number | string | MessageRef
       inc: ActionBuilder<S>
       dec: ActionBuilder<S>
+      /** Short values (a count): narrower, so several fit on one line of a phone. */
+      compact?: boolean
     }
   | {
       kind: 'timer'

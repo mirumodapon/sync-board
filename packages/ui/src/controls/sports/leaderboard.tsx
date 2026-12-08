@@ -57,12 +57,15 @@ const MEDAL = ['bg-[#e5b300] text-black', 'bg-[#b8bcc6] text-black', 'bg-[#c27c3
 function Row({
   e,
   s,
+  medals,
   open,
   onToggle,
   run,
 }: {
   e: RankedEntry
   s: LeaderboardState
+  /** False while everyone is level: no medals yet. */
+  medals: boolean
   open: boolean
   onToggle: () => void
   run: CustomControlProps['run']
@@ -85,7 +88,7 @@ function Row({
           aria-expanded={open}
         >
           <span
-            class={`grid place-items-center shrink-0 size-7 rounded-full text-sm font-bold tabular-nums ${MEDAL[e.rank - 1] ?? 'bg-base-300'}`}
+            class={`grid place-items-center shrink-0 size-7 rounded-full text-sm font-bold tabular-nums ${(medals && MEDAL[e.rank - 1]) || 'bg-base-300'}`}
             aria-label={`${t('leaderboard.rank')} ${e.rank}`}
           >
             {e.rank}
@@ -188,6 +191,7 @@ export function LeaderboardEntries({ state, run }: CustomControlProps) {
   const [open, setOpen] = useState<string | null>(null)
   const list = ranked(s)
   const full = s.entries.length >= MAX_ENTRIES
+  const medals = list.some((e) => e.score !== list[0]!.score)
   return (
     <div class="flex flex-col gap-3">
       <label class="flex items-center gap-2">
@@ -207,6 +211,7 @@ export function LeaderboardEntries({ state, run }: CustomControlProps) {
             key={e.id}
             e={e}
             s={s}
+            medals={medals}
             open={open === e.id}
             onToggle={() => setOpen(open === e.id ? null : e.id)}
             run={run}

@@ -1,0 +1,120 @@
+@import 'tailwindcss';
+@import '@sync-board/theme/tailwind.css';
+@source '../../../packages/ui/src';
+
+.bb2-root {
+  --fs: var(--sb-font-scale, 1);
+}
+.bb2-table {
+  border-collapse: separate;
+  border-spacing: 0.15em 0.1em;
+  font-size: calc(min(4.2cqw, 9cqh) * var(--fs));
+}
+.bb2-table th {
+  font-weight: 600;
+  color: var(--color-board-muted);
+  font-size: 0.6em;
+}
+.bb2-table .bb2-team {
+  font-size: 0.85em;
+  color: var(--color-board-fg);
+  text-align: left;
+  padding-right: 0.4em;
+  white-space: nowrap;
+}
+.bb2-swatch {
+  display: inline-block;
+  width: 0.25em;
+  height: 0.8em;
+  margin-right: 0.3em;
+  border-radius: 0.1em;
+  vertical-align: -0.05em;
+}
+.bb2-cell,
+.bb2-total {
+  min-width: 1.3em;
+  text-align: center;
+  padding: 0.1em 0.2em;
+  border-radius: 0.12em;
+  background: color-mix(in oklab, var(--color-board-fg) 7%, transparent);
+}
+.bb2-total {
+  font-weight: 700;
+}
+.bb2-r {
+  color: var(--color-board-accent);
+}
+th.bb2-total {
+  background: none;
+}
+.bb2-live {
+  box-shadow: inset 0 0 0 0.06em var(--color-board-accent);
+}
+.bb2-winner .bb2-team {
+  color: var(--color-board-accent);
+}
+.bb2-situation {
+  font-size: calc(min(5cqw, 8cqh) * var(--fs));
+}
+.bb2-count {
+  grid-template-columns: auto auto;
+  font-size: 0.8em;
+}
+.bb2-dot {
+  display: inline-block;
+  width: 0.75em;
+  height: 0.75em;
+  border-radius: 999px;
+  border: 0.08em solid var(--color-board-muted);
+}
+.bb2-ball {
+  background: #40c057;
+  border-color: #40c057;
+}
+.bb2-strike {
+  background: #fab005;
+  border-color: #fab005;
+}
+.bb2-out {
+  background: #fa5252;
+  border-color: #fa5252;
+}
+.bb2-diamond {
+  position: relative;
+  width: 2.6em;
+  height: 2.6em;
+}
+.bb2-base {
+  position: absolute;
+  width: 0.95em;
+  height: 0.95em;
+  transform: rotate(45deg);
+  border: 0.09em solid var(--color-board-muted);
+  border-radius: 0.1em;
+}
+.bb2-base-2 {
+  left: calc(50% - 0.475em);
+  top: 0.15em;
+}
+.bb2-base-3 {
+  left: 0.15em;
+  top: calc(50% - 0.2em);
+}
+.bb2-base-1 {
+  right: 0.15em;
+  top: calc(50% - 0.2em);
+}
+.bb2-on {
+  background: var(--color-board-accent);
+  border-color: var(--color-board-accent);
+}
+
+@container (orientation: portrait) {
+  .bb2-table {
+    font-size: calc(min(6.5cqw, 6cqh) * var(--fs));
+  }
+  .bb2-situation {
+    flex-wrap: wrap;
+    font-size: calc(min(8cqw, 6cqh) * var(--fs));
+  }
+}

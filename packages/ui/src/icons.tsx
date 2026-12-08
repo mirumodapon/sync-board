@@ -1,10 +1,13 @@
 // Tabler icons referenced by name from sport definitions (which live in core and cannot import
 // Preact components). Only the icons listed here are bundled.
 import {
+  IconArrowBackUp,
   IconArrowBigLeft,
   IconArrowBigRight,
   IconArrowsExchange,
   IconBallBasketball,
+  IconCircleDotted,
+  IconBallBaseball,
   IconBallFootball,
   IconBallTennis,
   IconBallVolleyball,
@@ -28,10 +31,13 @@ import {
 } from '@tabler/icons-preact'
 
 export const ICONS: Record<string, Icon> = {
+  IconArrowBackUp,
   IconArrowBigLeft,
   IconArrowBigRight,
   IconArrowsExchange,
   IconBallBasketball,
+  IconCircleDotted,
+  IconBallBaseball,
   IconBallFootball,
   IconBallTennis,
   IconBallVolleyball,
