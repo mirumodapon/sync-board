@@ -1,5 +1,63 @@
 # Getting started
 
-Sync Board has two roles: a **display** (TV, projector, tablet) shows the board full screen, and a **controller** (phone, tablet, laptop) operates it remotely.
+Sync Board has **displays** (TVs, projectors, tablets) that show the board full screen, and **controllers** (phones, tablets, laptops) that operate it remotely. Every device just needs to reach the same Sync Board server — no app to install.
 
-> This page grows as features land.
+## 1. Create a board
+
+1. On the controller, open the Sync Board home page and pick a type under **Create board** (e.g. Timer).
+2. Choose the rules and display layout, and set a **control password** (leave it empty to get a random 6-digit one).
+3. Press **Create**. The control page shows the **room code** and **control password**.
+
+::: tip
+Room codes are 6 letters/digits (I, L, O and U are never used). Only the creator sees the password: share it with people who should control the board.
+:::
+
+## 2. Connect a display
+
+Pick any of these:
+
+| Method | Best for | Steps |
+|---|---|---|
+| QR code | tablets, phones | Scan **Open display** on the controller's **Share** tab |
+| Pairing code | TVs, projectors (no keyboard) | Open `/#/pair` on the display; enter the 4-digit code under **Share → Add display** |
+| Room code | any device | Open a board URL (e.g. `/board-timer-classic/`) and type the room code |
+
+Tap the display once when it opens: browsers only allow sound after a tap, and it also enters full screen.
+
+## 3. Operating the timer
+
+- **Start / pause**: the big button. After a countdown reaches zero, pressing start begins again from the top.
+- **Adjust**: ±10 s, ±1 min.
+- **Set**: type a time such as `90` (seconds), `5:00` or `1:30:00`.
+- **Reset**: **press and hold** to avoid accidents.
+- **Undo / redo**: arrows at the top right, or `Ctrl/⌘ + Z`, `Ctrl/⌘ + Shift + Z`.
+
+### Keyboard shortcuts (timer)
+
+| Key | Action |
+|---|---|
+| `Space` | Start / pause |
+| `↑` / `↓` | ±10 seconds |
+| `Shift + ↑` / `Shift + ↓` | ±1 minute |
+| `R` (hold) | Reset |
+| `?` | Show shortcuts |
+
+## 4. Several controllers
+
+Send the **Invite a controller** link or QR code from the **Share** tab. The other person opens it and enters the control password. Without the password they can only watch.
+
+- When someone else changes the board, other controllers see a short notice.
+- The creator can **change the password** in **Settings**: every other controller loses control immediately and must re-join with the new password.
+- 5 wrong passwords from one IP within 10 minutes trigger a temporary lockout.
+
+## 5. Display settings
+
+**Settings → All displays** on the controller sets language, theme, sound, font size, digit style (standard or seven-segment) and high-contrast mode for every display.
+
+A display can also switch its own language and theme (move the mouse or tap; buttons appear at the top right). **The most recent change wins**: if a display switches back after the controller changed it, the display's choice holds until the controller changes it again.
+
+## 6. Disconnects and persistence
+
+- Timers **keep running** on a display that lost its connection; a badge shows the status and the board resyncs when it reconnects.
+- Rooms and game state survive a server restart (persistence is on by default).
+- Rooms close after 12 hours idle, or 7 days after creation.
