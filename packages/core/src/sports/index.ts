@@ -2,10 +2,14 @@
 import type { SportDefinition } from '../engine/sport.ts'
 import { basketball } from './basketball/index.ts'
 import { timer } from './timer/index.ts'
+import { volleyball } from './volleyball/index.ts'
+import { badminton } from './badminton/index.ts'
 
 export const sports: Record<string, SportDefinition> = {
   timer,
   basketball,
+  volleyball,
+  badminton,
 }
 
 export const SPORT_IDS = Object.keys(sports)
