@@ -80,10 +80,20 @@ export function SoloBoard({ boardId, display, meta, Layout, transparent }: SoloB
       {...(display
         ? {}
         : {
-            onSwipe: (target: string, side: 'home' | 'away' | undefined, dir: 1 | -1 | 0) => {
+            onSwipe: (
+              target: string,
+              side: 'home' | 'away' | undefined,
+              dir: 1 | -1 | 0,
+              item?: string,
+            ) => {
               const s = transport.state.peek()
               if (!s) return
-              const ctx = { state: s, now: transport.clock.now(), ...(side ? { side } : {}) }
+              const ctx = {
+                state: s,
+                now: transport.clock.now(),
+                ...(side ? { side } : {}),
+                ...(item ? { item } : {}),
+              }
               if (dir === 0) {
                 const tap = sport.tap?.[target]
                 if (tap) run(tap(ctx))

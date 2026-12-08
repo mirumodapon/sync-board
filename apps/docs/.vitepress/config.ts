@@ -8,6 +8,7 @@ function sidebar(prefix: string, zh: boolean): DefaultTheme.Sidebar {
       items: [
         { text: t('快速開始', 'Getting started'), link: `${prefix}/guide/getting-started` },
         { text: t('一般計分板', 'Scoreboard'), link: `${prefix}/guide/scoreboard` },
+        { text: t('排行榜', 'Leaderboard'), link: `${prefix}/guide/leaderboard` },
         { text: t('籃球', 'Basketball'), link: `${prefix}/guide/basketball` },
         { text: t('排球', 'Volleyball'), link: `${prefix}/guide/volleyball` },
         { text: t('羽球', 'Badminton'), link: `${prefix}/guide/badminton` },
@@ -48,11 +49,14 @@ function nav(prefix: string, zh: boolean): DefaultTheme.NavItem[] {
     },
     {
       text: t('看板類型', 'Boards'),
-      activeMatch: `^${prefix}/guide/(scoreboard|basketball|volleyball|badminton|table-tennis)`,
+      activeMatch: `^${prefix}/guide/(scoreboard|leaderboard|basketball|volleyball|badminton|table-tennis)`,
       items: [
         {
           text: t('一般', 'General'),
-          items: [{ text: t('一般計分板', 'Scoreboard'), link: `${prefix}/guide/scoreboard` }],
+          items: [
+            { text: t('一般計分板', 'Scoreboard'), link: `${prefix}/guide/scoreboard` },
+            { text: t('排行榜', 'Leaderboard'), link: `${prefix}/guide/leaderboard` },
+          ],
         },
         {
           text: t('運動', 'Sports'),

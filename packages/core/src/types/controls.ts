@@ -7,13 +7,15 @@ export interface ControlContext<S = unknown> {
   state: BoardState<S>
   /** Set inside a "teams" section: the column's side. */
   side?: TeamSide
+  /** Set for a list entry, e.g. the leaderboard row that was swiped or tapped. */
+  item?: string
   /** Current (server) time, e.g. to decide between start and pause. */
   now: EpochMs
 }
 
 /**
  * Swiping a number on a solo board: `dir` is +1 for up, −1 for down. Layouts mark the number
- * with `data-swipe="<target>"` (and `data-side` inside a team column).
+ * with `data-swipe="<target>"` (and `data-side` inside a team column, `data-item` on a list row).
  */
 export type SwipeHandler<S = unknown> = (ctx: ControlContext<S>, dir: 1 | -1) => ActionInput | null
 export type SwipeTargets<S = unknown> = Record<string, SwipeHandler<S>>

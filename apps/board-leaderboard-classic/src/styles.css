@@ -1,0 +1,106 @@
+@import 'tailwindcss';
+@import '@sync-board/theme/tailwind.css';
+@source '../../../packages/ui/src';
+
+.lb-root {
+  --fs: var(--sb-font-scale, 1);
+}
+.lb-title {
+  font-size: calc(6cqmin * var(--fs));
+}
+.lb-trophy {
+  width: calc(6.5cqmin * var(--fs));
+  height: calc(6.5cqmin * var(--fs));
+}
+.lb-page {
+  font-size: calc(3.5cqmin * var(--fs));
+}
+
+/* Rows are placed by rank: when ranks change, they slide to their new place. */
+.lb-list {
+  container-type: size;
+}
+.lb-row {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  --gap: 1cqh;
+  --h: calc((100cqh - (var(--rows) - 1) * var(--gap)) / var(--rows));
+  height: var(--h);
+  transform: translateY(calc(var(--i) * (var(--h) + var(--gap))));
+  transition:
+    transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 0.4s,
+    box-shadow 0.3s;
+  display: flex;
+  align-items: center;
+  gap: 2cqw;
+  padding-inline: 2cqw;
+  overflow: hidden;
+  border-radius: 1.2cqh;
+  background: color-mix(in oklab, var(--color-board-fg) 6%, transparent);
+  font-size: calc(min(55cqh / var(--rows), 5.5cqw) * var(--fs));
+}
+.lb-off {
+  opacity: 0;
+  pointer-events: none;
+}
+.lb-bar {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  background: color-mix(in oklab, var(--c) 22%, transparent);
+  transition: width 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.lb-row > :not(.lb-bar) {
+  position: relative;
+}
+.lb-rank {
+  min-width: 1.5em;
+  height: 1.5em;
+  padding-inline: 0.2em;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  color: var(--color-board-muted);
+}
+.lb-medal-1 .lb-rank {
+  background: #e5b300;
+  color: #1a1400;
+}
+.lb-medal-2 .lb-rank {
+  background: #b8bcc6;
+  color: #15171c;
+}
+.lb-medal-3 .lb-rank {
+  background: #c27c3a;
+  color: #fff;
+}
+.lb-swatch {
+  flex: none;
+  width: 0.35em;
+  align-self: stretch;
+  margin-block: 0.35em;
+  border-radius: 999px;
+  background: var(--c);
+}
+.lb-name {
+  flex: 1;
+  min-width: 0;
+}
+.lb-star {
+  flex: none;
+  width: 0.8em;
+  height: 0.8em;
+}
+.lb-score {
+  flex: none;
+  font-size: 1.25em;
+  min-width: 3ch;
+  text-align: right;
+}
+.lb-lit {
+  box-shadow: inset 0 0 0 0.25cqh var(--color-board-accent);
+  background: color-mix(in oklab, var(--color-board-accent) 14%, transparent);
+}

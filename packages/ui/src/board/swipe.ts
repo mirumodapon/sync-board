@@ -1,7 +1,12 @@
 import type { TeamSide } from '@sync-board/core'
 
 /** `dir` is +1 for a swipe up, −1 for a swipe down and 0 for a tap. */
-export type SwipeFn = (target: string, side: TeamSide | undefined, dir: 1 | -1 | 0) => void
+export type SwipeFn = (
+  target: string,
+  side: TeamSide | undefined,
+  dir: 1 | -1 | 0,
+  item?: string,
+) => void
 
 /** Minimum vertical travel (px) and how much more vertical than horizontal it must be. */
 const MIN_PX = 24
@@ -30,11 +35,12 @@ export function swipeHandlers(fn: SwipeFn) {
       const dy = e.clientY - s.y
       const sideEl = s.el.closest<HTMLElement>('[data-side]')
       const side = sideEl?.dataset.side as TeamSide | undefined
+      const item = s.el.closest<HTMLElement>('[data-item]')?.dataset.item
       if (Math.abs(dx) < TAP_PX && Math.abs(dy) < TAP_PX && Date.now() - s.at < TAP_MS)
-        return fn(s.el.dataset.swipe!, side, 0)
+        return fn(s.el.dataset.swipe!, side, 0, item)
       if (Math.abs(dy) < MIN_PX || Math.abs(dy) < Math.abs(dx) * RATIO) return
       const dir = dy < 0 ? 1 : -1
-      fn(s.el.dataset.swipe!, side, dir)
+      fn(s.el.dataset.swipe!, side, dir, item)
       s.el.classList.remove('sb-swiped-up', 'sb-swiped-down')
       void s.el.offsetWidth
       s.el.classList.add(dir > 0 ? 'sb-swiped-up' : 'sb-swiped-down')

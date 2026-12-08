@@ -11,7 +11,14 @@ describe('swipe targets', () => {
     for (const [target, handler] of Object.entries(sport.swipe ?? {})) {
       it(`${id}: swiping ${target} up changes the board and down undoes it`, () => {
         const e = BoardEngine.create({ boardId: 'b', sportId: id, locale: 'en', theme: 'x', at: 0 })
-        const ctx = (side?: 'home') => ({ state: e.state, now: 1, ...(side ? { side } : {}) })
+        // List sports (leaderboard) swipe a row: use the first entry's id when there is one.
+        const first = (e.state.sport as { entries?: Array<{ id: string }> }).entries?.[0]?.id
+        const ctx = (side?: 'home') => ({
+          state: e.state,
+          now: 1,
+          ...(side ? { side } : {}),
+          ...(first ? { item: first } : {}),
+        })
         const side = sport.teams ? ('home' as const) : undefined
         // Down first from zero/full must not break anything; then up must change the state.
         const up = handler(ctx(side), 1)

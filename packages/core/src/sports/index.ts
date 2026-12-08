@@ -6,6 +6,7 @@ import { volleyball } from './volleyball/index.ts'
 import { badminton } from './badminton/index.ts'
 import { tabletennis } from './tabletennis/index.ts'
 import { scoreboard } from './scoreboard/index.ts'
+import { leaderboard } from './leaderboard/index.ts'
 
 export const sports: Record<string, SportDefinition> = {
   timer,
@@ -14,6 +15,7 @@ export const sports: Record<string, SportDefinition> = {
   volleyball,
   badminton,
   tabletennis,
+  leaderboard,
 }
 
 export const SPORT_IDS = Object.keys(sports)

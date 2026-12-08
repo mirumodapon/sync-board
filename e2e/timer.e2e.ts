@@ -1,5 +1,4 @@
 import { expect, test } from '@playwright/test'
-import { createTimerRoom } from './helpers.ts'
 
 test('create a timer, show it on a display, control it from a second device', async ({
   browser,
