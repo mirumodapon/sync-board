@@ -39,7 +39,7 @@ test('basketball: score, fouls, shot clock and two layouts', async ({ browser })
   // (buttons ignore repeat taps within 150 ms)
   for (let i = 0; i < 4; i++)
     await away
-      .getByRole('button', { name: / \+1$/ })
+      .getByRole('button', { name: /^(Team fouls|Bonus) \+1$/ })
       .click({ delay: 10 })
       .then(() => ctl.waitForTimeout(200))
   await expect(classic.locator('.bb-away')).toContainText('Bonus')
@@ -69,8 +69,8 @@ test('basketball: score, fouls, shot clock and two layouts', async ({ browser })
   await expect(classic.locator('.bb-shotbox')).not.toHaveClass(/invisible/)
 
   // A timeout stops both clocks
-  await home.getByRole('button', { name: /Timeout/ }).click()
-  await home.getByRole('button', { name: 'OK' }).click()
+  await home.getByRole('button', { name: 'Timeouts −1' }).click()
+  await expect(classic.locator('.bb-home')).toContainText('Timeouts')
   await expect(ctl.getByRole('button', { name: 'Start', exact: true })).toBeVisible()
 
   // Broadcast overlay with a transparent background

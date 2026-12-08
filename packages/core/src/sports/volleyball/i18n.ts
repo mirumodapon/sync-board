@@ -12,7 +12,7 @@ export default defineMessages({
     sets: '局數',
     setN: '第 {n} 局',
     serve: '發球',
-    timeoutsLeft: '暫停（剩 {n}）',
+    timeouts: '暫停',
     nextSet: '下一局',
     newMatch: '新比賽',
     setWon: '本局結束',
@@ -22,6 +22,7 @@ export default defineMessages({
       pointRemoved: '{team} −1',
       serve: '{team} 發球',
       timeout: '{team} 喊暫停',
+      timeoutAdjust: '{team} 暫停次數 {delta}',
       nextSet: '進入第 {n} 局',
     },
     shortcuts: {
@@ -41,7 +42,7 @@ export default defineMessages({
     sets: 'Sets',
     setN: 'Set {n}',
     serve: 'Serve',
-    timeoutsLeft: 'Timeout ({n} left)',
+    timeouts: 'Timeouts',
     nextSet: 'Next set',
     newMatch: 'New match',
     setWon: 'Set over',
@@ -51,6 +52,7 @@ export default defineMessages({
       pointRemoved: '{team} −1',
       serve: '{team} serves',
       timeout: '{team} timeout',
+      timeoutAdjust: '{team} timeouts {delta}',
       nextSet: 'Start of set {n}',
     },
     shortcuts: {

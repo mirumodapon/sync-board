@@ -102,6 +102,13 @@ export const volleyball = defineSport<VolleyballState, VolleyballOptions>({
         params: { team: team(state, p.side) },
       }),
     },
+    'timeout.adjust': {
+      schema: v.object({ side: v.picklist(['home', 'away']), delta: v.picklist([1, -1]) }),
+      describe: (p, state) => ({
+        key: 'volleyball.history.timeoutAdjust',
+        params: { team: team(state, p.side), delta: p.delta > 0 ? '+1' : '−1' },
+      }),
+    },
     'timeout.take': {
       schema: v.object({ side: v.picklist(['home', 'away']) }),
       describe: (p, state) => ({
@@ -137,6 +144,13 @@ export const volleyball = defineSport<VolleyballState, VolleyballOptions>({
         return s.serving === p.side
           ? state
           : with_({ serving: p.side, firstServer: s.firstServer ?? p.side })
+      case 'timeout.adjust': {
+        const q = action.payload as { side: TeamSide; delta: 1 | -1 }
+        const n = Math.max(0, Math.min(5, s.timeoutsLeft[q.side] + q.delta))
+        return n === s.timeoutsLeft[q.side]
+          ? state
+          : with_({ timeoutsLeft: { ...s.timeoutsLeft, [q.side]: n } })
+      }
       case 'timeout.take':
         if (s.timeoutsLeft[p.side] <= 0) return state
         return with_({ timeoutsLeft: { ...s.timeoutsLeft, [p.side]: s.timeoutsLeft[p.side] - 1 } })
@@ -190,16 +204,15 @@ export const volleyball = defineSport<VolleyballState, VolleyballOptions>({
           action: ({ side }) => ({ type: 'serve.set', payload: { side } }),
         },
         {
-          kind: 'button',
-          label: ({ state, side }) => ({
-            key: 'volleyball.timeoutsLeft',
-            params: { n: state.sport.timeoutsLeft[side!] },
-          }),
-          icon: 'IconHandStop',
-          guard: 'confirm',
-          size: 'md',
-          disabled: ({ state, side }) => state.sport.timeoutsLeft[side!] <= 0,
-          action: ({ side }) => ({ type: 'timeout.take', payload: { side } }),
+          // − takes a timeout; + gives one back.
+          kind: 'stepper',
+          label: { key: 'volleyball.timeouts' },
+          value: ({ state, side }) => state.sport.timeoutsLeft[side!],
+          dec: ({ state, side }) =>
+            state.sport.timeoutsLeft[side!] > 0
+              ? { type: 'timeout.take', payload: { side } }
+              : null,
+          inc: ({ side }) => ({ type: 'timeout.adjust', payload: { side, delta: 1 } }),
         },
       ],
     },
