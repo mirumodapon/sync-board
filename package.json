@@ -24,12 +24,15 @@
     "@babel/core": "catalog:",
     "@playwright/test": "catalog:",
     "@preact/preset-vite": "catalog:",
+    "@tabler/icons": "catalog:",
     "@tailwindcss/vite": "catalog:",
     "@types/node": "catalog:",
+    "sharp": "catalog:",
     "tailwindcss": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
-    "vite-plus": "catalog:"
+    "vite-plus": "catalog:",
+    "workbox-build": "catalog:"
   },
   "engines": {
     "node": ">=26"

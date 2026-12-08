@@ -1,5 +1,5 @@
 import { render } from 'preact'
-import { match, route, startThemeSync } from '@sync-board/ui'
+import { UpdatePrompt, match, registerServiceWorker, route, startThemeSync } from '@sync-board/ui'
 import { Claim } from './pages/Claim.tsx'
 import { Create } from './pages/Create.tsx'
 import { Join } from './pages/Join.tsx'
@@ -27,4 +27,11 @@ function App() {
   return <Home />
 }
 
-render(<App />, document.getElementById('app')!)
+registerServiceWorker()
+render(
+  <>
+    <App />
+    <UpdatePrompt />
+  </>,
+  document.getElementById('app')!,
+)

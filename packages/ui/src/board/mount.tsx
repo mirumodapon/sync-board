@@ -12,6 +12,7 @@ import {
 import { appliedLocale, extraMessages, useT } from '../i18n.ts'
 import { displayId } from '../prefs.ts'
 import { match, navigate, route } from '../router.ts'
+import { registerServiceWorker } from '../pwa.ts'
 import { createSoloBoard } from '../solo/local-transport.ts'
 import { SoloBoard } from '../solo/SoloBoard.tsx'
 import { EngineTransport } from '../sync/engine-transport.ts'
@@ -150,6 +151,7 @@ function App({ opts }: { opts: BoardAppOptions }) {
 export function mountBoardApp(opts: BoardAppOptions) {
   if (!getSport(opts.meta.sportId)) throw new Error(`unknown sport ${opts.meta.sportId}`)
   startThemeSync(DEFAULT_BOARD_THEME, { ignoreSystem: true })
+  registerServiceWorker()
   if (opts.messages) extraMessages.value = opts.messages
   if (route.value.query.get('transparent') === '1')
     document.documentElement.classList.add('sb-transparent-root')

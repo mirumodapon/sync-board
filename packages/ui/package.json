@@ -16,6 +16,7 @@
     "@tabler/icons-preact": "catalog:",
     "preact": "catalog:",
     "socket.io-client": "catalog:",
-    "uqr": "catalog:"
+    "uqr": "catalog:",
+    "workbox-window": "catalog:"
   }
 }

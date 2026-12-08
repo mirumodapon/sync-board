@@ -14,6 +14,7 @@ import { ConnectionBadge } from '../components/ConnectionBadge.tsx'
 import { LanguageSwitch } from '../components/LanguageSwitch.tsx'
 import { ThemeSwitch } from '../components/ThemeSwitch.tsx'
 import { Toasts } from '../components/Toast.tsx'
+import { UpdatePrompt } from '../components/UpdatePrompt.tsx'
 import { appliedLocale, setLocalLocale, useT } from '../i18n.ts'
 import { appliedTheme, setLocalTheme } from '../theme.ts'
 import type { ClockSource } from '../sync/clock.ts'
@@ -272,6 +273,7 @@ export function BoardShell({
       </div>
       {footer}
       <Toasts />
+      <UpdatePrompt />
     </div>
   )
 }
