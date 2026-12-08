@@ -4,7 +4,14 @@ import { defineSport } from '../../engine/sport.ts'
 import type { BoardState } from '../../types/board.ts'
 import type { TeamSide } from '../../types/common.ts'
 import type { ControlContext } from '../../types/controls.ts'
-import { emptyGame, gameWinner, gamesWon, type GameRule, type GameScore } from '../shared/games.ts'
+import {
+  emptyGame,
+  gameWinner,
+  gamesWon,
+  type GameRule,
+  type GameScore,
+  withAdjust,
+} from '../shared/games.ts'
 
 export interface VolleyballOptions {
   /** Sets needed to win the match (3 = best of five). */
@@ -23,6 +30,8 @@ export interface VolleyballState {
   /** Who served first in the current set (the other team starts the next one). */
   firstServer: TeamSide | null
   timeoutsLeft: Record<TeamSide, number>
+  /** Manual −/+ on sets won, on top of the finished sets. */
+  setsAdjust?: GameScore
 }
 
 const other = (s: TeamSide): TeamSide => (s === 'home' ? 'away' : 'home')
@@ -36,7 +45,10 @@ export function currentSet(s: VolleyballState): GameScore {
   return s.sets[s.sets.length - 1]!
 }
 export function setsWon(s: VolleyballState): GameScore {
-  return gamesWon(s.sets, (i) => setRule(s.options, i))
+  return withAdjust(
+    gamesWon(s.sets, (i) => setRule(s.options, i)),
+    s.setsAdjust,
+  )
 }
 export function currentSetWinner(s: VolleyballState): TeamSide | null {
   return gameWinner(currentSet(s), setRule(s.options, s.sets.length - 1))
@@ -102,6 +114,13 @@ export const volleyball = defineSport<VolleyballState, VolleyballOptions>({
         params: { team: team(state, p.side) },
       }),
     },
+    'sets.adjust': {
+      schema: v.object({ side: v.picklist(['home', 'away']), delta: v.picklist([1, -1]) }),
+      describe: (p, state) => ({
+        key: 'volleyball.history.setsAdjust',
+        params: { team: team(state, p.side), delta: p.delta > 0 ? '+1' : '−1' },
+      }),
+    },
     'timeout.adjust': {
       schema: v.object({ side: v.picklist(['home', 'away']), delta: v.picklist([1, -1]) }),
       describe: (p, state) => ({
@@ -144,6 +163,13 @@ export const volleyball = defineSport<VolleyballState, VolleyballOptions>({
         return s.serving === p.side
           ? state
           : with_({ serving: p.side, firstServer: s.firstServer ?? p.side })
+      case 'sets.adjust': {
+        const q = action.payload as { side: TeamSide; delta: 1 | -1 }
+        const won = setsWon(s)[q.side]
+        if (won + q.delta < 0 || won + q.delta > s.options.setsToWin) return state
+        const adj = s.setsAdjust ?? { home: 0, away: 0 }
+        return with_({ setsAdjust: { ...adj, [q.side]: adj[q.side] + q.delta } })
+      }
       case 'timeout.adjust': {
         const q = action.payload as { side: TeamSide; delta: 1 | -1 }
         const n = Math.max(0, Math.min(5, s.timeoutsLeft[q.side] + q.delta))
@@ -202,6 +228,13 @@ export const volleyball = defineSport<VolleyballState, VolleyballOptions>({
           size: 'md',
           active: ({ state, side }) => state.sport.serving === side,
           action: ({ side }) => ({ type: 'serve.set', payload: { side } }),
+        },
+        {
+          kind: 'stepper',
+          label: { key: 'volleyball.sets' },
+          value: ({ state, side }) => setsWon(state.sport)[side!],
+          dec: ({ side }) => ({ type: 'sets.adjust', payload: { side, delta: -1 } }),
+          inc: ({ side }) => ({ type: 'sets.adjust', payload: { side, delta: 1 } }),
         },
         {
           // − takes a timeout; + gives one back.

@@ -23,6 +23,7 @@ export default defineMessages({
       serve: '{team} 發球',
       timeout: '{team} 喊暫停',
       timeoutAdjust: '{team} 暫停次數 {delta}',
+      setsAdjust: '{team} 局數 {delta}',
       nextSet: '進入第 {n} 局',
     },
     shortcuts: {
@@ -53,6 +54,7 @@ export default defineMessages({
       serve: '{team} serves',
       timeout: '{team} timeout',
       timeoutAdjust: '{team} timeouts {delta}',
+      setsAdjust: '{team} sets {delta}',
       nextSet: 'Start of set {n}',
     },
     shortcuts: {

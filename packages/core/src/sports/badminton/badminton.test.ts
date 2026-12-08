@@ -81,3 +81,15 @@ describe('badminton', () => {
     expect(matchWinner(s())).toBe('home')
   })
 })
+
+describe('badminton games won correction', () => {
+  it('−/+ corrects games won', () => {
+    const { run, s } = play('bo3')
+    run('games.adjust', { side: 'away', delta: 1 })
+    expect(gamesWonBy(s())).toEqual({ home: 0, away: 1 })
+    run('games.adjust', { side: 'away', delta: 1 })
+    expect(matchWinner(s())).toBe('away')
+    run('games.adjust', { side: 'away', delta: -1 })
+    expect(matchWinner(s())).toBeNull()
+  })
+})

@@ -4,7 +4,14 @@ import { defineSport, type SportPreset } from '../../engine/sport.ts'
 import type { BoardState } from '../../types/board.ts'
 import type { TeamSide } from '../../types/common.ts'
 import type { ControlContext } from '../../types/controls.ts'
-import { emptyGame, gameWinner, gamesWon, type GameRule, type GameScore } from './games.ts'
+import {
+  emptyGame,
+  gameWinner,
+  gamesWon,
+  withAdjust,
+  type GameRule,
+  type GameScore,
+} from './games.ts'
 
 /**
  * Shared engine for rally-point racket sports (badminton, table tennis). They differ in options:
@@ -26,6 +33,8 @@ export interface RacketState {
   serving: TeamSide
   /** Who served first in the current game. */
   firstServer: TeamSide
+  /** Manual −/+ on games won, on top of the finished games. */
+  gamesAdjust?: GameScore
 }
 
 const other = (s: TeamSide): TeamSide => (s === 'home' ? 'away' : 'home')
@@ -36,7 +45,11 @@ export const rule = (o: RacketOptions): GameRule => ({
   cap: o.cap,
 })
 export const currentGame = (s: RacketState) => s.games[s.games.length - 1]!
-export const gamesWonBy = (s: RacketState) => gamesWon(s.games, () => rule(s.options))
+export const gamesWonBy = (s: RacketState) =>
+  withAdjust(
+    gamesWon(s.games, () => rule(s.options)),
+    s.gamesAdjust,
+  )
 export const currentGameWinner = (s: RacketState) => gameWinner(currentGame(s), rule(s.options))
 export function matchWinner(s: RacketState): TeamSide | null {
   const w = gamesWonBy(s)
@@ -118,6 +131,13 @@ export function defineRacketSport({
           params: { team: team(state, p.side) },
         }),
       },
+      'games.adjust': {
+        schema: v.object({ side: v.picklist(['home', 'away']), delta: v.picklist([1, -1]) }),
+        describe: (p, state) => ({
+          key: k('history.gamesAdjust'),
+          params: { team: team(state, p.side), delta: p.delta > 0 ? '+1' : '−1' },
+        }),
+      },
       'game.next': {
         schema: v.object({}),
         describe: (_p, state) => ({
@@ -157,6 +177,12 @@ export function defineRacketSport({
               : s.firstServer
           return with_({ serving: p.side, firstServer })
         }
+        case 'games.adjust': {
+          const won = gamesWonBy(s)[p.side]
+          if (won + p.delta < 0 || won + p.delta > o.gamesToWin) return state
+          const adj = s.gamesAdjust ?? { home: 0, away: 0 }
+          return with_({ gamesAdjust: { ...adj, [p.side]: adj[p.side] + p.delta } })
+        }
         case 'game.next': {
           const winner = currentGameWinner(s)
           if (!winner || matchWinner(s)) return state
@@ -193,6 +219,13 @@ export function defineRacketSport({
             variant: 'ghost',
             size: 'md',
             action: ({ side }) => ({ type: 'point.add', payload: { side, delta: -1 } }),
+          },
+          {
+            kind: 'stepper',
+            label: { key: k('games') },
+            value: ({ state, side }) => gamesWonBy(state.sport)[side!],
+            dec: ({ side }) => ({ type: 'games.adjust', payload: { side, delta: -1 } }),
+            inc: ({ side }) => ({ type: 'games.adjust', payload: { side, delta: 1 } }),
           },
           {
             kind: 'button',

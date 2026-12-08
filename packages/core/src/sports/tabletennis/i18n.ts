@@ -22,6 +22,7 @@ export default defineMessages({
       pointRemoved: '{team} −1',
       serve: '{team} 發球',
       nextGame: '進入第 {n} 局',
+      gamesAdjust: '{team} 局數 {delta}',
     },
     shortcuts: {
       point: '主隊 / 客隊 得分',
@@ -50,6 +51,7 @@ export default defineMessages({
       pointRemoved: '{team} −1',
       serve: '{team} serves',
       nextGame: 'Start of game {n}',
+      gamesAdjust: '{team} games {delta}',
     },
     shortcuts: {
       point: 'Point home / away',

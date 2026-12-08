@@ -120,3 +120,18 @@ describe('volleyball', () => {
     expect(currentSetWinner(s())).toBeNull()
   })
 })
+
+describe('volleyball sets won correction', () => {
+  it('−/+ corrects sets won, never below zero or past the match', () => {
+    const { run, s } = match()
+    expect(run('sets.adjust', { side: 'home', delta: -1 })).toMatchObject({ changed: false })
+    run('sets.adjust', { side: 'home', delta: 1 })
+    run('sets.adjust', { side: 'home', delta: 1 })
+    expect(setsWon(s())).toEqual({ home: 2, away: 0 })
+    run('sets.adjust', { side: 'home', delta: 1 })
+    expect(matchWinner(s())).toBe('home')
+    expect(run('sets.adjust', { side: 'home', delta: 1 })).toMatchObject({ changed: false })
+    run('sets.adjust', { side: 'home', delta: -1 })
+    expect(matchWinner(s())).toBeNull()
+  })
+})

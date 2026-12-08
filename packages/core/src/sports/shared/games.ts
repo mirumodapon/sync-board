@@ -33,3 +33,9 @@ export function gamesWon(games: GameScore[], ruleOf: (index: number) => GameRule
 }
 
 export const emptyGame = (): GameScore => ({ home: 0, away: 0 })
+
+/** Adds a manual correction (−/+ on sets / games won) to the computed count, never below zero. */
+export function withAdjust(won: GameScore, adjust: GameScore | undefined): GameScore {
+  if (!adjust) return won
+  return { home: Math.max(0, won.home + adjust.home), away: Math.max(0, won.away + adjust.away) }
+}
