@@ -1,0 +1,47 @@
+// Shared Vite+ config for every frontend app (index and board-*).
+import { defineConfig, type Plugin } from 'vite-plus'
+import preact from '@preact/preset-vite'
+import tailwindcss from '@tailwindcss/vite'
+import { appOf } from './apps.ts'
+
+/** Root-level files shared by all apps; injected after Vite's base rewriting so they stay at "/". */
+function rootLinks(): Plugin {
+  return {
+    name: 'sync-board:root-links',
+    transformIndexHtml: {
+      order: 'post',
+      handler: () => [
+        {
+          tag: 'link',
+          attrs: { rel: 'icon', href: '/icons/favicon.svg', type: 'image/svg+xml' },
+          injectTo: 'head',
+        },
+        {
+          tag: 'link',
+          attrs: { rel: 'apple-touch-icon', href: '/icons/apple-touch-icon.png' },
+          injectTo: 'head',
+        },
+        {
+          tag: 'link',
+          attrs: { rel: 'manifest', href: '/manifest.webmanifest' },
+          injectTo: 'head',
+        },
+      ],
+    },
+  }
+}
+
+export function appConfig(dir: string) {
+  const app = appOf(dir)
+  return defineConfig({
+    base: app.base,
+    plugins: [preact(), tailwindcss(), rootLinks()],
+    build: { outDir: 'dist', emptyOutDir: true, target: 'es2022', sourcemap: true },
+    server: {
+      port: app.devPort,
+      strictPort: true,
+      // Pages are opened through the dev gateway on :3000; HMR talks to Vite directly.
+      hmr: { clientPort: app.devPort },
+    },
+  })
+}
