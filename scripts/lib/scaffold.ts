@@ -8,7 +8,11 @@ export function fill(text: string, vars: Record<string, string | number>): strin
 }
 
 /** Copies a template folder, dropping `.tpl` and filling `__var__` placeholders. */
-export function copyTemplate(from: string, to: string, vars: Record<string, string | number>): string[] {
+export function copyTemplate(
+  from: string,
+  to: string,
+  vars: Record<string, string | number>,
+): string[] {
   const written: string[] = []
   const walk = (dir: string) => {
     for (const name of readdirSync(dir)) {
@@ -39,7 +43,8 @@ export function insertAfterLast(file: string, after: RegExp, line: string) {
   writeFileSync(file, lines.join('\n'))
 }
 
-export const pascal = (id: string) => id.replace(/(^|[-_])(\w)/g, (_m, _s, c: string) => c.toUpperCase())
+export const pascal = (id: string) =>
+  id.replace(/(^|[-_])(\w)/g, (_m, _s, c: string) => c.toUpperCase())
 
 export function fail(msg: string): never {
   console.error(`✖ ${msg}`)

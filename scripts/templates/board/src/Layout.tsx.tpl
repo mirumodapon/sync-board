@@ -1,7 +1,8 @@
 import type { TeamSide } from '@sync-board/core'
 import { teamName, type LayoutProps } from '@sync-board/ui'
 
-// Replace `any` with your sport's state type, e.g. LayoutProps<VolleyballState>.
+// Replace `any` with your sport's state type, imported from its own entry point:
+//   import type { VolleyballState } from '@sync-board/core/sports/volleyball'
 // Size everything with container units (cqw / cqh / cqmin) so it fits any screen.
 export function __Component__({ state, t }: LayoutProps<any>) {
   const side = (s: TeamSide) => (
