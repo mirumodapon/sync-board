@@ -45,7 +45,7 @@ reduce(state, action, ctx) { … }
 
 - **reducer 必須是純函式**：不可讀 `Date.now()`、不可用亂數、不可修改傳入的物件。時間請用 `ctx.now`，計時器操作用 `ctx.timers`。沒有變化時回傳原本的 `state`（伺服器據此判斷「無變更」）。
 - 所有操作預設可以復原（`undoable: false` 可關閉）。復原是「重播其餘操作」，所以不需要自己寫反向邏輯。
-- `describe` 回傳操作紀錄的文字（i18n key + 參數）。
+- `describe` 回傳操作的文字說明（i18n key + 參數），用於「復原」提示。
 - 共用操作已內建：`timer.start / pause / set / adjust / reset / configure`、`team.update`、`settings.set`、`board.reset`。
 - 計時器歸零時若需要連動（例如比賽時鐘歸零 → 節間），實作 `onTimerExpire(state, timerId, ctx)`。
 

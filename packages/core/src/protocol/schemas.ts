@@ -17,6 +17,8 @@ const teamInfo = v.object({
 
 export const schemas = {
   ping: v.object({ t0: v.number() }),
+  /** Requests without a payload. */
+  empty: v.object({}),
   create: v.object({
     sportId: v.pipe(v.string(), v.maxLength(40)),
     options: v.optional(v.unknown()),
@@ -48,9 +50,6 @@ export const schemas = {
     action: v.union([actionInput, v.pipe(v.array(actionInput), v.minLength(1), v.maxLength(4))]),
     clientActionId: id,
     baseVersion: v.optional(v.number()),
-  }),
-  historyList: v.object({
-    limit: v.optional(v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(200))),
   }),
   displayUpdate: v.object({ displayId: id, layoutId: v.optional(layoutId), name }),
   displayRef: v.object({ displayId: id }),

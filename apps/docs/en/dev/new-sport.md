@@ -45,7 +45,7 @@ Rules:
 
 - **Reducers must be pure**: never read `Date.now()`, never use randomness, never mutate their input. Use `ctx.now` for time and `ctx.timers` for timer operations. Return the same `state` object when nothing changes (the server relies on it).
 - Every action can be undone by default (opt out with `undoable: false`). Undo replays the remaining actions, so you never write inverse logic.
-- `describe` returns the history text (an i18n key and parameters).
+- `describe` returns a text description of the action (an i18n key and parameters), shown in the undo toast.
 - Shared actions are built in: `timer.start / pause / set / adjust / reset / configure`, `team.update`, `settings.set`, `board.reset`.
 - To react to a timer reaching zero (e.g. end of period), implement `onTimerExpire(state, timerId, ctx)`.
 

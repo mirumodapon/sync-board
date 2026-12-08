@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vite-plus/test'
-import { BoardEngine } from '../../engine/engine.ts'
+import { BoardEngine, describeAction } from '../../engine/engine.ts'
 import { createTranslator } from '../../i18n/translate.ts'
 import { displayMsAt, isRunning } from '../../timer/math.ts'
 import type { Actor } from '../../types/action.ts'
@@ -183,15 +183,16 @@ describe('basketball', () => {
     expect(s().sport.timeoutsLeft.home).toBe(6)
   })
 
-  it('possession arrow and its history description', () => {
+  it('possession arrow and action descriptions', () => {
     const { e, run, s } = game()
     run('team.update', { side: 'away', patch: { name: 'Tigers' } }, 1)
     run('possession.set', { side: 'away' }, 2)
     expect(s().sport.possession).toBe('away')
     const t = createTranslator('en')
-    expect(t.ref(e.history(1)[0]!.description!)).toBe('Possession → Tigers')
-    run('score.add', { side: 'home', points: 3 }, 3)
-    expect(t.ref(e.history(1)[0]!.description!)).toBe('Home +3')
+    const describe = (type: string, payload: unknown) =>
+      t.ref(describeAction(e.state, { type, payload })!)
+    expect(describe('possession.set', { side: 'away' })).toBe('Possession → Tigers')
+    expect(describe('score.add', { side: 'home', points: 3 })).toBe('Home +3')
   })
 
   it('undo of an old score keeps the running clock', () => {

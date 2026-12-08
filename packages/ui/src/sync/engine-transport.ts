@@ -53,7 +53,6 @@ export class EngineTransport implements Transport {
     this.history.value = {
       canUndo: this.engine.canUndo,
       canRedo: this.engine.canRedo,
-      entries: this.engine.history(30),
     }
   }
 

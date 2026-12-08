@@ -33,16 +33,6 @@ export type DispatchResult =
   | { ok: true; changed: boolean; state: BoardState; entry: HistoryEntry | null }
   | { ok: false; code: ErrorCode; message?: string }
 
-export interface HistoryView {
-  seq: number
-  at: EpochMs
-  type: string
-  description: MessageRef | null
-  actorName: string | null
-  undoable: boolean
-  reverted: boolean
-}
-
 export interface CreateBoardParams {
   boardId: string
   sportId: string
@@ -55,6 +45,13 @@ export interface CreateBoardParams {
 
 function specOf(sport: SportDefinition, type: string): ActionSpec | undefined {
   return isCommonAction(type) ? (commonActions[type] as ActionSpec) : sport.actions[type]
+}
+
+/** Human-readable description of an action (e.g. for an undo toast); null when the sport has none. */
+export function describeAction(state: BoardState, action: ActionInput): MessageRef | null {
+  const sport = getSport(state.sportId)
+  if (!sport) return null
+  return specOf(sport, action.type)?.describe?.(action.payload, state) ?? null
 }
 
 /** Apply one committed action without touching version (used by dispatch and replay). */
@@ -209,24 +206,6 @@ export class BoardEngine {
       out.push(r.entry)
     }
     return out
-  }
-
-  history(limit = 50): HistoryView[] {
-    return this.#log
-      .slice(-limit)
-      .reverse()
-      .map((e) => {
-        const spec = specOf(this.sport, e.action.type)
-        return {
-          seq: e.action.seq,
-          at: e.action.at,
-          type: e.action.type,
-          description: spec?.describe?.(e.action.payload, this.state) ?? null,
-          actorName: e.action.actor.kind === 'client' ? e.action.actor.name : null,
-          undoable: e.undoable,
-          reverted: e.reverted,
-        }
-      })
   }
 
   snapshot(): EngineSnapshot {

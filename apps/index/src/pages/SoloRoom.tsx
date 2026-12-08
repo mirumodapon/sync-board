@@ -3,7 +3,6 @@ import {
   IconArrowBackUp,
   IconArrowForwardUp,
   IconDeviceTv,
-  IconHistory,
   IconKeyboard,
   IconLayoutBottombar,
   IconSquareRoundedLetterC,
@@ -27,10 +26,9 @@ import {
   useT,
 } from '@sync-board/ui'
 import { TopBar } from '../TopBar.tsx'
-import { HistoryTab } from './HistoryTab.tsx'
 import { SettingsTab } from './SettingsTab.tsx'
 
-type Tab = 'control' | 'history' | 'settings'
+type Tab = 'control' | 'settings'
 
 /** Controller of a solo (offline) board; displays open in other windows of this browser. */
 export function SoloRoom({ boardId }: { boardId: string }) {
@@ -91,7 +89,6 @@ export function SoloRoom({ boardId }: { boardId: string }) {
 
   const tabs: Array<[Tab, preact.ComponentType<{ size?: number }>, string]> = [
     ['control', IconSquareRoundedLetterC, t('room.tabControl')],
-    ['history', IconHistory, t('room.history')],
     ['settings', IconAdjustments, t('common.settings')],
   ]
 
@@ -167,8 +164,6 @@ export function SoloRoom({ boardId }: { boardId: string }) {
           </div>
         ) : tab === 'control' ? (
           <ControlPanel sport={sport} state={state} clock={transport.clock} run={run} />
-        ) : tab === 'history' ? (
-          <HistoryTab history={transport.history.value} onUndo={undo} onRedo={redo} />
         ) : (
           <SettingsTab state={state} transport={transport} run={run} isOwner canEdit />
         )}

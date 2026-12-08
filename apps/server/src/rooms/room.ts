@@ -110,11 +110,7 @@ export class Room {
     }
   }
 
-  historySummary(limit = 30) {
-    return {
-      canUndo: this.engine.canUndo,
-      canRedo: this.engine.canRedo,
-      entries: this.engine.history(limit),
-    }
+  historySummary() {
+    return { canUndo: this.engine.canUndo, canRedo: this.engine.canRedo }
   }
 }

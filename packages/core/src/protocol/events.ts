@@ -1,4 +1,3 @@
-import type { HistoryView } from '../engine/engine.ts'
 import type { ActionInput } from '../types/action.ts'
 import type { BoardState, TeamInfo } from '../types/board.ts'
 import type { EpochMs, Locale, Role, TeamSide } from '../types/common.ts'
@@ -60,7 +59,6 @@ export interface DispatchRes {
 export interface HistorySummary {
   canUndo: boolean
   canRedo: boolean
-  entries: HistoryView[]
 }
 
 export interface DisplayInfo {
@@ -104,7 +102,6 @@ export interface ClientToServerEvents {
   'action:dispatch': (p: DispatchReq, ack: Ack<DispatchRes>) => void
   'history:undo': (p: Record<string, never>, ack: Ack<DispatchRes>) => void
   'history:redo': (p: Record<string, never>, ack: Ack<DispatchRes>) => void
-  'history:list': (p: { limit?: number }, ack: Ack<HistorySummary>) => void
   'display:update': (
     p: { displayId: string; layoutId?: string; name?: string },
     ack: Ack<Record<string, never>>,

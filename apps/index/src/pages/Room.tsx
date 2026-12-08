@@ -2,14 +2,13 @@ import {
   IconAdjustments,
   IconArrowBackUp,
   IconArrowForwardUp,
-  IconHistory,
   IconKeyboard,
   IconShare,
   IconSquareRoundedLetterC,
 } from '@tabler/icons-preact'
 import { useSignalEffect } from '@preact/signals'
 import { useEffect, useMemo, useState } from 'preact/hooks'
-import { getSport, type ActionInput, type ShortcutCommand } from '@sync-board/core'
+import { describeAction, getSport, type ActionInput, type ShortcutCommand } from '@sync-board/core'
 import {
   ConnectionBadge,
   ControlPanel,
@@ -28,11 +27,10 @@ import {
 } from '@sync-board/ui'
 import { TopBar } from '../TopBar.tsx'
 import { AuthCard } from './AuthCard.tsx'
-import { HistoryTab } from './HistoryTab.tsx'
 import { SettingsTab } from './SettingsTab.tsx'
 import { ShareTab } from './ShareTab.tsx'
 
-type Tab = 'control' | 'share' | 'history' | 'settings'
+type Tab = 'control' | 'share' | 'settings'
 
 /** Actions that get an undo toast. */
 const DESTRUCTIVE = /(^|\.)reset$|^timer\.(set|configure)$|^mode\.set$|^period\.next$/
@@ -94,18 +92,20 @@ export function Room({ code }: { code: string }) {
   }
   const run = (a: ActionInput | ActionInput[] | null) => {
     if (a === null || (Array.isArray(a) && a.length === 0)) return
-    const list = Array.isArray(a) ? a : [a]
+    const action = (Array.isArray(a) ? a : [a]).find((x) => DESTRUCTIVE.test(x.type))
+    // Describe with the state before the change (e.g. "Start of period 3").
+    const before = transport.state.value
     void transport.dispatch(a).then((r) => {
       report(r)
       // Destructive actions get a one-tap undo.
-      if (r.ok && r.data.changed && list.some((x) => DESTRUCTIVE.test(x.type)))
-        // history:changed arrives right after the ack; describe the entry it adds.
-        setTimeout(() => {
-          const last = transport.history.value?.entries[0]
-          if (!last?.undoable || last.reverted || !DESTRUCTIVE.test(last.type)) return
-          const text = last.description ? t.ref(last.description) : last.type
-          toast(text, 'info', { label: t('common.undo'), run: undo }, 5000)
-        }, 150)
+      if (!r.ok || !r.data.changed || !action || !before) return
+      const desc = describeAction(before, action)
+      toast(
+        desc ? t.ref(desc) : t('common.undo'),
+        'info',
+        { label: t('common.undo'), run: undo },
+        5000,
+      )
     })
   }
   const undo = () => void transport.undo().then(report)
@@ -143,7 +143,6 @@ export function Room({ code }: { code: string }) {
   const tabs: Array<[Tab, preact.ComponentType<{ size?: number }>, string]> = [
     ['control', IconSquareRoundedLetterC, t('room.tabControl')],
     ['share', IconShare, t('common.share')],
-    ['history', IconHistory, t('room.history')],
     ['settings', IconAdjustments, t('common.settings')],
   ]
 
@@ -206,8 +205,6 @@ export function Room({ code }: { code: string }) {
           />
         ) : tab === 'share' ? (
           <ShareTab transport={transport} canEdit={canEdit} />
-        ) : tab === 'history' ? (
-          <HistoryTab history={transport.history.value} onUndo={undo} onRedo={redo} />
         ) : (
           <SettingsTab
             roomCode={code}

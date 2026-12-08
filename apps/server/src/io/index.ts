@@ -339,7 +339,7 @@ export function createIo(http: HttpServer, rooms: RoomManager, logger: Logger) {
 
     on(
       'room:leave',
-      withAck(logger, 'room:leave', S.historyList, () => {
+      withAck(logger, 'room:leave', S.empty, () => {
         leave(socket)
         return ok({})
       }),
@@ -372,7 +372,7 @@ export function createIo(http: HttpServer, rooms: RoomManager, logger: Logger) {
 
     on(
       'room:close',
-      withAck(logger, 'room:close', S.historyList, () => {
+      withAck(logger, 'room:close', S.empty, () => {
         const room = requireController(socket)
         if (socket.data.role !== 'owner') throw new HandlerError('FORBIDDEN')
         rooms.remove(room, 'closed')
@@ -421,7 +421,7 @@ export function createIo(http: HttpServer, rooms: RoomManager, logger: Logger) {
     for (const kind of ['undo', 'redo'] as const) {
       on(
         `history:${kind}`,
-        withAck(logger, `history:${kind}`, S.historyList, () => {
+        withAck(logger, `history:${kind}`, S.empty, () => {
           const room = requireController(socket)
           const r = kind === 'undo' ? room.engine.undo(Date.now()) : room.engine.redo(Date.now())
           if (!r.ok) throw new HandlerError(r.code)
@@ -429,13 +429,6 @@ export function createIo(http: HttpServer, rooms: RoomManager, logger: Logger) {
         }),
       )
     }
-
-    on(
-      'history:list',
-      withAck(logger, 'history:list', S.historyList, (p) =>
-        ok(requireController(socket).historySummary(p.limit ?? 50)),
-      ),
-    )
 
     on(
       'display:update',
