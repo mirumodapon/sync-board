@@ -6,16 +6,14 @@ import {
   IconShare,
   IconSquareRoundedLetterC,
 } from '@tabler/icons-preact'
-import { useSignalEffect } from '@preact/signals'
 import { useEffect, useMemo, useState } from 'preact/hooks'
-import { describeAction, getSport, type ActionInput, type ShortcutCommand } from '@sync-board/core'
+import { getSport, type ActionInput, type ShortcutCommand } from '@sync-board/core'
 import {
   ConnectionBadge,
   ControlPanel,
   ShortcutHelp,
   SocketTransport,
   Toasts,
-  clientId,
   navigate,
   recentRooms,
   rememberRoom,
@@ -31,9 +29,6 @@ import { SettingsTab } from './SettingsTab.tsx'
 import { ShareTab } from './ShareTab.tsx'
 
 type Tab = 'control' | 'share' | 'settings'
-
-/** Actions that get an undo toast. */
-const DESTRUCTIVE = /(^|\.)reset$|^timer\.(set|configure)$|^mode\.set$|^period\.next$/
 
 export function Room({ code }: { code: string }) {
   const t = useT()
@@ -75,38 +70,12 @@ export function Room({ code }: { code: string }) {
     })
   }, [pairCode, canEdit, sport?.id])
 
-  // Tell the user when another controller changed the board.
-  useSignalEffect(() => {
-    const cause = transport.lastCause.value
-    if (cause?.actor && cause.actor.clientId !== clientId && cause.kind !== 'system')
-      toast(
-        t('room.otherController', { name: cause.actor.name ?? t('room.someone') }),
-        'info',
-        undefined,
-        2500,
-      )
-  })
-
   const report = (r: { ok: boolean; error?: { code: string } }) => {
     if (!r.ok && r.error) toast(t.raw(`errors.${r.error.code}`), 'error')
   }
   const run = (a: ActionInput | ActionInput[] | null) => {
     if (a === null || (Array.isArray(a) && a.length === 0)) return
-    const action = (Array.isArray(a) ? a : [a]).find((x) => DESTRUCTIVE.test(x.type))
-    // Describe with the state before the change (e.g. "Start of period 3").
-    const before = transport.state.value
-    void transport.dispatch(a).then((r) => {
-      report(r)
-      // Destructive actions get a one-tap undo.
-      if (!r.ok || !r.data.changed || !action || !before) return
-      const desc = describeAction(before, action)
-      toast(
-        desc ? t.ref(desc) : t('common.undo'),
-        'info',
-        { label: t('common.undo'), run: undo },
-        5000,
-      )
-    })
+    void transport.dispatch(a).then(report)
   }
   const undo = () => void transport.undo().then(report)
   const redo = () => void transport.redo().then(report)
@@ -189,7 +158,7 @@ export function Room({ code }: { code: string }) {
         )}
       </TopBar>
 
-      <main class="flex-1 mx-auto w-full max-w-2xl p-3 pb-24 flex flex-col gap-4">
+      <main class="flex-1 mx-auto w-full max-w-2xl lg:max-w-6xl p-3 pb-24 flex flex-col gap-4">
         {role && !canEdit && sport && <AuthCard transport={transport} sportId={sport.id} />}
         {!state || !sport ? (
           <div class="grid place-items-center py-20">
