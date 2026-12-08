@@ -137,7 +137,7 @@ function App({ opts }: { opts: BoardAppOptions }) {
 /** Entry point of every board app: `mountBoardApp({ meta, Layout })`. */
 export function mountBoardApp(opts: BoardAppOptions) {
   if (!getSport(opts.meta.sportId)) throw new Error(`unknown sport ${opts.meta.sportId}`)
-  startThemeSync(DEFAULT_BOARD_THEME)
+  startThemeSync(DEFAULT_BOARD_THEME, { ignoreSystem: true })
   if (opts.messages) extraMessages.value = opts.messages
   if (route.value.query.get('transparent') === '1')
     document.documentElement.classList.add('sb-transparent-root')

@@ -54,7 +54,9 @@ export function applyTheme(id: ThemeId) {
 }
 
 /** Keep <html data-theme> in sync with `appliedTheme`. Call once at startup. */
-export function startThemeSync(defaultDark?: ThemeId) {
-  if (!localTheme.value) appliedTheme.value = systemTheme(defaultDark)
+export function startThemeSync(defaultDark?: ThemeId, opts: { ignoreSystem?: boolean } = {}) {
+  // Displays always start dark (decision: Mocha); controllers follow the system.
+  if (!localTheme.value)
+    appliedTheme.value = opts.ignoreSystem && defaultDark ? defaultDark : systemTheme(defaultDark)
   effect(() => applyTheme(appliedTheme.value))
 }
