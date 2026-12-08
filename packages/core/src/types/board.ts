@@ -47,6 +47,8 @@ export interface BoardState<S = unknown> {
   timers: Record<string, TimerState>
   sport: S
   updatedAt: EpochMs
+  /** Last signal sounded from a control panel: displays play it when `n` changes. */
+  signal?: { n: number; kind: 'buzzer' | 'horn' | 'beep' | 'chime'; at: EpochMs }
 }
 
 export const DEFAULT_TEAMS: Record<TeamSide, TeamInfo> = {

@@ -75,3 +75,30 @@ test('timer display options: seconds only, green-to-red background, flashing nea
   await expect(display.locator('.font-board')).toHaveText('50')
   await display.screenshot({ path: test.info().outputPath('timer-tinted.png') })
 })
+
+test('the signal button sounds on the display', async ({ browser }) => {
+  const ctl = await (await browser.newContext()).newPage()
+  await ctl.goto('/#/new/timer')
+  await ctl.getByRole('button', { name: 'Create', exact: true }).click()
+  await expect(ctl).toHaveURL(/#\/r\/[0-9A-Z]{6}/)
+  const code = /#\/r\/([0-9A-Z]{6})/.exec(ctl.url())![1]!
+  const display = await (await browser.newContext()).newPage()
+  // Count synthesised tones instead of listening to them
+  await display.addInitScript(() => {
+    const w = window as unknown as { tones: number }
+    w.tones = 0
+    const create = AudioContext.prototype.createOscillator
+    AudioContext.prototype.createOscillator = function (this: AudioContext) {
+      w.tones++
+      return create.call(this)
+    }
+  })
+  await display.goto(`/board-timer-classic/#/r/${code}`)
+  await expect(display.locator('.font-board')).toHaveText('5:00')
+  await display.locator('.sb-board').click() // unlocks audio, as a real tap would
+  await ctl.getByRole('button', { name: 'Control' }).click()
+  await ctl.getByRole('button', { name: 'Signal' }).click()
+  await expect
+    .poll(() => display.evaluate(() => (window as unknown as { tones: number }).tones))
+    .toBeGreaterThan(0)
+})

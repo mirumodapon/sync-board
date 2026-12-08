@@ -19,7 +19,7 @@ import { appliedLocale, setLocalLocale, useT } from '../i18n.ts'
 import { appliedTheme, setLocalTheme } from '../theme.ts'
 import type { ClockSource } from '../sync/clock.ts'
 import type { Transport } from '../sync/transport.ts'
-import { useTimerAlarm } from './alarm.ts'
+import { useSignalSound, useTimerAlarm } from './alarm.ts'
 import { isFullscreen, keepAwake, toggleFullscreen } from './device.ts'
 import { followBoardSettings } from './settings.ts'
 import { swipeHandlers, type SwipeFn } from './swipe.ts'
@@ -117,6 +117,7 @@ export function BoardShell({
   }, [])
 
   useTimerAlarm(state, transport.clock)
+  useSignalSound(state, transport.clock)
 
   // Stable across renders: a re-render between pointer down and up must not lose the swipe.
   const swipeFn = useRef(onSwipe)

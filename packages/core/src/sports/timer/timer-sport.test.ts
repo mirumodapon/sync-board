@@ -42,3 +42,22 @@ describe('timer display options', () => {
     expect(formatClock(45_300, { direction: 'down', tenthsBelowMs: 60_000 })).toBe('45.3')
   })
 })
+
+describe('signal', () => {
+  it('counts signals with their sound and is not part of undo', () => {
+    const e = BoardEngine.create({
+      boardId: 'b',
+      sportId: 'timer',
+      locale: 'en',
+      theme: 'x',
+      at: 0,
+    })
+    expect(e.state.signal).toBeUndefined()
+    e.dispatch({ type: 'signal.sound', payload: { kind: 'buzzer' } }, { at: 5, actor })
+    e.dispatch({ type: 'signal.sound', payload: { kind: 'horn' } }, { at: 6, actor })
+    expect(e.state.signal).toEqual({ n: 2, kind: 'horn', at: 6 })
+    expect(
+      e.dispatch({ type: 'signal.sound', payload: { kind: 'siren' } }, { at: 7, actor }),
+    ).toMatchObject({ ok: false })
+  })
+})

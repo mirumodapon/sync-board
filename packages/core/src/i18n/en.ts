@@ -179,7 +179,15 @@ export default {
     color: 'Team colour',
     similarColors: 'The team colours are hard to tell apart',
   },
+  sounds: {
+    signal: 'Signal',
+    buzzer: 'Buzzer',
+    horn: 'Short horns',
+    beep: 'Beep',
+    chime: 'Chime',
+  },
   history: {
+    signal: 'Signal sounded',
     timerStart: 'Clock started',
     timerPause: 'Clock stopped',
     timerReset: 'Clock reset',

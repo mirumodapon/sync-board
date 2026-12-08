@@ -177,7 +177,15 @@ export default {
     color: '隊伍顏色',
     similarColors: '兩隊顏色太接近，觀眾可能難以分辨',
   },
+  sounds: {
+    signal: '訊號',
+    buzzer: '長鳴',
+    horn: '三短鳴',
+    beep: '嗶聲',
+    chime: '提示音',
+  },
   history: {
+    signal: '發出訊號',
     timerStart: '開始計時',
     timerPause: '暫停計時',
     timerReset: '重設計時',

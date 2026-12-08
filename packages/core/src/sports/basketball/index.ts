@@ -765,6 +765,7 @@ export const basketball = defineSport<BasketballState, BasketballOptions>({
     },
   ],
   timerSounds: { game: 'buzzer', shot: 'horn' },
+  signals: ['buzzer', 'horn'],
   silentTimers: (state, now) => (shotClockVisible(state, now) ? [] : ['shot']),
   tap: {
     game: toggleClocks,

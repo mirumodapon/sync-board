@@ -358,12 +358,29 @@ function Section({
   )
 }
 
+/** Every panel ends with the signal button(s): the sport's sounds, played on the displays. */
+function signalSection(sport: SportDefinition): ControlSection {
+  const kinds = sport.signals ?? ['buzzer']
+  return {
+    id: 'signal',
+    layout: 'row',
+    items: kinds.map((kind) => ({
+      kind: 'button' as const,
+      label:
+        kinds.length === 1 ? { key: 'sounds.signal' as const } : { key: `sounds.${kind}` as const },
+      icon: 'IconSpeakerphone',
+      size: 'md' as const,
+      action: () => ({ type: 'signal.sound', payload: { kind } }),
+    })),
+  }
+}
+
 /** Renders a sport's declarative control schema. Used by the controller and solo mode. */
 export function ControlPanel({ sport, state, clock, run, disabled, schema }: ControlPanelProps) {
   // Some labels depend on time (e.g. start vs pause); a slow tick keeps them fresh.
   const now = useTicker(clock, 500)
   const ctx: ControlContext = { state, now }
-  const sections = schema ?? sport.controls
+  const sections = schema ?? [...sport.controls, signalSection(sport)]
   const render = (section: ControlSection, i: number) => (
     <div key={section.id} style={{ order: i }}>
       <Section section={section} ctx={ctx} clock={clock} run={run} />

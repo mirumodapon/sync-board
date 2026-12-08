@@ -25,6 +25,7 @@ import {
   IconPlus,
   IconRefresh,
   IconScoreboard,
+  IconSpeakerphone,
   IconStopwatch,
   IconTrophy,
   type Icon,
@@ -55,6 +56,7 @@ export const ICONS: Record<string, Icon> = {
   IconPlus,
   IconRefresh,
   IconScoreboard,
+  IconSpeakerphone,
   IconStopwatch,
   IconTrophy,
 }

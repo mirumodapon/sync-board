@@ -6,7 +6,7 @@ import type { TenthsMode, TimerState } from '../timer/types.ts'
 import type { CommittedAction } from '../types/action.ts'
 import type { BoardState, SettingKey } from '../types/board.ts'
 import { LOCALES } from '../types/common.ts'
-import type { ActionSpec, ReduceContext, SportDefinition } from './sport.ts'
+import { SOUND_KINDS, type ActionSpec, type ReduceContext, type SportDefinition } from './sport.ts'
 
 const timerId = v.pipe(v.string(), v.regex(/^[a-z][a-zA-Z0-9]{0,15}$/))
 const ms = v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(100 * 3600_000))
@@ -109,6 +109,12 @@ export const commonActions = {
     schema: v.object({}),
     describe: () => ref('history.boardReset'),
   },
+  // A buzzer / horn on demand (end of a break, a substitution…). Not part of undo.
+  'signal.sound': {
+    schema: v.object({ kind: v.picklist(SOUND_KINDS) }),
+    undoable: false,
+    describe: () => ref('history.signal'),
+  },
 } satisfies Record<string, ActionSpec>
 
 export type CommonActionType = keyof typeof commonActions
@@ -176,6 +182,8 @@ export function commonReduce(
         settings: { ...state.settings, [key]: { value: p.value, updatedAt: now } },
       }
     }
+    case 'signal.sound':
+      return { ...state, signal: { n: (state.signal?.n ?? 0) + 1, kind: p.kind, at: now } }
     case 'board.reset': {
       const fresh = sport.createInitialState((state.sport as { options: unknown }).options)
       return { ...state, sport: fresh.sport, timers: fresh.timers }

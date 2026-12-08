@@ -41,3 +41,24 @@ export function useTimerAlarm(state: BoardState | null, clock: ClockSource) {
     return () => clearInterval(id)
   }, [clock])
 }
+
+/**
+ * Plays a signal sounded from a control panel. A board that loads (or reconnects) after the
+ * signal does not replay it: only a new signal number within a few seconds sounds.
+ */
+export function useSignalSound(state: BoardState | null, clock: ClockSource) {
+  const seen = useRef<number | null>(null)
+  const signal = state?.signal
+  useEffect(() => {
+    if (!state) return
+    const n = signal?.n ?? 0
+    if (seen.current === null) {
+      seen.current = n
+      return
+    }
+    if (n === seen.current) return
+    seen.current = n
+    const sound = state.settings.sound.value
+    if (signal && sound.enabled && clock.now() - signal.at < 5000) play(signal.kind, sound.volume)
+  }, [signal?.n, state === null])
+}
