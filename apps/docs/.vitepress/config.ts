@@ -35,6 +35,54 @@ function sidebar(prefix: string, zh: boolean): DefaultTheme.Sidebar {
   ]
 }
 
+function nav(prefix: string, zh: boolean): DefaultTheme.NavItem[] {
+  const t = (a: string, b: string) => (zh ? a : b)
+  return [
+    {
+      text: t('使用說明', 'Guide'),
+      activeMatch: `^${prefix}/guide/(getting-started|offline)`,
+      items: [
+        { text: t('快速開始', 'Getting started'), link: `${prefix}/guide/getting-started` },
+        { text: t('單機模式與安裝', 'Offline & install'), link: `${prefix}/guide/offline` },
+      ],
+    },
+    {
+      text: t('看板類型', 'Boards'),
+      activeMatch: `^${prefix}/guide/(scoreboard|basketball|volleyball|badminton|table-tennis)`,
+      items: [
+        {
+          text: t('一般', 'General'),
+          items: [{ text: t('一般計分板', 'Scoreboard'), link: `${prefix}/guide/scoreboard` }],
+        },
+        {
+          text: t('運動', 'Sports'),
+          items: [
+            { text: t('籃球', 'Basketball'), link: `${prefix}/guide/basketball` },
+            { text: t('排球', 'Volleyball'), link: `${prefix}/guide/volleyball` },
+            { text: t('羽球', 'Badminton'), link: `${prefix}/guide/badminton` },
+            { text: t('桌球', 'Table tennis'), link: `${prefix}/guide/table-tennis` },
+          ],
+        },
+      ],
+    },
+    {
+      text: t('部署', 'Deploy'),
+      activeMatch: `^${prefix}/deploy/`,
+      items: [
+        { text: t('本機執行與建置', 'Run & build'), link: `${prefix}/deploy/local` },
+        { text: t('區網與 HTTPS', 'LAN & HTTPS'), link: `${prefix}/deploy/lan` },
+      ],
+    },
+    {
+      text: t('開發', 'Develop'),
+      activeMatch: `^${prefix}/dev/`,
+      link: `${prefix}/dev/monorepo`,
+    },
+    // VitePress prefixes the docs base (/docs/); '/../' resolves back to the app at the site root.
+    { text: t('開啟 Sync Board ↗', 'Open Sync Board ↗'), link: '/../', target: '_self' },
+  ]
+}
+
 export default defineConfig({
   title: 'Sync Board',
   base: '/docs/',
@@ -42,6 +90,7 @@ export default defineConfig({
   lastUpdated: false,
   head: [['link', { rel: 'icon', href: '/icons/favicon.svg' }]],
   themeConfig: {
+    logo: '/logo.svg',
     search: { provider: 'local' },
   },
   locales: {
@@ -50,7 +99,7 @@ export default defineConfig({
       lang: 'zh-TW',
       description: '可遠端操作的電子看板',
       themeConfig: {
-        nav: [{ text: '回到 Sync Board', link: '/', target: '_self' }],
+        nav: nav('', true),
         sidebar: sidebar('', true),
         outline: { label: '本頁內容' },
         docFooter: { prev: '上一頁', next: '下一頁' },
@@ -62,7 +111,7 @@ export default defineConfig({
       link: '/en/',
       description: 'Remote-controlled scoreboards',
       themeConfig: {
-        nav: [{ text: 'Open Sync Board', link: '/', target: '_self' }],
+        nav: nav('/en', false),
         sidebar: sidebar('/en', false),
       },
     },
