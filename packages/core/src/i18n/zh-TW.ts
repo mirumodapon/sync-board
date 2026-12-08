@@ -179,8 +179,8 @@ export default {
   },
   sounds: {
     signal: '訊號',
-    buzzer: '長鳴',
-    horn: '三短鳴',
+    buzzer: '比賽鳴笛',
+    horn: '進攻時間鳴笛',
     beep: '嗶聲',
     chime: '提示音',
   },
