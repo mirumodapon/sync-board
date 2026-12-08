@@ -237,3 +237,18 @@ describe('persistence', () => {
     expect(r.state.sport).toMatchObject({ title: 'Kept' })
   })
 })
+
+describe('room:create validation', () => {
+  it('rejects bad team colours and accepts valid teams', async () => {
+    const c = await open()
+    const base = { sportId: 'basketball', locale: 'en', theme: 'catppuccin-mocha', clientId: id(1) }
+    await expect(
+      call(c, 'room:create', { ...base, teams: { home: { color: 'red;background:url(x)' } } }),
+    ).rejects.toMatchObject({ code: 'BAD_REQUEST' })
+    const ok = await call<RoomCreateRes>(c, 'room:create', {
+      ...base,
+      teams: { home: { name: 'Lions', color: '#112233' } },
+    })
+    expect(ok.state.teams?.home).toMatchObject({ name: 'Lions', color: '#112233' })
+  })
+})
