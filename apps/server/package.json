@@ -1,0 +1,29 @@
+{
+  "name": "@sync-board/server",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch --watch-path=src --watch-path=../../packages/core/src src/index.ts",
+    "build": "rolldown -c rolldown.config.ts",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@sync-board/core": "workspace:*",
+    "express": "catalog:",
+    "helmet": "catalog:",
+    "pino": "catalog:",
+    "socket.io": "catalog:",
+    "valibot": "catalog:"
+  },
+  "devDependencies": {
+    "@types/express": "catalog:",
+    "http-proxy-middleware": "catalog:",
+    "pino-pretty": "catalog:",
+    "rolldown": "catalog:",
+    "socket.io-client": "catalog:"
+  },
+  "syncBoard": {
+    "kind": "server"
+  }
+}
