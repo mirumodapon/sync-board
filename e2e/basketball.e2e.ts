@@ -70,7 +70,9 @@ test('basketball: score, fouls, shot clock and two layouts', async ({ browser })
 
   // A timeout stops both clocks
   await home.getByRole('button', { name: 'Timeouts −1' }).click()
-  await expect(classic.locator('.bb-home')).toContainText('Timeouts')
+  // Timeout lights turn on as they are used
+  await expect(classic.locator('.bb-home .bb-timeouts')).toHaveAttribute('aria-label', '1')
+  await expect(classic.locator('.bb-away .bb-timeouts')).toHaveAttribute('aria-label', '0')
   await expect(ctl.getByRole('button', { name: 'Start', exact: true })).toBeVisible()
 
   // Broadcast overlay with a transparent background

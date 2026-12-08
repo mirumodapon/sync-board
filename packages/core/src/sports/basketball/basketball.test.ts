@@ -269,3 +269,16 @@ describe('basketball shot clock controls', () => {
     expect(shotClockVisible(s(), 4000)).toBe(true)
   })
 })
+
+describe('basketball period correction', () => {
+  it('−/+ changes only the period number', () => {
+    const { run, s } = game()
+    run('score.add', { side: 'home', points: 2 }, 1)
+    run('period.adjust', { delta: 1 }, 2)
+    expect(s().sport).toMatchObject({ period: 2, score: { home: 2, away: 0 } })
+    expect(s().timers.game!.durationMs).toBe(600_000)
+    run('period.adjust', { delta: -1 }, 3)
+    expect(run('period.adjust', { delta: -1 }, 4).changed).toBe(false)
+    expect(s().sport.period).toBe(1)
+  })
+})

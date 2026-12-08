@@ -125,6 +125,9 @@ export function shotClockVisible(state: BoardState<BasketballState>, now: number
   return displayMsAt(state.timers.game!, now) >= displayMsAt(state.timers.shot!, now)
 }
 
+/** Timeouts granted for the current half / game / overtime period. */
+export const timeoutsAllowed = (s: BasketballState) => timeoutsFor(s.options, s.period)
+
 export const canStartNextPeriod = (s: BasketballState) =>
   !(s.period >= s.options.periods && s.options.overtimeLengthMs === 0)
 
@@ -338,6 +341,12 @@ function reduce(
     }
     case 'shot.autoOff':
       return p.on === isShotAutoOff(s) ? state : sport({ shotAutoOff: p.on })
+    case 'period.adjust': {
+      // Corrects the number only; clocks, fouls and timeouts stay as they are.
+      const period = Math.max(1, Math.min(s.options.periods + 9, s.period + p.delta))
+      if (period === s.period) return state
+      return sport({ period, phase: s.phase === 'final' ? 'break' : s.phase })
+    }
     case 'period.next': {
       if (!canStartNextPeriod(s)) return state
       const period = s.period + 1
@@ -484,6 +493,18 @@ export const basketball = defineSport<BasketballState, BasketballOptions>({
         key: p.on ? 'basketball.history.shotAutoOffOn' : 'basketball.history.shotAutoOffOff',
       }),
     },
+    'period.adjust': {
+      schema: v.object({ delta: v.picklist([1, -1]) }),
+      describe: (p, state) => ({
+        key: 'basketball.history.periodAdjust',
+        params: {
+          period: periodLabel({
+            ...state.sport,
+            period: Math.max(1, state.sport.period + p.delta),
+          }),
+        },
+      }),
+    },
     'period.next': {
       schema: v.object({}),
       describe: (_p, state) => ({
@@ -570,7 +591,7 @@ export const basketball = defineSport<BasketballState, BasketballOptions>({
           }),
           icon: 'IconEyeOff',
           variant: 'ghost',
-          size: 'xl',
+          size: 'md',
           action: ({ state }) => ({
             type: 'shot.toggle',
             payload: { on: !isShotClockOn(state.sport) },
@@ -644,9 +665,11 @@ export const basketball = defineSport<BasketballState, BasketballOptions>({
       layout: 'row',
       items: [
         {
-          kind: 'value',
+          kind: 'stepper',
           label: { key: 'basketball.period' },
           value: ({ state }) => periodLabel(state.sport),
+          dec: () => ({ type: 'period.adjust', payload: { delta: -1 } }),
+          inc: () => ({ type: 'period.adjust', payload: { delta: 1 } }),
         },
         {
           kind: 'button',

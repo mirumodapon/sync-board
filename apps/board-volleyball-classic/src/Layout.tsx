@@ -40,13 +40,20 @@ function Side({
         <span>
           {t('volleyball.sets')} <b class="font-board text-board-fg">{setsWon(s)[side]}</b>
         </span>
-        <span class="flex gap-[0.6cqmin]" aria-label={String(s.timeoutsLeft[side])}>
-          {Array.from({ length: s.options.timeoutsPerSet }, (_, i) => (
-            <span
-              key={i}
-              class={`inline-block rounded-full size-[2cqmin] ${i < s.timeoutsLeft[side] ? 'bg-board-accent' : 'bg-board-muted/30'}`}
-            />
-          ))}
+        {/* One light per timeout; it lights up once the timeout has been used. */}
+        <span
+          class="vb-timeouts flex gap-[0.6cqmin]"
+          aria-label={String(Math.max(0, s.options.timeoutsPerSet - s.timeoutsLeft[side]))}
+        >
+          {Array.from(
+            { length: Math.max(s.options.timeoutsPerSet, s.timeoutsLeft[side]) },
+            (_, i) => (
+              <span
+                key={i}
+                class={`inline-block rounded-full size-[2cqmin] ${i < s.options.timeoutsPerSet - s.timeoutsLeft[side] ? 'bg-board-accent' : 'bg-board-muted/30'}`}
+              />
+            ),
+          )}
         </span>
       </div>
     </section>

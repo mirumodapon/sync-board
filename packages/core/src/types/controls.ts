@@ -46,7 +46,7 @@ export type ControlItem<S = unknown> =
   | {
       kind: 'stepper'
       label: Label<S>
-      value: (ctx: ControlContext<S>) => number | string
+      value: (ctx: ControlContext<S>) => number | string | MessageRef
       inc: ActionBuilder<S>
       dec: ActionBuilder<S>
     }

@@ -5,6 +5,7 @@ import {
   isRunning,
   periodLabel,
   shotClockVisible,
+  timeoutsAllowed,
   type BasketballState,
   type TeamSide,
 } from '@sync-board/core'
@@ -36,7 +37,7 @@ function Bump({ value, swipe, class: cls }: { value: number; swipe?: string; cla
 
 function Dots({ n, max, class: cls }: { n: number; max: number; class: string }) {
   return (
-    <span class="flex gap-[0.6cqmin]" aria-label={String(n)}>
+    <span class="bb-timeouts flex gap-[0.6cqmin]" aria-label={String(n)}>
       {Array.from({ length: max }, (_, i) => (
         <span
           key={i}
@@ -87,12 +88,10 @@ function Team({
         </span>
         <span class="flex items-center gap-[1cqmin]">
           {t('basketball.timeouts')}
+          {/* Lights up as timeouts are used. */}
           <Dots
-            n={s.timeoutsLeft[side]}
-            max={Math.max(
-              s.timeoutsLeft[side],
-              s.options.timeoutsPerHalf?.[1] ?? s.options.timeoutsPerGame,
-            )}
+            n={Math.max(0, timeoutsAllowed(s) - s.timeoutsLeft[side])}
+            max={Math.max(timeoutsAllowed(s), s.timeoutsLeft[side])}
             class="bg-board-accent"
           />
         </span>
