@@ -1,0 +1,141 @@
+import { IconArrowLeft, IconLoader2 } from '@tabler/icons-preact'
+import { useEffect, useState } from 'preact/hooks'
+import { DEFAULT_BOARD_THEME } from '@sync-board/theme'
+import { getSport, type RoomCreateRes } from '@sync-board/core'
+import {
+  NamedIcon,
+  appliedLocale,
+  clientId,
+  clientName,
+  layoutsFor,
+  loadLayouts,
+  lobbyRequest,
+  navigate,
+  rememberRoom,
+  setToken,
+  useT,
+} from '@sync-board/ui'
+import { TopBar } from '../TopBar.tsx'
+
+export function Create({ sportId }: { sportId: string }) {
+  const t = useT()
+  const sport = getSport(sportId)
+  const [preset, setPreset] = useState(sport?.presets?.[0]?.id ?? '')
+  const [layoutId, setLayoutId] = useState(sport?.defaultLayout ?? '')
+  const [password, setPassword] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  useEffect(() => void loadLayouts(), [])
+  if (!sport) return <p class="p-6">{t('errors.BAD_REQUEST')}</p>
+  const options = {
+    ...sport.defaultOptions,
+    ...(sport.presets?.find((p) => p.id === preset)?.options ?? {}),
+  }
+  const available = layoutsFor(sportId)
+
+  const submit = async (e: Event) => {
+    e.preventDefault()
+    setBusy(true)
+    setError(null)
+    const res = await lobbyRequest<RoomCreateRes>('room:create', {
+      sportId,
+      options,
+      locale: appliedLocale.value,
+      theme: DEFAULT_BOARD_THEME,
+      password: password.trim(),
+      clientId,
+      ...(clientName.value ? { clientName: clientName.value } : {}),
+    })
+    setBusy(false)
+    if (!res.ok) return setError(t.raw(`errors.${res.error.code}`))
+    setToken(res.data.roomCode, res.data.controllerToken)
+    rememberRoom({ code: res.data.roomCode, sportId, at: Date.now(), password: res.data.password })
+    navigate(`/r/${res.data.roomCode}?created=1&layout=${encodeURIComponent(layoutId)}`, {
+      replace: true,
+    })
+  }
+
+  return (
+    <>
+      <TopBar>
+        <a class="btn btn-ghost btn-sm btn-square" href="#/" aria-label={t('common.back')}>
+          <IconArrowLeft size={20} />
+        </a>
+        <span class="font-semibold truncate">{t('create.title')}</span>
+      </TopBar>
+      <main class="mx-auto w-full max-w-xl p-4">
+        <form class="flex flex-col gap-5" onSubmit={submit}>
+          <h1 class="flex items-center gap-2 text-2xl font-bold">
+            <NamedIcon name={sport.icon} size={28} />
+            {t.raw(`${sportId}.name`)}
+          </h1>
+
+          {sport.presets && sport.presets.length > 1 && (
+            <fieldset class="fieldset">
+              <legend class="fieldset-legend">{t('create.choosePreset')}</legend>
+              <div class="grid grid-cols-2 gap-2">
+                {sport.presets.map((p) => (
+                  <label
+                    key={p.id}
+                    class={`btn h-auto py-3 ${preset === p.id ? 'btn-primary' : ''}`}
+                  >
+                    <input
+                      type="radio"
+                      name="preset"
+                      class="hidden"
+                      checked={preset === p.id}
+                      onChange={() => setPreset(p.id)}
+                    />
+                    {t.ref(p.label)}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          )}
+
+          {available.length > 1 && (
+            <fieldset class="fieldset">
+              <legend class="fieldset-legend">{t('create.chooseLayout')}</legend>
+              <select
+                class="select w-full"
+                value={layoutId}
+                onChange={(e) => setLayoutId((e.currentTarget as HTMLSelectElement).value)}
+              >
+                {available.map((l) => (
+                  <option key={l.id} value={l.id}>
+                    {l.name[appliedLocale.value]}
+                  </option>
+                ))}
+              </select>
+            </fieldset>
+          )}
+
+          <fieldset class="fieldset">
+            <legend class="fieldset-legend">{t('create.password')}</legend>
+            <input
+              class="input w-full font-mono"
+              type="text"
+              autocomplete="off"
+              maxLength={32}
+              placeholder="123456"
+              value={password}
+              onInput={(e) => setPassword((e.currentTarget as HTMLInputElement).value)}
+            />
+            <p class="label whitespace-normal">{t('create.passwordHint')}</p>
+          </fieldset>
+
+          {error && (
+            <div role="alert" class="alert alert-error">
+              {error}
+            </div>
+          )}
+
+          <button type="submit" class="btn btn-primary btn-lg" disabled={busy}>
+            {busy && <IconLoader2 class="animate-spin" />}
+            {t(busy ? 'create.creating' : 'create.create')}
+          </button>
+        </form>
+      </main>
+    </>
+  )
+}
