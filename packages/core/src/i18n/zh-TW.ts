@@ -172,6 +172,7 @@ export default {
     timerAdjust: '時間 {delta}',
     timerExpire: '時間到',
     timerConfigure: '計時改為 {time}',
+    timerTenths: '變更 1/10 秒顯示',
     teamUpdate: '更新隊伍資料',
     settings: '更新顯示設定',
     boardReset: '新比賽',

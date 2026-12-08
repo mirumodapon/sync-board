@@ -2,7 +2,7 @@
 import * as v from 'valibot'
 import type { MessageRef } from '../i18n/types.ts'
 import { formatClock } from '../timer/format.ts'
-import type { TimerState } from '../timer/types.ts'
+import type { TenthsMode, TimerState } from '../timer/types.ts'
 import type { CommittedAction } from '../types/action.ts'
 import type { BoardState, SettingKey } from '../types/board.ts'
 import { LOCALES } from '../types/common.ts'
@@ -74,6 +74,10 @@ export const commonActions = {
     describe: (p) =>
       ref('history.timerConfigure', { time: formatClock(p.durationMs ?? 0, { direction: 'up' }) }),
   } satisfies ActionSpec<{ id: string; direction: 'up' | 'down'; durationMs: number | null }>,
+  'timer.tenths': {
+    schema: v.object({ id: timerId, mode: v.picklist(['auto', 'never', 'lastMinute', 'always']) }),
+    describe: () => ref('history.timerTenths'),
+  } satisfies ActionSpec<{ id: string; mode: TenthsMode }>,
   'timer.expire': {
     schema: v.object({ id: timerId }),
     undoable: false,
@@ -148,7 +152,9 @@ export function commonReduce(
     case 'timer.reset':
       return mapTimers(state, p.ids, (t) => ops.reset(t))
     case 'timer.configure':
-      return mapTimers(state, [p.id], () => ops.configure(p.direction, p.durationMs))
+      return mapTimers(state, [p.id], (t) => ops.configure(p.direction, p.durationMs, t))
+    case 'timer.tenths':
+      return mapTimers(state, [p.id], (t) => ops.tenths(t, p.mode))
     case 'timer.expire': {
       const next = mapTimers(state, [p.id], (t) => ops.expire(t, now))
       return next !== state && sport.onTimerExpire ? sport.onTimerExpire(next, p.id, ctx) : next

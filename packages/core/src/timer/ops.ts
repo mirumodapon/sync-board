@@ -1,6 +1,9 @@
 import type { DurationMs, EpochMs } from '../types/common.ts'
 import { elapsedAt, isExpired } from './math.ts'
-import { createTimer, type TimerState } from './types.ts'
+import { createTimer, type TenthsMode, type TimerState } from './types.ts'
+
+const keepDisplay = (from: TimerState | undefined, to: TimerState): TimerState =>
+  from?.tenths ? { ...to, tenths: from.tenths } : to
 
 /** Pure timer transitions. Each returns the same object when nothing changes. */
 export const timerOps = {
@@ -36,11 +39,21 @@ export const timerOps = {
   },
 
   reset(t: TimerState, durationMs?: DurationMs | null): TimerState {
-    return { ...createTimer(t.direction, durationMs === undefined ? t.durationMs : durationMs) }
+    return keepDisplay(
+      t,
+      createTimer(t.direction, durationMs === undefined ? t.durationMs : durationMs),
+    )
   },
 
-  configure(direction: 'up' | 'down', durationMs: DurationMs | null): TimerState {
-    return createTimer(direction, durationMs)
+  /** New direction and duration; display preferences carry over when `t` is given. */
+  configure(direction: 'up' | 'down', durationMs: DurationMs | null, t?: TimerState): TimerState {
+    return keepDisplay(t, createTimer(direction, durationMs))
+  },
+
+  tenths(t: TimerState, mode: TenthsMode): TimerState {
+    if ((t.tenths ?? 'auto') === mode) return t
+    const { tenths: _old, ...rest } = t
+    return mode === 'auto' ? rest : { ...rest, tenths: mode }
   },
 
   expire(t: TimerState, at: EpochMs): TimerState {

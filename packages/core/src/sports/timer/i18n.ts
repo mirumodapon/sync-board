@@ -10,6 +10,11 @@ export default defineMessages({
     duration: '時間',
     setTime: '設定時間',
     presets: '快速設定',
+    tenths: '1/10 秒',
+    tenthsAuto: '依看板預設',
+    tenthsNever: '不顯示',
+    tenthsLastMinute: '最後一分鐘',
+    tenthsAlways: '一律顯示',
     title: '標題',
     history: {
       title: '標題改為「{title}」',
@@ -32,6 +37,11 @@ export default defineMessages({
     duration: 'Duration',
     setTime: 'Set time',
     presets: 'Presets',
+    tenths: 'Tenths',
+    tenthsAuto: 'Board default',
+    tenthsNever: 'Never',
+    tenthsLastMinute: 'Last minute',
+    tenthsAlways: 'Always',
     title: 'Title',
     history: {
       title: 'Title set to "{title}"',

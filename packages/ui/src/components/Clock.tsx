@@ -1,10 +1,17 @@
-import { displayMsAt, formatClock, isRunning, type TimerState } from '@sync-board/core'
+import {
+  displayMsAt,
+  formatClock,
+  isRunning,
+  tenthsThreshold,
+  type TimerState,
+} from '@sync-board/core'
 import { useTicker } from '../hooks.ts'
 import type { ClockSource } from '../sync/clock.ts'
 
 export interface ClockProps {
   timer: TimerState
   clock: ClockSource
+  /** The layout's default; the timer's own `tenths` setting overrides it. */
   tenthsBelowMs?: number
   /** Switch to the alert colour below this many ms (countdowns only). */
   alertBelowMs?: number
@@ -16,11 +23,12 @@ export interface ClockProps {
 export function Clock({
   timer,
   clock,
-  tenthsBelowMs,
+  tenthsBelowMs: layoutTenths,
   alertBelowMs,
   secondsOnly,
   class: cls = '',
 }: ClockProps) {
+  const tenthsBelowMs = tenthsThreshold(timer.tenths, layoutTenths)
   const now = useTicker(clock, tenthsBelowMs !== undefined ? 50 : 100, isRunning(timer))
   const ms = displayMsAt(timer, now)
   const fmt = {

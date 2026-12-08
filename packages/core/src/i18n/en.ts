@@ -174,6 +174,7 @@ export default {
     timerAdjust: 'Clock {delta}',
     timerExpire: "Time's up",
     timerConfigure: 'Clock set up for {time}',
+    timerTenths: 'Tenths display changed',
     teamUpdate: 'Team details updated',
     settings: 'Display settings updated',
     boardReset: 'New game',

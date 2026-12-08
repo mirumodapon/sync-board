@@ -1,4 +1,22 @@
 import type { DurationMs } from '../types/common.ts'
+import type { TenthsMode } from './types.ts'
+
+/** The `tenthsBelowMs` to use for a timer's mode, given the layout's own default. */
+export function tenthsThreshold(
+  mode: TenthsMode | undefined,
+  layoutDefault: DurationMs | undefined,
+): DurationMs | undefined {
+  switch (mode ?? 'auto') {
+    case 'never':
+      return undefined
+    case 'lastMinute':
+      return 60_000
+    case 'always':
+      return Number.POSITIVE_INFINITY
+    default:
+      return layoutDefault
+  }
+}
 
 export interface ClockFormat {
   /** Show tenths of a second below this value (e.g. 60_000 for basketball). */
@@ -17,8 +35,13 @@ export function formatClock(ms: DurationMs, fmt: ClockFormat): string {
   const v = Math.max(0, ms)
   if (fmt.tenthsBelowMs !== undefined && v < fmt.tenthsBelowMs) {
     const tenths = fmt.direction === 'down' ? Math.ceil(v / 100) : Math.floor(v / 100)
-    const s = Math.floor(tenths / 10)
-    if (s < 60) return `${s}.${tenths % 10}`
+    const total = Math.floor(tenths / 10)
+    const d = tenths % 10
+    if (total < 60 || fmt.secondsOnly) return `${total}.${d}`
+    const h = Math.floor(total / 3600)
+    const m = Math.floor((total % 3600) / 60)
+    const s = total % 60
+    return h > 0 ? `${h}:${pad(m)}:${pad(s)}.${d}` : `${m}:${pad(s)}.${d}`
   }
   const total = fmt.direction === 'down' ? Math.ceil(v / 1000) : Math.floor(v / 1000)
   const h = Math.floor(total / 3600)

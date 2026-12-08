@@ -1,10 +1,10 @@
 import fc from 'fast-check'
 import { describe, expect, it } from 'vite-plus/test'
 import { estimateOffset } from './clock-math.ts'
-import { formatClock, parseClock } from './format.ts'
+import { formatClock, parseClock, tenthsThreshold } from './format.ts'
 import { displayMsAt, expiryAt, isRunning } from './math.ts'
 import { timerOps as ops } from './ops.ts'
-import { createTimer } from './types.ts'
+import { createTimer, type TenthsMode } from './types.ts'
 
 describe('timer ops', () => {
   it('counts down from start time without ticks', () => {
@@ -121,5 +121,28 @@ describe('formatClock secondsOnly', () => {
     expect(formatClock(4_320, { direction: 'down', secondsOnly: true, tenthsBelowMs: 5_000 })).toBe(
       '4.4',
     )
+  })
+
+  it('honours the per-timer tenths mode', () => {
+    const fmt = (ms: number, mode: TenthsMode, layout?: number) => {
+      const tenthsBelowMs = tenthsThreshold(mode, layout)
+      return formatClock(ms, {
+        direction: 'down',
+        ...(tenthsBelowMs !== undefined ? { tenthsBelowMs } : {}),
+      })
+    }
+    expect(fmt(9_420, 'auto', 60_000)).toBe('9.5')
+    expect(fmt(9_420, 'never', 60_000)).toBe('0:10')
+    expect(fmt(9_420, 'lastMinute')).toBe('9.5')
+    expect(fmt(61_000, 'lastMinute')).toBe('1:01')
+    expect(fmt(61_020, 'always')).toBe('1:01.1')
+    expect(fmt(3_661_000, 'always')).toBe('1:01:01.0')
+  })
+
+  it('keeps the tenths mode through reset and configure', () => {
+    const t = ops.tenths(createTimer('down', 60_000), 'always')
+    expect(ops.reset(t).tenths).toBe('always')
+    expect(ops.configure('up', null, t).tenths).toBe('always')
+    expect(ops.tenths(t, 'auto')).not.toHaveProperty('tenths')
   })
 })
