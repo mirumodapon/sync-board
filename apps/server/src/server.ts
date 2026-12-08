@@ -24,7 +24,16 @@ export async function startServer(
   rooms.start()
 
   let sockets = 0
-  const app = createApp({ config, logger, version, stats: () => ({ rooms: rooms.size, sockets }) })
+  const app = createApp({
+    config,
+    logger,
+    version,
+    stats: () => ({ rooms: rooms.size, sockets }),
+    roomInfo: (code) => {
+      const room = rooms.get(code)
+      return room ? { code: room.code, sportId: room.engine.state.sportId } : null
+    },
+  })
   const http: Server =
     config.tlsCert && config.tlsKey
       ? createHttpsServer(

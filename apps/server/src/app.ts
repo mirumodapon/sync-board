@@ -9,11 +9,12 @@ export interface AppDeps {
   logger: Logger
   version: string
   stats: () => { rooms: number; sockets: number }
+  roomInfo?: (code: string) => { code: string; sportId: string } | null
 }
 
 const startedAt = Date.now()
 
-export function createApp({ config, logger, version, stats }: AppDeps): Express {
+export function createApp({ config, logger, version, stats, roomInfo }: AppDeps): Express {
   const app = express()
   app.disable('x-powered-by')
   if (config.trustProxy) app.set('trust proxy', true)
@@ -68,6 +69,12 @@ export function createApp({ config, logger, version, stats }: AppDeps): Express 
   })
 
   app.use('/api', express.json({ limit: '8kb' }))
+  app.get('/api/rooms/:code', (req, res) => {
+    res.setHeader('Cache-Control', 'no-store')
+    const info = roomInfo?.(String(req.params.code).toUpperCase())
+    if (!info) return res.status(404).json({ error: 'ROOM_NOT_FOUND' })
+    res.json(info)
+  })
   app.post('/api/client-errors', (req, res) => {
     logger.warn({ clientError: req.body, ip: req.ip }, 'client error')
     res.status(204).end()
