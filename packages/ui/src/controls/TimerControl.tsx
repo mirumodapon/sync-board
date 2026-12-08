@@ -100,10 +100,10 @@ export function TimerControl({ item, state, clock, label, run }: TimerControlPro
         timer={timer}
         clock={clock}
         {...(item.tenthsBelowMs !== undefined ? { tenthsBelowMs: item.tenthsBelowMs } : {})}
-        class="text-6xl sm:text-7xl font-bold leading-none"
+        class="text-6xl sm:text-7xl [@media(max-height:500px)]:text-5xl font-bold leading-none"
       />
       <GuardedButton
-        class={`btn btn-xl w-full h-16 sm:h-20 text-2xl ${running ? 'btn-warning' : 'btn-primary'}`}
+        class={`btn btn-xl w-full h-16 sm:h-20 [@media(max-height:500px)]:h-12 text-2xl ${running ? 'btn-warning' : 'btn-primary'}`}
         onRun={toggle}
       >
         {running ? <IconPlayerPause size={32} /> : <IconPlayerPlay size={32} />}

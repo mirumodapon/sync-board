@@ -126,7 +126,7 @@ export function SoloRoom({ boardId }: { boardId: string }) {
         </button>
       </TopBar>
 
-      <main class="flex-1 mx-auto w-full max-w-2xl lg:max-w-6xl p-3 pb-24 flex flex-col gap-4">
+      <main class="flex-1 mx-auto w-full max-w-2xl md:max-w-6xl p-3 pb-24 flex flex-col gap-4">
         {layout && (
           <div class="flex flex-wrap gap-2">
             {layouts.length > 1 && (

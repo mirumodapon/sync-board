@@ -158,7 +158,7 @@ export function Room({ code }: { code: string }) {
         )}
       </TopBar>
 
-      <main class="flex-1 mx-auto w-full max-w-2xl lg:max-w-6xl p-3 pb-24 flex flex-col gap-4">
+      <main class="flex-1 mx-auto w-full max-w-2xl md:max-w-6xl p-3 pb-24 flex flex-col gap-4">
         {role && !canEdit && sport && <AuthCard transport={transport} sportId={sport.id} />}
         {!state || !sport ? (
           <div class="grid place-items-center py-20">

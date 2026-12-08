@@ -43,7 +43,13 @@ export interface ControlPanelProps {
   schema?: ControlSchema
 }
 
-const SIZE = { xl: 'btn-xl h-20 text-2xl', lg: 'btn-lg h-16 text-xl', md: '', sm: 'btn-sm' }
+// Heights are minimums: long labels (e.g. in English) wrap instead of overflowing.
+const SIZE = {
+  xl: 'btn-xl h-auto min-h-16 sm:min-h-20 py-2 text-xl sm:text-2xl leading-tight',
+  lg: 'btn-lg h-auto min-h-14 sm:min-h-16 py-2 text-lg sm:text-xl leading-tight',
+  md: 'h-auto min-h-10 py-1.5 leading-tight',
+  sm: 'btn-sm',
+}
 const VARIANT = {
   primary: 'btn-primary',
   secondary: 'btn-secondary',
@@ -114,20 +120,22 @@ function Item({
     }
     case 'stepper':
       return (
-        <div class="flex items-center gap-2 w-full">
+        <div class="flex items-center gap-2 w-full flex-[2_1_14rem]!">
           <GuardedButton
-            class="btn btn-lg btn-square"
+            class="btn btn-md sm:btn-lg btn-square shrink-0"
             onRun={() => run(item.dec(ctx))}
             title={`${label} −1`}
           >
             <IconMinus />
           </GuardedButton>
-          <div class="flex-1 text-center">
-            <div class="text-xs opacity-70">{label}</div>
-            <div class="text-3xl font-board tabular-nums font-bold">{text(item.value(ctx), t)}</div>
+          <div class="flex-1 min-w-0 text-center">
+            <div class="text-xs opacity-70 truncate">{label}</div>
+            <div class="text-2xl sm:text-3xl font-board tabular-nums font-bold leading-tight whitespace-nowrap">
+              {text(item.value(ctx), t)}
+            </div>
           </div>
           <GuardedButton
-            class="btn btn-lg btn-square"
+            class="btn btn-md sm:btn-lg btn-square shrink-0"
             onRun={() => run(item.inc(ctx))}
             title={`${label} +1`}
           >
@@ -274,20 +282,20 @@ function TeamCard({
             if (item.kind !== 'stepper') return null
             const label = resolveLabel(item.label, ctx, t)
             return (
-              <li key={i} class="flex items-center gap-1 py-1">
+              <li key={i} class="flex items-center gap-0.5 sm:gap-1 py-1">
                 <span class="flex-1 min-w-0 text-xs sm:text-sm leading-tight">{label}</span>
                 <GuardedButton
-                  class="btn btn-sm btn-ghost btn-square"
+                  class="btn btn-xs sm:btn-sm btn-ghost btn-square"
                   onRun={() => run(item.dec(ctx))}
                   title={`${label} −1`}
                 >
                   <IconMinus size={18} />
                 </GuardedButton>
-                <span class="w-8 text-center font-board text-2xl font-bold tabular-nums leading-none">
+                <span class="w-6 sm:w-8 text-center font-board text-xl sm:text-2xl font-bold tabular-nums leading-none">
                   {text(item.value(ctx), t)}
                 </span>
                 <GuardedButton
-                  class="btn btn-sm btn-ghost btn-square"
+                  class="btn btn-xs sm:btn-sm btn-ghost btn-square"
                   onRun={() => run(item.inc(ctx))}
                   title={`${label} +1`}
                 >
@@ -335,7 +343,8 @@ function Section({
   }
   const layout =
     section.layout === 'row'
-      ? 'flex flex-row flex-wrap gap-2 [&>*]:flex-1'
+      ? // Items keep a usable width and wrap to the next line on narrow screens.
+        'flex flex-row flex-wrap gap-2 [&>*]:flex-[1_1_9rem] [&>*]:min-w-0'
       : section.layout === 'grid'
         ? 'grid grid-cols-2 gap-2'
         : 'flex flex-col gap-2'
@@ -376,13 +385,13 @@ export function ControlPanel({ sport, state, clock, run, disabled, schema }: Con
     )
   return (
     <div
-      class={`flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] lg:items-start ${state_}`}
+      class={`flex flex-col gap-4 md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] md:items-start ${state_}`}
       aria-disabled={disabled}
     >
-      <div class="max-lg:contents lg:flex lg:flex-col lg:gap-4">
+      <div class="max-md:contents md:flex md:flex-col md:gap-4">
         {others.map(([s, i]) => render(s, i))}
       </div>
-      <div class="max-lg:contents lg:flex lg:flex-col lg:gap-4">
+      <div class="max-md:contents md:flex md:flex-col md:gap-4">
         {teams.map(([s, i]) => render(s, i))}
       </div>
     </div>
