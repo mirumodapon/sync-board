@@ -2,12 +2,12 @@ import { defineMessages } from '../../i18n/types.ts'
 
 export default defineMessages({
   'zh-TW': {
-    name: '羽球 / 桌球',
-    description: '每球得分制、局數與發球權（羽球 21 分、桌球 11 分）',
+    name: '羽球',
+    description: '每球得分制 21 分、局數、發球權與發球區',
     presets: {
-      badminton: '羽球（21 分，三局兩勝，30 分封頂）',
-      tableTennis5: '桌球（11 分，五局三勝）',
-      tableTennis7: '桌球（11 分，七局四勝）',
+      bo3: '三局兩勝（21 分，30 分封頂）',
+      single: '一局決勝（21 分，30 分封頂）',
+      short15: '三局兩勝（15 分，21 分封頂）',
     },
     gameN: '第 {n} 局',
     games: '局數',
@@ -30,12 +30,12 @@ export default defineMessages({
     },
   },
   en: {
-    name: 'Badminton / table tennis',
-    description: 'Rally scoring, games and serve (badminton 21, table tennis 11)',
+    name: 'Badminton',
+    description: 'Rally scoring to 21, games, serve and service court',
     presets: {
-      badminton: 'Badminton (21 points, best of 3, cap 30)',
-      tableTennis5: 'Table tennis (11 points, best of 5)',
-      tableTennis7: 'Table tennis (11 points, best of 7)',
+      bo3: 'Best of 3 (21 points, cap 30)',
+      single: 'Single game (21 points, cap 30)',
+      short15: 'Best of 3 (15 points, cap 21)',
     },
     gameN: 'Game {n}',
     games: 'Games',

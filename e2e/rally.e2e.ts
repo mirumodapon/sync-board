@@ -33,16 +33,29 @@ test('volleyball: points, serve and a set', async ({ browser }) => {
   await expect(d.locator('.vb-home')).toContainText('Sets 1')
 })
 
-test('table tennis preset alternates the serve', async ({ browser }) => {
-  const { ctl, code } = await create(browser, 'Badminton / table tennis', 'best of 5')
+test('badminton: the rally winner serves from the right court', async ({ browser }) => {
+  const { ctl, code } = await create(browser, 'Badminton', 'Best of 3 (21 points')
   const d = await (await browser.newContext()).newPage()
   await d.goto(`/board-badminton-classic/#/r/${code}`)
   await d.getByText('Tap to enable sound and full screen').click()
-  const serveIcon = (side: string) => d.locator(`.bm-${side} .bm-serve`)
+  await expect(d.locator('.bm-home')).toContainText('Right court')
+  await ctl.keyboard.press('ArrowRight')
+  await expect(d.locator('.bm-away .bm-score')).toHaveText('1')
+  await expect(d.locator('.bm-away')).toContainText('Left court')
+  await expect(d.locator('.bm-away .bm-serve')).not.toHaveClass(/invisible/)
+})
+
+test('table tennis: the serve alternates every two points', async ({ browser }) => {
+  const { ctl, code } = await create(browser, 'Table tennis', 'Best of 5')
+  const d = await (await browser.newContext()).newPage()
+  await d.goto(`/board-tabletennis-classic/#/r/${code}`)
+  await d.getByText('Tap to enable sound and full screen').click()
+  await expect(d.locator('.tt-home')).not.toContainText('court')
+  const serveIcon = (side: string) => d.locator(`.tt-${side} .tt-serve`)
   await expect(serveIcon('home')).not.toHaveClass(/invisible/)
   await ctl.keyboard.press('ArrowRight')
   await ctl.keyboard.press('ArrowRight')
-  await expect(d.locator('.bm-away .bm-score')).toHaveText('2')
+  await expect(d.locator('.tt-away .tt-score')).toHaveText('2')
   await expect(serveIcon('away')).not.toHaveClass(/invisible/)
   await expect(serveIcon('home')).toHaveClass(/invisible/)
 })

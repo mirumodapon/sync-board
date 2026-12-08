@@ -1,0 +1,57 @@
+@import 'tailwindcss';
+@import '@sync-board/theme/tailwind.css';
+@source '../../../packages/ui/src';
+
+.tt-grid {
+  --fs: var(--sb-font-scale, 1);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  grid-template-areas: 'home center away';
+  align-items: center;
+  gap: 3cqmin;
+}
+.tt-home {
+  grid-area: home;
+}
+.tt-away {
+  grid-area: away;
+}
+.tt-center {
+  grid-area: center;
+}
+.tt-name {
+  font-size: calc(6cqmin * var(--fs));
+}
+.tt-score {
+  font-size: calc(min(28cqw, 52cqh) * var(--fs));
+}
+.tt-serve {
+  font-size: calc(7cqmin * var(--fs));
+}
+.tt-meta {
+  font-size: calc(3.6cqmin * var(--fs));
+}
+.tt-status {
+  font-size: calc(5cqmin * var(--fs));
+}
+.tt-history {
+  font-size: calc(4.5cqmin * var(--fs));
+}
+
+@container (orientation: portrait) {
+  .tt-grid {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto auto;
+    grid-template-areas:
+      'center center'
+      'home away';
+    align-content: space-evenly;
+  }
+  .tt-score {
+    font-size: calc(min(36cqw, 30cqh) * var(--fs));
+  }
+  .tt-history {
+    flex-direction: row;
+    gap: 3cqmin;
+  }
+}

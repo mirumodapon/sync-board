@@ -40,9 +40,9 @@ function play(preset: string) {
   return { run, s, points, rally }
 }
 
-describe('badminton preset', () => {
+describe('badminton', () => {
   it('21 with a two-point lead', () => {
-    const { s, points } = play('badminton')
+    const { s, points } = play('bo3')
     points('home', 20)
     points('away', 20)
     points('home', 1)
@@ -52,7 +52,7 @@ describe('badminton preset', () => {
   })
 
   it('capped at 30: 30-29 wins', () => {
-    const { s, rally, points } = play('badminton')
+    const { s, rally, points } = play('bo3')
     rally(58) // 29-29
     expect(currentGameWinner(s())).toBeNull()
     points('away', 1)
@@ -60,7 +60,7 @@ describe('badminton preset', () => {
   })
 
   it('rally winner serves; court follows the server score', () => {
-    const { s, points } = play('badminton')
+    const { s, points } = play('bo3')
     expect(s().serving).toBe('home')
     expect(serveCourt(s())).toBe('right')
     points('home', 1)
@@ -70,7 +70,7 @@ describe('badminton preset', () => {
   })
 
   it('game winner serves first in the next game; best of three', () => {
-    const { s, points, run } = play('badminton')
+    const { s, points, run } = play('bo3')
     points('away', 21)
     run('game.next')
     expect(s().serving).toBe('away')
@@ -79,59 +79,5 @@ describe('badminton preset', () => {
     points('home', 21)
     expect(gamesWonBy(s())).toEqual({ home: 2, away: 1 })
     expect(matchWinner(s())).toBe('home')
-  })
-})
-
-describe('table tennis preset', () => {
-  it('11 points with deuce', () => {
-    const { s, rally, points } = play('tableTennis5')
-    rally(20) // 10-10
-    points('home', 1)
-    expect(currentGameWinner(s())).toBeNull()
-    points('home', 1)
-    expect(currentGameWinner(s())).toBe('home')
-  })
-
-  it('serve changes every two points', () => {
-    const { s, points } = play('tableTennis5')
-    const servers: TeamSide[] = []
-    for (let i = 0; i < 6; i++) {
-      servers.push(s().serving)
-      points('home', 1)
-    }
-    expect(servers).toEqual(['home', 'home', 'away', 'away', 'home', 'home'])
-  })
-
-  it('serve changes every point from 10-10', () => {
-    const { s, rally, points } = play('tableTennis5')
-    rally(20) // 10-10
-    const servers: TeamSide[] = []
-    for (const side of ['home', 'away', 'home', 'away'] as const) {
-      servers.push(s().serving)
-      points(side, 1) // 11-10, 11-11, 12-11, 12-12
-    }
-    expect(servers).toEqual(['home', 'away', 'home', 'away'])
-  })
-
-  it('choosing the server keeps the rotation consistent', () => {
-    const { s, points, run } = play('tableTennis5')
-    run('serve.set', { side: 'away' })
-    expect(s().serving).toBe('away')
-    points('home', 1)
-    expect(s().serving).toBe('away')
-    points('home', 1)
-    expect(s().serving).toBe('home')
-  })
-
-  it('the other player serves first in the next game; best of five', () => {
-    const { s, points, run } = play('tableTennis5')
-    points('home', 11)
-    run('game.next')
-    expect(s().serving).toBe('away')
-    points('home', 11)
-    run('game.next')
-    points('home', 11)
-    expect(matchWinner(s())).toBe('home')
-    expect(run('game.next')).toMatchObject({ changed: false })
   })
 })

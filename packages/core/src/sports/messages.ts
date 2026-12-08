@@ -3,10 +3,12 @@ import basketball from './basketball/i18n.ts'
 import timer from './timer/i18n.ts'
 import volleyball from './volleyball/i18n.ts'
 import badminton from './badminton/i18n.ts'
+import tabletennis from './tabletennis/i18n.ts'
 
 export const sportMessages = {
   timer,
   basketball,
   volleyball,
   badminton,
+  tabletennis,
 }
