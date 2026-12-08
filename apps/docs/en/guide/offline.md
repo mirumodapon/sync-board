@@ -5,14 +5,16 @@
 No server or network needed: the board lives in **this device's browser**, and the controls and the display are on the same device.
 
 1. Home → **Offline mode** → pick a board type.
-2. Then either:
-   - **Open display window** opens the board in another window (drag it to an external screen or projector) and you operate from the first one.
-   - **Single screen** shows the board and the control panel together, e.g. on one tablet at the side of the court.
-3. Close one window and the other takes over. After a reload, or the next time you open it, the board continues where it was. If clocks were running when it closed, you are asked whether to pause them.
+2. It opens **straight on the board**, with no control panel: every number is changed right on the board (see below).
+3. The icon at the bottom right opens the **control panel** (all buttons and settings); **Back to board** returns.
+4. **Open display window** in the control panel opens a **display-only** window (drag it to an external screen or projector) with no buttons or gestures.
+5. Close one window and the other takes over. After a reload, or the next time you open it, the board continues where it was. If clocks were running when it closed, you are asked whether to pause them.
 
-### Swipe on the board
+### Operating on the board
 
-In offline mode you can **swipe a number up to add one or down to subtract one** right on the board: scores, team fouls, games, match number, and the game clock, shot clock and timer (the timer moves ±10 s, basketball clocks ±1 s).
+- **Swipe a number up to add one, down to subtract one**: scores, team fouls, games, match number, and the game clock, shot clock and timer (the timer moves ±10 s, basketball clocks ±1 s).
+- **Tap a clock** to start or pause it; in basketball, tapping the shot clock resets it to 24.
+- With a keyboard attached, all shortcuts work too.
 
 ### When an online room loses the server
 

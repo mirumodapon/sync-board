@@ -1,4 +1,4 @@
-import { IconChevronDown, IconChevronUp } from '@tabler/icons-preact'
+import { IconAdjustmentsHorizontal } from '@tabler/icons-preact'
 import { useSignalEffect } from '@preact/signals'
 import { useEffect, useMemo, useState } from 'preact/hooks'
 import {
@@ -12,7 +12,6 @@ import { BoardShell, type LayoutComponent } from '../board/BoardShell.tsx'
 import { toggleFullscreen } from '../board/device.ts'
 import { ShortcutHelp } from '../components/ShortcutHelp.tsx'
 import { toast } from '../components/Toast.tsx'
-import { ControlPanel } from '../controls/ControlPanel.tsx'
 import { useShortcuts } from '../controls/shortcuts.ts'
 import { useT } from '../i18n.ts'
 import { LocalTransport } from './local-transport.ts'
@@ -20,14 +19,18 @@ import { persistStorage } from './store.ts'
 
 export interface SoloBoardProps {
   boardId: string
-  panel: boolean
+  /** A pure display window (opened from the control panel): no gestures, no buttons. */
+  display: boolean
   meta: LayoutMeta
   Layout: LayoutComponent
   transparent: boolean
 }
 
-/** A display window of a solo board; with `panel` it also carries the controls (one screen). */
-export function SoloBoard({ boardId, panel, meta, Layout, transparent }: SoloBoardProps) {
+/**
+ * A solo board. By default it is the board itself, operated by touch: swipe a number up / down,
+ * tap a clock to start or pause it; a corner icon opens the full control panel.
+ */
+export function SoloBoard({ boardId, display, meta, Layout, transparent }: SoloBoardProps) {
   const t = useT()
   const transport = useMemo(() => new LocalTransport(boardId), [boardId])
   useEffect(() => {
@@ -35,7 +38,6 @@ export function SoloBoard({ boardId, panel, meta, Layout, transparent }: SoloBoa
     return () => transport.close()
   }, [transport])
   const [help, setHelp] = useState(false)
-  const [open, setOpen] = useState(true)
   const state = transport.state.value
   const sport = getSport(meta.sportId)!
 
@@ -52,11 +54,11 @@ export function SoloBoard({ boardId, panel, meta, Layout, transparent }: SoloBoa
     else if (c === 'help') setHelp((v) => !v)
     else if (c === 'fullscreen') void toggleFullscreen()
   }
-  useShortcuts(sport.shortcuts, { state, clock: transport.clock, run, command })
+  useShortcuts(sport.shortcuts, { state, clock: transport.clock, run, command, enabled: !display })
 
   // After a reload with clocks running, offer to pause them (time kept running meanwhile).
   useSignalEffect(() => {
-    if (!transport.restoredRunning.value) return
+    if (!transport.restoredRunning.value || display) return
     transport.restoredRunning.value = false
     const ids = Object.entries(transport.state.peek()?.timers ?? {})
       .filter(([, tm]) => isRunning(tm))
@@ -69,39 +71,39 @@ export function SoloBoard({ boardId, panel, meta, Layout, transparent }: SoloBoa
     )
   })
 
-  const footer = panel && state && (
-    <div class="bg-base-100 text-base-content border-t border-base-300 shrink-0">
-      <button
-        type="button"
-        class="btn btn-ghost btn-sm w-full rounded-none"
-        onClick={() => setOpen(!open)}
-        aria-expanded={open}
-      >
-        {open ? <IconChevronDown size={18} /> : <IconChevronUp size={18} />}
-        {t('board.panel')}
-      </button>
-      {open && (
-        <div class="max-h-[45dvh] overflow-y-auto p-3">
-          <ControlPanel sport={sport} state={state} clock={transport.clock} run={run} />
-        </div>
-      )}
-    </div>
-  )
-
   return (
     <BoardShell
       transport={transport}
       meta={meta}
       Layout={Layout}
       transparent={transparent}
-      onSwipe={(target, side, dir) => {
-        const handler = sport.swipe?.[target]
-        const s = transport.state.peek()
-        if (handler && s)
-          run(handler({ state: s, now: transport.clock.now(), ...(side ? { side } : {}) }, dir))
-      }}
-      footer={footer || undefined}
-      onShowShortcuts={() => setHelp(true)}
+      {...(display
+        ? {}
+        : {
+            onSwipe: (target: string, side: 'home' | 'away' | undefined, dir: 1 | -1 | 0) => {
+              const s = transport.state.peek()
+              if (!s) return
+              const ctx = { state: s, now: transport.clock.now(), ...(side ? { side } : {}) }
+              if (dir === 0) {
+                const tap = sport.tap?.[target]
+                if (tap) run(tap(ctx))
+              } else {
+                const swipe = sport.swipe?.[target]
+                if (swipe) run(swipe(ctx, dir))
+              }
+            },
+            onShowShortcuts: () => setHelp(true),
+            corner: (
+              <a
+                class="btn btn-circle btn-lg opacity-60 hover:opacity-100 focus-visible:opacity-100"
+                href={`/#/solo/${boardId}`}
+                aria-label={t('board.panel')}
+                title={t('board.panel')}
+              >
+                <IconAdjustmentsHorizontal size={24} />
+              </a>
+            ),
+          })}
       overlay={
         help ? <ShortcutHelp defs={sport.shortcuts} onClose={() => setHelp(false)} /> : undefined
       }

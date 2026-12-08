@@ -4,7 +4,7 @@ import {
   IconArrowForwardUp,
   IconDeviceTv,
   IconKeyboard,
-  IconLayoutBottombar,
+  IconScoreboard,
   IconSquareRoundedLetterC,
 } from '@tabler/icons-preact'
 import { useEffect, useMemo, useState } from 'preact/hooks'
@@ -142,15 +142,19 @@ export function SoloRoom({ boardId }: { boardId: string }) {
               type="button"
               class="btn btn-sm btn-primary"
               onClick={() =>
-                window.open(boardUrl(layout, `/solo/${boardId}`), `sb-display-${boardId}`, 'popup')
+                window.open(
+                  boardUrl(layout, `/solo/${boardId}?display=1`),
+                  `sb-display-${boardId}`,
+                  'popup',
+                )
               }
             >
               <IconDeviceTv size={16} />
               {t('solo.openDisplay')}
             </button>
-            <a class="btn btn-sm" href={boardUrl(layout, `/solo/${boardId}?panel=1`)}>
-              <IconLayoutBottombar size={16} />
-              {t('solo.singleScreen')}
+            <a class="btn btn-sm" href={boardUrl(layout, `/solo/${boardId}`)}>
+              <IconScoreboard size={16} />
+              {t('solo.backToBoard')}
             </a>
           </div>
         )}

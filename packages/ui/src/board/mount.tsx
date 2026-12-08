@@ -137,7 +137,7 @@ function App({ opts }: { opts: BoardAppOptions }) {
       <SoloBoard
         key={m.id}
         boardId={m.id!}
-        panel={query.get('panel') === '1'}
+        display={query.get('display') === '1'}
         meta={opts.meta}
         Layout={opts.Layout}
         transparent={transparent}

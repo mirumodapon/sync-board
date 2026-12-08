@@ -1,10 +1,18 @@
-import { IconArrowLeft, IconPlayerPlay, IconTrash } from '@tabler/icons-preact'
+import {
+  IconAdjustmentsHorizontal,
+  IconArrowLeft,
+  IconPlayerPlay,
+  IconTrash,
+} from '@tabler/icons-preact'
 import { useEffect, useState } from 'preact/hooks'
 import { SPORT_IDS, getSport } from '@sync-board/core'
 import {
   NamedIcon,
   Toasts,
   confirmDialog,
+  layouts,
+  loadLayouts,
+  soloBoardHref,
   soloStore,
   useT,
   type SoloBoardRecord,
@@ -16,6 +24,8 @@ export function SoloList() {
   const [boards, setBoards] = useState<SoloBoardRecord[] | null>(null)
   const refresh = () => void soloStore.list().then(setBoards, () => setBoards([]))
   useEffect(refresh, [])
+  useEffect(() => void loadLayouts(), [])
+  void layouts.value // re-render once layouts are known
   const when = new Intl.DateTimeFormat(t.locale, { dateStyle: 'medium', timeStyle: 'short' })
   return (
     <>
@@ -52,9 +62,20 @@ export function SoloList() {
                   {t('solo.lastUpdated', { time: when.format(b.updatedAt) })}
                 </div>
               </div>
-              <a class="btn btn-sm btn-primary" href={`#/solo/${b.boardId}`}>
+              <a
+                class="btn btn-sm btn-primary"
+                href={soloBoardHref(b.boardId, b.sportId, b.layoutId)}
+              >
                 <IconPlayerPlay size={16} />
                 {t('solo.continue')}
+              </a>
+              <a
+                class="btn btn-sm btn-ghost btn-square"
+                href={`#/solo/${b.boardId}`}
+                aria-label={t('board.panel')}
+                title={t('board.panel')}
+              >
+                <IconAdjustmentsHorizontal size={18} />
               </a>
               <button
                 type="button"

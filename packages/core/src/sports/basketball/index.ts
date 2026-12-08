@@ -714,6 +714,11 @@ export const basketball = defineSport<BasketballState, BasketballOptions>({
   ],
   timerSounds: { game: 'buzzer', shot: 'horn' },
   silentTimers: (state, now) => (shotClockVisible(state, now) ? [] : ['shot']),
+  tap: {
+    game: toggleClocks,
+    // Tapping the shot clock resets it to the full value (keeps running with a live ball).
+    shot: ({ state }) => ({ type: 'shot.reset', payload: { ms: state.sport.options.shotClockMs } }),
+  },
   swipe: {
     score: ({ side }, dir) => (side ? { type: 'score.add', payload: { side, points: dir } } : null),
     fouls: ({ side }, dir) => (side ? { type: 'foul.add', payload: { side, delta: dir } } : null),

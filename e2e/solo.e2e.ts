@@ -1,40 +1,44 @@
 import { expect, test } from '@playwright/test'
 
-test('solo board: two windows stay in sync, survive closing the host and a reload', async ({
+test('solo board: opens as the board, syncs with a display window, survives a reload', async ({
   browser,
 }) => {
   const ctx = await browser.newContext()
-  const ctl = await ctx.newPage()
-  await ctl.goto('/#/solo')
-  await ctl.getByRole('link', { name: 'Timer' }).click()
-  await ctl.getByRole('button', { name: 'Create', exact: true }).click()
-  await expect(ctl).toHaveURL(/#\/solo\/[0-9a-f-]{36}$/)
-  const boardId = /#\/solo\/([0-9a-f-]{36})/.exec(ctl.url())![1]!
-  await expect(ctl.locator('.font-board').first()).toHaveText('5:00')
-
-  // A display window of the same browser
-  const display = await ctx.newPage()
-  await display.goto(`/board-timer-classic/#/solo/${boardId}`)
-  const digits = display.locator('.sb-board .font-board')
+  const board = await ctx.newPage()
+  await board.goto('/#/solo')
+  await board.getByRole('link', { name: 'Timer' }).click()
+  await board.getByRole('button', { name: 'Create', exact: true }).click()
+  // A new solo board opens straight on the board, without a control panel
+  await expect(board).toHaveURL(/board-timer-classic\/#\/solo\/[0-9a-f-]{36}$/)
+  const boardId = /#\/solo\/([0-9a-f-]{36})/.exec(board.url())![1]!
+  const digits = board.locator('.sb-board .font-board')
   await expect(digits).toHaveText('5:00')
+  await expect(board.getByRole('button', { name: '+1:00' })).toHaveCount(0)
 
-  await ctl.getByRole('button', { name: '+1:00' }).click()
+  // A pure display window: same numbers, no controls
+  const display = await ctx.newPage()
+  await display.goto(`/board-timer-classic/#/solo/${boardId}?display=1`)
+  const shown = display.locator('.sb-board .font-board')
+  await expect(shown).toHaveText('5:00')
+  await expect(display.getByRole('link', { name: 'Control panel' })).toHaveCount(0)
+
+  // The corner icon leads to the control panel, and back
+  await board.getByRole('link', { name: 'Control panel' }).click()
+  await expect(board).toHaveURL(new RegExp(`/#/solo/${boardId}$`))
+  await board.getByRole('button', { name: '+1:00' }).click()
+  await expect(shown).toHaveText('6:00')
+  await board.getByRole('link', { name: 'Back to board' }).click()
   await expect(digits).toHaveText('6:00')
 
-  // The display window can control too (keyboard), through the host
-  await display.keyboard.press('ArrowUp')
-  await expect(digits).toHaveText('6:10')
-  await expect(ctl.locator('.font-board').first()).toHaveText('6:10')
+  // Keyboard on the board
+  await board.keyboard.press('ArrowUp')
+  await expect(shown).toHaveText('6:10')
 
-  // Close the host (controller): the display takes over and keeps working
-  await ctl.close()
-  await display.keyboard.press('ArrowDown')
-  await expect(digits).toHaveText('6:00')
-
-  // Reload: state comes back from IndexedDB (give the write a moment to commit)
+  // Close the board window: the display takes over; a reload restores the state
+  await board.close()
   await display.waitForTimeout(300)
   await display.reload()
-  await expect(display.locator('.sb-board .font-board')).toHaveText('6:00')
+  await expect(display.locator('.sb-board .font-board')).toHaveText('6:10')
 
   // It is listed on the solo page
   const list = await ctx.newPage()
@@ -42,23 +46,22 @@ test('solo board: two windows stay in sync, survive closing the host and a reloa
   await expect(list.getByRole('link', { name: 'Continue' })).toHaveCount(1)
 })
 
-test('single-screen mode shows the board and the control panel together', async ({ browser }) => {
-  const ctx = await browser.newContext({ viewport: { width: 430, height: 932 } })
-  const page = await ctx.newPage()
+test('solo board: tap a clock to start and pause it', async ({ page }) => {
   await page.goto('/#/solo/new/basketball')
   await page.getByRole('button', { name: 'Create', exact: true }).click()
-  await expect(page).toHaveURL(/#\/solo\//)
-  await page.getByRole('link', { name: /Single screen/ }).click()
-  await expect(page).toHaveURL(/board-basketball-classic\/#\/solo\/.+\?panel=1/)
-  const home = page.locator('section.grid > div').nth(0)
-  await home.getByRole('button', { name: '+3' }).click()
-  await expect(page.locator('.bb-home .bb-score')).toHaveText('3')
+  const game = page.locator('.bb-game')
+  await expect(game).toHaveText('10:00')
+  await game.click()
+  await expect(game).not.toHaveText('10:00', { timeout: 3000 })
+  await game.click()
+  const frozen = await game.textContent()
+  await page.waitForTimeout(1200)
+  await expect(game).toHaveText(frozen!)
 })
 
 test('solo board: swipe a number up or down to change it', async ({ page }) => {
   await page.goto('/#/solo/new/basketball')
   await page.getByRole('button', { name: 'Create', exact: true }).click()
-  await page.getByRole('link', { name: /Single screen/ }).click()
   const score = page.locator('.bb-away .bb-score')
   await expect(score).toHaveText('0')
   const swipe = async (dy: number) => {

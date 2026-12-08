@@ -4,7 +4,7 @@ import type { TimerOps } from '../timer/ops.ts'
 import type { TimerState } from '../timer/types.ts'
 import type { CommittedAction } from '../types/action.ts'
 import type { BoardState } from '../types/board.ts'
-import type { ControlSchema, ShortcutDef, SwipeTargets } from '../types/controls.ts'
+import type { ControlSchema, ShortcutDef, SwipeTargets, ActionBuilder } from '../types/controls.ts'
 import type { EpochMs } from '../types/common.ts'
 
 export interface ReduceContext {
@@ -71,6 +71,8 @@ export interface SportDefinition<S extends SportStateBase<O> = any, O = any> {
   silentTimers?: (state: BoardState<S>, now: EpochMs) => string[]
   /** Numbers that can be swiped up / down on a solo board. */
   swipe?: SwipeTargets<S>
+  /** Marked elements that act on a tap on a solo board, e.g. a clock starts / pauses. */
+  tap?: Record<string, ActionBuilder<S>>
 }
 
 export function defineSport<S extends SportStateBase<O>, O>(

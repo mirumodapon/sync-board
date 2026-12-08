@@ -41,8 +41,8 @@ export interface BoardShellProps {
   transparent: boolean
   /** Solo boards: swiping a marked number up / down. */
   onSwipe?: SwipeFn
-  /** Extra UI under the board (solo single-screen control panel). */
-  footer?: preact.ComponentChildren
+  /** Always-visible corner button(s), e.g. the way to a solo board's control panel. */
+  corner?: preact.ComponentChildren
   /** Shown as a button when the connection has been down for a while. */
   onGoSolo?: () => void
   /** Overlay on top of the board (e.g. keyboard help). */
@@ -56,7 +56,7 @@ export function BoardShell({
   Layout,
   transparent,
   onSwipe,
-  footer,
+  corner,
   onGoSolo,
   overlay,
   onShowShortcuts,
@@ -269,9 +269,9 @@ export function BoardShell({
             {t('board.tapToStart')}
           </button>
         )}
+        {corner && <div class="sb-corner absolute bottom-3 right-3 flex gap-2">{corner}</div>}
         {overlay}
       </div>
-      {footer}
       <Toasts />
       <UpdatePrompt />
     </div>

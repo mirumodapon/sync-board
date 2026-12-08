@@ -21,3 +21,10 @@ export function boardUrl(layout: Pick<LayoutMeta, 'app'>, hash: string, absolute
   const path = `/${layout.app}/#${hash}`
   return absolute ? new URL(path, location.origin).toString() : path
 }
+
+/** Where a solo board opens: its board app (operated by touch), or the control page as a fallback. */
+export function soloBoardHref(boardId: string, sportId: string, layoutId?: string | null): string {
+  const list = layoutsFor(sportId)
+  const layout = list.find((l) => l.id === layoutId) ?? list[0]
+  return layout ? boardUrl(layout, `/solo/${boardId}`) : `#/solo/${boardId}`
+}

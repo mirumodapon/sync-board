@@ -135,6 +135,7 @@ export const timer = defineSport<TimerSportState, TimerOptions>({
   settings: [
     { id: 'display', layout: 'stack', items: [tenthsSetting('main', { key: 'timer.name' })] },
   ],
+  tap: { main: toggle },
   swipe: {
     main: (_c, dir) => ({
       type: 'timer.adjust',

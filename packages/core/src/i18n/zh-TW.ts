@@ -165,7 +165,7 @@ export default {
     none: '還沒有單機看板',
     new: '新增單機看板',
     openDisplay: '開啟顯示視窗',
-    singleScreen: '單一畫面（看板＋控制）',
+    backToBoard: '回到看板',
     continue: '繼續',
     lastUpdated: '最後更新 {time}',
   },

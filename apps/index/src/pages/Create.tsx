@@ -22,6 +22,7 @@ import {
   rememberRoom,
   setToken,
   useT,
+  soloBoardHref,
 } from '@sync-board/ui'
 import { TopBar } from '../TopBar.tsx'
 import { TeamsEditor } from './TeamEditor.tsx'
@@ -56,7 +57,8 @@ export function Create({ sportId, solo = false }: { sportId: string; solo?: bool
         locale: appliedLocale.value,
         theme: DEFAULT_BOARD_THEME,
       })
-      return navigate(`/solo/${boardId}`, { replace: true })
+      // Straight to the board; its corner icon leads to the control panel.
+      return location.replace(soloBoardHref(boardId, sportId, layoutId))
     }
     const res = await lobbyRequest<RoomCreateRes>('room:create', {
       sportId,

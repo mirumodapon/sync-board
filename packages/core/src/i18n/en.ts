@@ -167,7 +167,7 @@ export default {
     none: 'No offline boards yet',
     new: 'New offline board',
     openDisplay: 'Open display window',
-    singleScreen: 'Single screen (board + controls)',
+    backToBoard: 'Back to board',
     continue: 'Continue',
     lastUpdated: 'Updated {time}',
   },
