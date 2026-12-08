@@ -11,5 +11,8 @@
   },
   "dependencies": {
     "valibot": "catalog:"
+  },
+  "devDependencies": {
+    "fast-check": "catalog:"
   }
 }
