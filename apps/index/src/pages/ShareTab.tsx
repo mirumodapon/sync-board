@@ -11,6 +11,8 @@ import { useEffect, useState } from 'preact/hooks'
 import { getSport, type DisplayInfo, type LayoutMeta } from '@sync-board/core'
 import {
   QrCode,
+  Select,
+  showTextDialog,
   appliedLocale,
   boardUrl,
   layoutsFor,
@@ -27,7 +29,7 @@ async function copy(text: string, done: string) {
     await navigator.clipboard.writeText(text)
     toast(done, 'success', undefined, 1500)
   } catch {
-    prompt('', text)
+    void showTextDialog(done, text)
   }
 }
 
@@ -60,17 +62,13 @@ function PairForm({ transport, layouts }: { transport: SocketTransport; layouts:
           onInput={(e) => setCode((e.currentTarget as HTMLInputElement).value)}
         />
         {layouts.length > 1 && (
-          <select
-            class="select join-item flex-1"
+          <Select
+            class="join-item flex-1"
+            label={t('room.layout')}
             value={layoutId}
-            onChange={(e) => setLayoutId((e.currentTarget as HTMLSelectElement).value)}
-          >
-            {layouts.map((l) => (
-              <option key={l.id} value={l.id}>
-                {l.name[appliedLocale.value]}
-              </option>
-            ))}
-          </select>
+            options={layouts.map((l) => ({ value: l.id, label: l.name[appliedLocale.value] }))}
+            onChange={setLayoutId}
+          />
         )}
         <button type="submit" class="btn btn-primary join-item" disabled={code.trim().length !== 4}>
           {t('room.pair')}
@@ -115,24 +113,17 @@ function DisplayRow({
           })
         }
       />
-      <select
-        class="select select-sm w-auto flex-1"
-        aria-label={t('room.layout')}
+      <Select
+        class="flex-1"
+        size="sm"
+        label={t('room.layout')}
         value={d.layoutId}
         disabled={!canEdit}
-        onChange={(e) =>
-          void transport.request('display:update', {
-            displayId: d.displayId,
-            layoutId: (e.currentTarget as HTMLSelectElement).value,
-          })
+        options={layouts.map((l) => ({ value: l.id, label: l.name[appliedLocale.value] }))}
+        onChange={(layoutId) =>
+          void transport.request('display:update', { displayId: d.displayId, layoutId })
         }
-      >
-        {layouts.map((l) => (
-          <option key={l.id} value={l.id}>
-            {l.name[appliedLocale.value]}
-          </option>
-        ))}
-      </select>
+      />
       {canEdit && (
         <>
           <button

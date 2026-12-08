@@ -10,6 +10,7 @@ import {
 } from '@sync-board/core'
 import {
   NamedIcon,
+  Select,
   appliedLocale,
   clientId,
   createSoloBoard,
@@ -121,17 +122,16 @@ export function Create({ sportId, solo = false }: { sportId: string; solo?: bool
           {available.length > 1 && (
             <fieldset class="fieldset">
               <legend class="fieldset-legend">{t('create.chooseLayout')}</legend>
-              <select
-                class="select w-full"
+              <Select
+                class="w-full"
+                label={t('create.chooseLayout')}
                 value={layoutId}
-                onChange={(e) => setLayoutId((e.currentTarget as HTMLSelectElement).value)}
-              >
-                {available.map((l) => (
-                  <option key={l.id} value={l.id}>
-                    {l.name[appliedLocale.value]}
-                  </option>
-                ))}
-              </select>
+                options={available.map((l) => ({
+                  value: l.id,
+                  label: l.name[appliedLocale.value],
+                }))}
+                onChange={setLayoutId}
+              />
             </fieldset>
           )}
 

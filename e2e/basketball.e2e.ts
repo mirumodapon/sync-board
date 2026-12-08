@@ -1,4 +1,5 @@
 import { expect, test, type Browser } from '@playwright/test'
+import { choose } from './helpers.ts'
 
 async function createGame(browser: Browser) {
   const ctl = await (await browser.newContext({ viewport: { width: 430, height: 932 } })).newPage()
@@ -63,6 +64,6 @@ test('basketball: score, fouls, shot clock and two layouts', async ({ browser })
   // Switch the classic display to the overlay layout from the controller
   await ctl.getByRole('button', { name: 'Share' }).click()
   const row = ctl.locator('li', { has: ctl.locator('.status-success') }).first()
-  await row.getByLabel('Layout').selectOption('basketball-overlay')
+  await choose(row.getByRole('combobox', { name: 'Layout' }), /Broadcast bar/)
   await expect(classic).toHaveURL(/board-basketball-overlay/)
 })

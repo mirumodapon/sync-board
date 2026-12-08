@@ -12,6 +12,7 @@ import { getSport, type ActionInput, type LayoutMeta, type ShortcutCommand } fro
 import {
   ControlPanel,
   LocalTransport,
+  Select,
   ShortcutHelp,
   Toasts,
   appliedLocale,
@@ -129,18 +130,13 @@ export function SoloRoom({ boardId }: { boardId: string }) {
         {layout && (
           <div class="flex flex-wrap gap-2">
             {layouts.length > 1 && (
-              <select
-                class="select select-sm w-auto"
-                aria-label={t('room.layout')}
+              <Select
+                size="sm"
+                label={t('room.layout')}
                 value={layout.id}
-                onChange={(e) => setLayoutId((e.currentTarget as HTMLSelectElement).value)}
-              >
-                {layouts.map((l) => (
-                  <option key={l.id} value={l.id}>
-                    {l.name[appliedLocale.value]}
-                  </option>
-                ))}
-              </select>
+                options={layouts.map((l) => ({ value: l.id, label: l.name[appliedLocale.value] }))}
+                onChange={setLayoutId}
+              />
             )}
             <button
               type="button"

@@ -1,4 +1,4 @@
-import { expect, type Browser, type Page } from '@playwright/test'
+import { expect, type Browser, type Locator, type Page } from '@playwright/test'
 
 export async function createTimerRoom(
   browser: Browser,
@@ -37,4 +37,10 @@ export const digits = (p: Page) => p.locator('.sb-board .font-board')
 export const toMs = (s: string) => {
   const [m, sec] = s.split(':').map(Number) as [number, number]
   return (m * 60 + sec) * 1000
+}
+
+/** Picks an option in our custom Select (combobox button + listbox). */
+export async function choose(combobox: Locator, option: string | RegExp) {
+  await combobox.click()
+  await combobox.page().getByRole('listbox').getByRole('option', { name: option }).click()
 }

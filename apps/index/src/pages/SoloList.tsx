@@ -1,7 +1,14 @@
 import { IconArrowLeft, IconPlayerPlay, IconTrash } from '@tabler/icons-preact'
 import { useEffect, useState } from 'preact/hooks'
-import { PROTOCOL_VERSION, SPORT_IDS, getSport } from '@sync-board/core'
-import { NamedIcon, soloStore, useT, type SoloBoardRecord } from '@sync-board/ui'
+import { SPORT_IDS, getSport } from '@sync-board/core'
+import {
+  NamedIcon,
+  Toasts,
+  confirmDialog,
+  soloStore,
+  useT,
+  type SoloBoardRecord,
+} from '@sync-board/ui'
 import { TopBar } from '../TopBar.tsx'
 
 export function SoloList() {
@@ -54,7 +61,14 @@ export function SoloList() {
                 class="btn btn-sm btn-ghost btn-square"
                 aria-label={t('common.delete')}
                 onClick={async () => {
-                  if (!confirm(t('common.delete'))) return
+                  if (
+                    !(await confirmDialog({
+                      title: t('common.delete'),
+                      message: b.title || t.raw(`${b.sportId}.name`),
+                      danger: true,
+                    }))
+                  )
+                    return
                   await soloStore.remove(b.boardId)
                   new BroadcastChannel(`sb:solo:${b.boardId}`).postMessage({
                     v: 1,
@@ -69,6 +83,7 @@ export function SoloList() {
           ))}
         </section>
       </main>
+      <Toasts />
     </>
   )
 }

@@ -1,9 +1,13 @@
 import { IconDoorExit, IconKey } from '@tabler/icons-preact'
 import { useState } from 'preact/hooks'
-import { themes } from '@sync-board/theme'
-import { LOCALES, type ActionInput, type BoardState, type Locale } from '@sync-board/core'
+import type { ThemeId } from '@sync-board/theme'
+import { LOCALES, type ActionInput, type BoardState } from '@sync-board/core'
 import {
+  LOCALE_NAMES,
+  Select,
+  ThemeSwitch,
   clientName,
+  confirmDialog,
   forgetRoom,
   navigate,
   rememberRoom,
@@ -15,8 +19,6 @@ import {
 } from '@sync-board/ui'
 
 import { TeamsEditor } from './TeamEditor.tsx'
-
-const LOCALE_NAMES: Record<Locale, string> = { 'zh-TW': '繁體中文', en: 'English' }
 
 export function SettingsTab({
   state,
@@ -68,32 +70,22 @@ export function SettingsTab({
 
       <fieldset class="fieldset bg-base-200 rounded-box p-4 gap-3" disabled={!canEdit}>
         <legend class="fieldset-legend">{t('settings.displays')}</legend>
-        <label class="select w-full">
-          <span class="label">{t('settings.language')}</span>
-          <select
-            value={s.locale.value}
-            onChange={(e) => set('locale', (e.currentTarget as HTMLSelectElement).value)}
-          >
-            {LOCALES.map((l) => (
-              <option key={l} value={l}>
-                {LOCALE_NAMES[l]}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label class="select w-full">
-          <span class="label">{t('settings.theme')}</span>
-          <select
-            value={s.theme.value}
-            onChange={(e) => set('theme', (e.currentTarget as HTMLSelectElement).value)}
-          >
-            {themes.map((th) => (
-              <option key={th.id} value={th.id}>
-                {th.name}
-              </option>
-            ))}
-          </select>
-        </label>
+        <Select
+          class="w-full"
+          label={t('settings.language')}
+          inlineLabel
+          disabled={!canEdit}
+          value={s.locale.value}
+          options={LOCALES.map((l) => ({ value: l, label: LOCALE_NAMES[l] }))}
+          onChange={(v) => set('locale', v)}
+        />
+        <ThemeSwitch
+          class="w-full"
+          size="md"
+          label={t('settings.theme')}
+          value={s.theme.value as ThemeId}
+          onChange={(v) => set('theme', v)}
+        />
         <label class="flex items-center justify-between">
           <span>{t('settings.sound')}</span>
           <input
@@ -145,21 +137,18 @@ export function SettingsTab({
             {Math.round(s.appearance.value.fontScale * 100)}%
           </span>
         </label>
-        <label class="select w-full">
-          <span class="label">{t('settings.digits')}</span>
-          <select
-            value={s.appearance.value.digits}
-            onChange={(e) =>
-              set('appearance', {
-                ...s.appearance.value,
-                digits: (e.currentTarget as HTMLSelectElement).value,
-              })
-            }
-          >
-            <option value="barlow">{t('settings.digitsBarlow')}</option>
-            <option value="dseg7">{t('settings.digitsDseg7')}</option>
-          </select>
-        </label>
+        <Select
+          class="w-full"
+          label={t('settings.digits')}
+          inlineLabel
+          disabled={!canEdit}
+          value={s.appearance.value.digits}
+          options={[
+            { value: 'barlow', label: t('settings.digitsBarlow') },
+            { value: 'dseg7', label: t('settings.digitsDseg7') },
+          ]}
+          onChange={(v) => set('appearance', { ...s.appearance.value, digits: v })}
+        />
         <label class="flex items-center justify-between">
           <span>{t('settings.highContrast')}</span>
           <input
@@ -214,7 +203,7 @@ export function SettingsTab({
             type="button"
             class="btn btn-error btn-outline"
             onClick={async () => {
-              if (!confirm(t('room.closeRoom'))) return
+              if (!(await confirmDialog({ title: t('room.closeRoom'), danger: true }))) return
               const res = await transport.request('room:close', {})
               if (!res.ok) return toast(t.raw(`errors.${res.error.code}`), 'error')
               forgetRoom(code)

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'preact/hooks'
 import type { TeamInfo, TeamSide } from '@sync-board/core'
-import { useT } from '@sync-board/ui'
+import { ColorPicker, useT } from '@sync-board/ui'
 
 /** Rough perceptual distance between two #rrggbb colours (0..~441). */
 function distance(a: string, b: string): number {
@@ -26,12 +26,10 @@ export function TeamFields({
   const fallback = t(side === 'home' ? 'common.home' : 'common.away')
   return (
     <div class="flex items-center gap-2">
-      <input
-        type="color"
-        class="size-10 shrink-0 cursor-pointer rounded-field border border-base-300 bg-transparent"
-        aria-label={`${fallback} ${t('team.color')}`}
+      <ColorPicker
+        label={`${fallback} ${t('team.color')}`}
         value={value.color}
-        onChange={(e) => onChange({ color: (e.currentTarget as HTMLInputElement).value })}
+        onChange={(color) => onChange({ color })}
       />
       <input
         class="input flex-1 min-w-0"

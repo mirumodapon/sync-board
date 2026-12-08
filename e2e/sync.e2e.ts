@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { createTimerRoom, digits, openDisplay } from './helpers.ts'
+import { choose, createTimerRoom, digits, openDisplay } from './helpers.ts'
 
 test('two displays agree, even when one has a clock 5 minutes fast', async ({ browser }) => {
   const { ctl, code } = await createTimerRoom(browser)
@@ -38,13 +38,13 @@ test('controller changes display language and theme; a newer local change wins',
   const d = await openDisplay(browser, code)
   await ctl.getByRole('button', { name: 'Settings' }).click()
   const displays = ctl.locator('fieldset', { hasText: 'All displays' })
-  await displays.getByRole('combobox').nth(0).selectOption('zh-TW')
-  await displays.getByRole('combobox').nth(1).selectOption('rose-pine-moon')
+  await choose(displays.getByRole('combobox').nth(0), '繁體中文')
+  await choose(displays.getByRole('combobox').nth(1), 'Rosé Pine Moon')
   await expect(d.locator('html')).toHaveAttribute('lang', 'zh-TW')
   await expect(d.locator('html')).toHaveAttribute('data-theme', 'rose-pine-moon')
   // Change it back on the display itself
   await d.mouse.move(10, 10)
-  await d.getByRole('combobox').nth(0).selectOption('en')
+  await choose(d.getByRole('combobox').nth(0), 'English')
   await expect(d.locator('html')).toHaveAttribute('lang', 'en')
   // An unrelated update from the controller must not override the newer local choice
   await ctl.getByRole('button', { name: 'Control' }).click()

@@ -34,20 +34,6 @@ test('solo board: two windows stay in sync, survive closing the host and a reloa
 
   // Reload: state comes back from IndexedDB (give the write a moment to commit)
   await display.waitForTimeout(300)
-  const dump = () =>
-    display.evaluate(async () => {
-      const r = indexedDB.open('sync-board')
-      await new Promise((ok) => (r.onsuccess = ok))
-      const t = r.result.transaction('boards').objectStore('boards').getAll()
-      await new Promise((ok) => (t.onsuccess = ok))
-      r.result.close()
-      return JSON.stringify(
-        t.result.map((b: any) => [
-          b.snapshot.state.version,
-          b.snapshot.state.timers.main.accumulatedMs,
-        ]),
-      )
-    })
   await display.reload()
   await display.getByText('Tap to enable sound and full screen').click()
   await expect(display.locator('.sb-board .font-board')).toHaveText('6:00')
