@@ -1,0 +1,133 @@
+import { useEffect, useRef } from 'preact/hooks'
+import { IconCaretLeftFilled, IconCaretRightFilled } from '@tabler/icons-preact'
+import { inBonus, periodLabel, type BasketballState, type TeamSide } from '@sync-board/core'
+import { Clock, teamName, type LayoutProps } from '@sync-board/ui'
+
+/** Re-triggers a CSS animation whenever `value` changes. */
+function Bump({ value, class: cls }: { value: number; class?: string }) {
+  const ref = useRef<HTMLSpanElement>(null)
+  const first = useRef(true)
+  useEffect(() => {
+    if (first.current) return void (first.current = false)
+    const el = ref.current
+    el?.classList.remove('bb-bump')
+    void el?.offsetWidth
+    el?.classList.add('bb-bump')
+  }, [value])
+  return (
+    <span ref={ref} class={cls}>
+      {value}
+    </span>
+  )
+}
+
+function Dots({ n, max, class: cls }: { n: number; max: number; class: string }) {
+  return (
+    <span class="flex gap-[0.6cqmin]" aria-label={String(n)}>
+      {Array.from({ length: max }, (_, i) => (
+        <span
+          key={i}
+          class={`inline-block rounded-full size-[2.2cqmin] ${i < n ? cls : 'bg-board-muted/30'}`}
+        />
+      ))}
+    </span>
+  )
+}
+
+function Team({
+  side,
+  s,
+  t,
+  state,
+}: { side: TeamSide } & Pick<LayoutProps<BasketballState>, 't' | 'state'> & {
+    s: BasketballState
+  }) {
+  const team = state.teams![side]
+  const bonus = inBonus(s, side)
+  return (
+    <section class={`bb-team bb-${side} flex flex-col items-center justify-center min-w-0`}>
+      <div class="flex items-center gap-[1.5cqmin] max-w-full">
+        <span
+          class="shrink-0 rounded-[0.6cqmin] size-[3.5cqmin]"
+          style={{ background: team.color }}
+        />
+        <h2 class="bb-name font-semibold truncate">{teamName(state, side, t)}</h2>
+      </div>
+      <Bump
+        value={s.score[side]}
+        class="bb-score inline-block font-board font-bold tabular-nums leading-none"
+      />
+      <div class="bb-stats flex items-center gap-[3cqmin] text-board-muted">
+        <span class="flex items-center gap-[1cqmin]">
+          {t('basketball.fouls')}
+          <b class={`font-board tabular-nums ${bonus ? 'text-board-alert' : 'text-board-fg'}`}>
+            {s.teamFouls[side]}
+          </b>
+          {bonus && <span class="text-board-alert font-semibold">{t('basketball.bonus')}</span>}
+        </span>
+        <span class="flex items-center gap-[1cqmin]">
+          {t('basketball.timeouts')}
+          <Dots
+            n={s.timeoutsLeft[side]}
+            max={Math.max(
+              s.timeoutsLeft[side],
+              s.options.timeoutsPerHalf?.[1] ?? s.options.timeoutsPerGame,
+            )}
+            class="bg-board-accent"
+          />
+        </span>
+      </div>
+    </section>
+  )
+}
+
+export function BasketballClassic({ state, clock, t }: LayoutProps<BasketballState>) {
+  const s = state.sport
+  const game = state.timers.game!
+  const shot = state.timers.shot!
+  return (
+    <div class="bb-grid h-full w-full p-[3cqmin]">
+      <Team side="home" s={s} t={t} state={state} />
+      <section class="bb-center flex flex-col items-center justify-center gap-[1.5cqmin]">
+        <Clock
+          timer={game}
+          clock={clock}
+          tenthsBelowMs={60_000}
+          alertBelowMs={0}
+          class="bb-game font-bold leading-none"
+        />
+        <div class="flex items-center gap-[4cqmin]">
+          <span
+            class={`bb-arrow ${s.possession === 'home' ? 'text-board-accent' : 'text-board-muted/25'}`}
+          >
+            <IconCaretLeftFilled size="1em" />
+          </span>
+          <div class="flex flex-col items-center">
+            <span class="bb-label text-board-muted">{t('basketball.shotClock')}</span>
+            <Clock
+              timer={shot}
+              clock={clock}
+              tenthsBelowMs={5_000}
+              alertBelowMs={5_000}
+              secondsOnly
+              class="bb-shot font-bold leading-none text-board-accent"
+            />
+          </div>
+          <span
+            class={`bb-arrow ${s.possession === 'away' ? 'text-board-accent' : 'text-board-muted/25'}`}
+          >
+            <IconCaretRightFilled size="1em" />
+          </span>
+        </div>
+        <div class="bb-period font-semibold">
+          {s.phase === 'final'
+            ? t('basketball.final')
+            : s.phase === 'break'
+              ? `${t.ref(periodLabel(s))} · ${t('basketball.break')}`
+              : t.ref(periodLabel(s))}
+        </div>
+      </section>
+      <Team side="away" s={s} t={t} state={state} />
+    </div>
+  )
+}

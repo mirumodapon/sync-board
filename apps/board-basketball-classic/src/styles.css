@@ -1,0 +1,91 @@
+@import 'tailwindcss';
+@import '@sync-board/theme/tailwind.css';
+@source '../../../packages/ui/src';
+
+.bb-grid {
+  --fs: var(--sb-font-scale, 1);
+  display: grid;
+  grid-template-columns: 1fr 1.15fr 1fr;
+  grid-template-areas: 'home center away';
+  align-items: center;
+  gap: 2cqmin;
+}
+.bb-home {
+  grid-area: home;
+}
+.bb-away {
+  grid-area: away;
+}
+.bb-center {
+  grid-area: center;
+}
+.bb-name {
+  font-size: calc(5.5cqmin * var(--fs));
+}
+.bb-score {
+  font-size: calc(min(24cqw, 46cqh) * var(--fs));
+}
+.bb-stats {
+  font-size: calc(3.2cqmin * var(--fs));
+}
+.bb-game {
+  font-size: calc(min(14cqw, 24cqh) * var(--fs));
+}
+.bb-shot {
+  font-size: calc(min(11cqw, 20cqh) * var(--fs));
+}
+.bb-arrow {
+  font-size: calc(9cqmin * var(--fs));
+}
+.bb-label {
+  font-size: calc(2.6cqmin * var(--fs));
+}
+.bb-period {
+  font-size: calc(5cqmin * var(--fs));
+}
+
+/* Portrait (phones, vertical screens): clocks on top, scores side by side below. */
+@container (orientation: portrait) {
+  .bb-grid {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto auto;
+    align-content: space-evenly;
+    grid-template-areas:
+      'center center'
+      'home away';
+  }
+  .bb-score {
+    font-size: calc(min(36cqw, 26cqh) * var(--fs));
+  }
+  .bb-game {
+    font-size: calc(min(26cqw, 16cqh) * var(--fs));
+  }
+  .bb-shot {
+    font-size: calc(min(18cqw, 10cqh) * var(--fs));
+  }
+  .bb-stats {
+    flex-direction: column;
+    gap: 1cqmin;
+  }
+}
+
+@keyframes bb-bump {
+  0% {
+    transform: scale(1);
+  }
+  30% {
+    transform: scale(1.12);
+    color: var(--sb-board-accent);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.bb-bump {
+  animation: bb-bump 0.6s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bb-bump {
+    animation: none;
+  }
+}
