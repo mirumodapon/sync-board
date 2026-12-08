@@ -1,0 +1,18 @@
+{
+  "name": "@sync-board/theme",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./tailwind.css": "./tailwind.css"
+  },
+  "scripts": {
+    "gen": "node scripts/gen-css.ts",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@catppuccin/palette": "catalog:",
+    "@rose-pine/palette": "catalog:"
+  }
+}
