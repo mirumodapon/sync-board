@@ -22,6 +22,7 @@ import {
   toast,
   useT,
   type SocketTransport,
+  sitePath,
 } from '@sync-board/ui'
 
 async function copy(text: string, done: string) {
@@ -159,7 +160,7 @@ export function ShareTab({ transport, canEdit }: { transport: SocketTransport; c
   const wanted = route.value.query.get('layout') ?? getSport(room.sportId)?.defaultLayout
   const main = layouts.find((l) => l.id === wanted) ?? layouts[0]
   const password = recentRooms().find((r) => r.code === code)?.password
-  const controlUrl = new URL(`/#/r/${code}`, location.origin).toString()
+  const controlUrl = new URL(sitePath(`#/r/${code}`), location.origin).toString()
   const displayUrl = main ? boardUrl(main, `/r/${code}`, true) : ''
 
   return (

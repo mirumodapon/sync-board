@@ -2,20 +2,20 @@
   "name": "Sync Board",
   "short_name": "Sync Board",
   "description": "Scoreboards and timers controlled from your phone",
-  "start_url": "/",
-  "scope": "/",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#1e1e2e",
   "theme_color": "#1e1e2e",
   "icons": [
-    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
     {
-      "src": "/icons/maskable-512.png",
+      "src": "icons/maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
     },
-    { "src": "/icons/favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+    { "src": "icons/favicon.svg", "sizes": "any", "type": "image/svg+xml" }
   ]
 }

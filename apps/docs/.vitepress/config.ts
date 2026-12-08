@@ -1,5 +1,9 @@
 import { defineConfig, type DefaultTheme } from 'vitepress'
 
+// The site base ("/", or "/repo/" for a GitHub Pages project site); docs live under it.
+// Same rule as SITE_BASE in scripts/lib/apps.ts (the config is bundled on its own by VitePress).
+const SITE = ((b) => (b ? `/${b}/` : '/'))((process.env.SB_BASE ?? '').replace(/^\/+|\/+$/g, ''))
+
 function sidebar(prefix: string, zh: boolean): DefaultTheme.Sidebar {
   const t = (a: string, b: string) => (zh ? a : b)
   return [
@@ -99,10 +103,10 @@ function nav(prefix: string, zh: boolean): DefaultTheme.NavItem[] {
 
 export default defineConfig({
   title: 'Sync Board',
-  base: '/docs/',
+  base: `${SITE}docs/`,
   cleanUrls: false,
   lastUpdated: false,
-  head: [['link', { rel: 'icon', href: '/icons/favicon.svg' }]],
+  head: [['link', { rel: 'icon', href: `${SITE}icons/favicon.svg` }]],
   themeConfig: {
     logo: '/logo.svg',
     search: { provider: 'local' },

@@ -21,6 +21,7 @@ import { SocketTransport } from '../sync/socket-transport.ts'
 import type { Transport } from '../sync/transport.ts'
 import { appliedTheme, startThemeSync } from '../theme.ts'
 import { BoardShell, type LayoutComponent } from './BoardShell.tsx'
+import { sitePath } from '../env.ts'
 
 export interface BoardAppOptions {
   meta: LayoutMeta
@@ -97,7 +98,7 @@ function Landing({ meta }: { meta: LayoutMeta }) {
         <div class="card bg-base-200 w-full max-w-sm">
           <div class="card-body gap-4 items-center text-center">
             <h1 class="card-title">{meta.name[appliedLocale.value]}</h1>
-            <a class="btn btn-primary" href="/#/solo">
+            <a class="btn btn-primary" href={sitePath('#/solo')}>
               {t('home.myBoards')}
             </a>
           </div>
@@ -128,7 +129,7 @@ function Landing({ meta }: { meta: LayoutMeta }) {
           <button type="submit" class="btn btn-primary">
             {t('join.join')}
           </button>
-          <a class="btn btn-ghost" href="/#/pair">
+          <a class="btn btn-ghost" href={sitePath('#/pair')}>
             {t('home.asDisplay')}
           </a>
           <a class="link text-sm" href="#/preview">

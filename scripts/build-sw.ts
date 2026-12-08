@@ -20,15 +20,14 @@ const { count, size, warnings } = await generateSW({
   clientsClaim: true,
   // The page asks before switching to a new version (see packages/ui/src/pwa.ts).
   skipWaiting: false,
-  navigateFallbackDenylist: [/^\/api\//, /^\/socket\.io\//, /^\/docs\//],
   runtimeCaching: [
     {
-      urlPattern: ({ url }) => url.pathname === '/layouts.json' || url.pathname === '/version.json',
+      urlPattern: ({ url }) => /\/(layouts|version)\.json$/.test(url.pathname),
       handler: 'NetworkFirst',
       options: { cacheName: 'sb-meta', networkTimeoutSeconds: 3 },
     },
     {
-      urlPattern: ({ url }) => url.pathname.startsWith('/docs/'),
+      urlPattern: ({ url }) => url.pathname.includes('/docs/'),
       handler: 'StaleWhileRevalidate',
       options: { cacheName: 'sb-docs', expiration: { maxEntries: 200 } },
     },

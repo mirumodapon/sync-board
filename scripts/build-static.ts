@@ -4,13 +4,15 @@
 import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { execSync } from 'node:child_process'
 import { join } from 'node:path'
-import { ROOT, listApps } from './lib/apps.ts'
+import { ROOT, SITE_BASE, listApps } from './lib/apps.ts'
 import { layoutsJson } from './lib/layouts.ts'
 import { run } from './lib/run.ts'
 
 const OUT = join(ROOT, 'dist-static')
 const t0 = Date.now()
 const env = { ...process.env, VITE_SB_STATIC: '1' }
+// GitHub Pages and other static hosts may serve the site from a sub-path (SB_BASE=/repo/);
+// .nojekyll keeps Pages from hiding files that start with an underscore.
 
 rmSync(OUT, { recursive: true, force: true })
 mkdirSync(OUT, { recursive: true })
@@ -34,7 +36,7 @@ for (const app of listApps()) {
   if (app.kind === 'server') continue
   const out = app.kind === 'docs' ? join(app.dir, '.vitepress/dist') : join(app.dir, 'dist')
   if (!existsSync(out)) throw new Error(`build:static: ${app.name} has no build output at ${out}`)
-  cpSync(out, join(OUT, app.base.replace(/^\//, '')), { recursive: true })
+  cpSync(out, join(OUT, app.base.slice(SITE_BASE.length)), { recursive: true })
 }
 
 let commit = 'unknown'
@@ -57,11 +59,12 @@ writeFileSync(
     2,
   ),
 )
+writeFileSync(join(OUT, '.nojekyll'), '')
 writeFileSync(join(OUT, 'layouts.json'), JSON.stringify(await layoutsJson(), null, 2))
 await run('node', ['scripts/build-sw.ts'], {
   cwd: ROOT,
   env: { ...process.env, SB_PUBLIC_DIR: OUT },
 })
 console.log(
-  `build:static: done in ${((Date.now() - t0) / 1000).toFixed(1)}s — serve dist-static/ from the site root`,
+  `build:static: done in ${((Date.now() - t0) / 1000).toFixed(1)}s — serve dist-static/ at ${SITE_BASE}`,
 )

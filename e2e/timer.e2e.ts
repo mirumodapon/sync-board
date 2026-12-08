@@ -65,14 +65,16 @@ test('timer display options: seconds only, green-to-red background, flashing nea
   await ctl.getByLabel('Countdown background from green to red').check()
   await choose(ctl.getByRole('combobox', { name: 'Flash the background below' }), '5 min')
   await expect(root).toHaveClass(/tm-tinted/)
-  // 5:00 left is at the threshold: flashing
-  await expect(root).toHaveClass(/tm-flash/)
+  // 5:00 is at the threshold, but the countdown has not started: no flashing yet
+  await expect(root).not.toHaveClass(/tm-flash/)
 
   await ctl.getByRole('button', { name: 'Control' }).click()
   await choose(ctl.getByRole('combobox', { name: 'Presets' }), '1:00')
   await expect(display.locator('.font-board')).toHaveText('1:00')
   await ctl.getByRole('button', { name: '−10s' }).click()
   await expect(display.locator('.font-board')).toHaveText('50')
+  // Under way (less than the full time left): flashing
+  await expect(root).toHaveClass(/tm-flash/)
   await display.screenshot({ path: test.info().outputPath('timer-tinted.png') })
 })
 

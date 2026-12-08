@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+import { BASE, sitePath } from './env.ts'
 import { signal } from '@preact/signals'
 import { Workbox } from 'workbox-window'
 
@@ -11,7 +12,7 @@ export const updateReady = signal<(() => void) | null>(null)
  */
 export function registerServiceWorker() {
   if (!import.meta.env.PROD || !('serviceWorker' in navigator) || !window.isSecureContext) return
-  const wb = new Workbox('/sw.js', { scope: '/' })
+  const wb = new Workbox(sitePath('sw.js'), { scope: BASE })
   wb.addEventListener('waiting', () => {
     updateReady.value = () => {
       wb.addEventListener('controlling', () => location.reload())

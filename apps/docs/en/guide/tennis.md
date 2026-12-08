@@ -21,6 +21,6 @@ Scored by the ITF Rules of Tennis: press **who won the point**, and games, sets,
 ## Controls
 
 - A **Point** button for each side; **Remove last point** undoes mistakes, as far back as needed.
-- **Serve** shows who is serving; before the match, press it on the other side to have them serve first.
+- **Serve** shows who is serving; if it is wrong (for example before the match), press it on the other side and the rest of the rotation follows.
 - Keyboard: `←` / `→` point to home / away, `Backspace` removes the last point.
 - Offline mode: swipe a score up to give a point, down to remove that side's last point.

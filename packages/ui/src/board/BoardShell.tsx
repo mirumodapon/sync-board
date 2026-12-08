@@ -24,6 +24,7 @@ import { isFullscreen, keepAwake, toggleFullscreen } from './device.ts'
 import { followBoardSettings } from './settings.ts'
 import { swipeHandlers, type SwipeFn } from './swipe.ts'
 import { audioUnlocked, unlockAudio } from './sound.ts'
+import { sitePath } from '../env.ts'
 
 export interface LayoutProps<S = any> {
   state: BoardState<S>
@@ -82,7 +83,7 @@ export function BoardShell({
       ),
       transport.on('navigate', ({ layoutId }) => {
         const url = new URL(location.href)
-        url.pathname = `/board-${layoutId}/`
+        url.pathname = sitePath(`board-${layoutId}/`)
         location.assign(url.toString())
       }),
     ]

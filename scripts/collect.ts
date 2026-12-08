@@ -2,8 +2,11 @@
 import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { execSync } from 'node:child_process'
 import { join } from 'node:path'
-import { DIST_DIR, PUBLIC_DIR, ROOT, listApps } from './lib/apps.ts'
+import { DIST_DIR, PUBLIC_DIR, ROOT, SITE_BASE, listApps } from './lib/apps.ts'
 import { layoutsJson } from './lib/layouts.ts'
+
+// The server always serves the site from "/"; SB_BASE is only for build:static.
+if (SITE_BASE !== '/') throw new Error('collect: SB_BASE is only supported by build:static')
 
 mkdirSync(PUBLIC_DIR, { recursive: true })
 for (const app of listApps()) {

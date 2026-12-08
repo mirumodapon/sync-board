@@ -62,8 +62,10 @@ test('solo board: tap a clock to start and pause it', async ({ page }) => {
 test('solo board: swipe a number up or down to change it', async ({ page }) => {
   await page.goto('/#/solo/new/basketball')
   await page.getByRole('button', { name: 'Create', exact: true }).click()
+  // Creating opens the board app; under load that page can take a while to boot.
+  await page.waitForURL(/board-basketball-classic\/#\/solo\//)
   const score = page.locator('.bb-away .bb-score')
-  await expect(score).toHaveText('0')
+  await expect(score).toHaveText('0', { timeout: 15_000 })
   const swipe = async (dy: number) => {
     const box = (await score.boundingBox())!
     const x = box.x + box.width / 2
