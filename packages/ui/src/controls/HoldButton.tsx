@@ -29,7 +29,7 @@ export function GuardedButton({
   const [armed, setArmed] = useState(false)
   const [holding, setHolding] = useState(false)
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const last = useRef(0)
+  const last = useRef(-Infinity)
 
   useEffect(() => () => void (timer.current && clearTimeout(timer.current)), [])
 

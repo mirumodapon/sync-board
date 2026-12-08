@@ -80,7 +80,23 @@ export class LocalTransport implements Transport {
   #onHide = () => {
     if (document.visibilityState === 'hidden') void this.#save()
   }
-  #onPageHide = () => void this.#save()
+  // A page kept in the back/forward cache is frozen: it must not stay the host, or the other
+  // windows wait for a host that never answers. Step down when hidden, run again when shown.
+  #onPageHide = (e: PageTransitionEvent) => {
+    void this.#save()
+    if (!e.persisted || this.#closed) return
+    this.#host?.close()
+    this.#host = null
+    this.isHost.value = false
+    this.#releaseLock?.()
+    this.#releaseLock = null
+  }
+  #onPageShow = (e: PageTransitionEvent) => {
+    if (e.persisted && !this.#closed && !this.#host) {
+      this.#post({ v: PROTOCOL_VERSION, type: 'hello' })
+      this.#elect()
+    }
+  }
 
   constructor(boardId: string, opts: { channel?: boolean } = {}) {
     this.boardId = boardId
@@ -91,6 +107,7 @@ export class LocalTransport implements Transport {
     this.#channel?.addEventListener('message', (e: MessageEvent<Msg>) => this.#onMessage(e.data))
     this.#post({ v: PROTOCOL_VERSION, type: 'hello' })
     window.addEventListener('pagehide', this.#onPageHide)
+    window.addEventListener('pageshow', this.#onPageShow)
     document.addEventListener('visibilitychange', this.#onHide)
     this.#elect()
   }
@@ -285,6 +302,7 @@ export class LocalTransport implements Transport {
     this.#releaseLock?.()
     this.#channel?.close()
     window.removeEventListener('pagehide', this.#onPageHide)
+    window.removeEventListener('pageshow', this.#onPageShow)
     document.removeEventListener('visibilitychange', this.#onHide)
   }
 }
