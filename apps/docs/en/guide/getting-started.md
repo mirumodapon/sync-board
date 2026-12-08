@@ -16,11 +16,11 @@ Room codes are 6 letters/digits (I, L, O and U are never used). Only the creator
 
 Pick any of these:
 
-| Method | Best for | Steps |
-|---|---|---|
-| QR code | tablets, phones | Scan **Open display** on the controller's **Share** tab |
+| Method       | Best for                      | Steps                                                                               |
+| ------------ | ----------------------------- | ----------------------------------------------------------------------------------- |
+| QR code      | tablets, phones               | Scan **Open display** on the controller's **Share** tab                             |
 | Pairing code | TVs, projectors (no keyboard) | Open `/#/pair` on the display; enter the 4-digit code under **Share → Add display** |
-| Room code | any device | Open a board URL (e.g. `/board-timer-classic/`) and type the room code |
+| Room code    | any device                    | Open a board URL (e.g. `/board-timer-classic/`) and type the room code              |
 
 Tap the display once when it opens: browsers only allow sound after a tap, and it also enters full screen.
 
@@ -34,13 +34,13 @@ Tap the display once when it opens: browsers only allow sound after a tap, and i
 
 ### Keyboard shortcuts (timer)
 
-| Key | Action |
-|---|---|
-| `Space` | Start / pause |
-| `↑` / `↓` | ±10 seconds |
-| `Shift + ↑` / `Shift + ↓` | ±1 minute |
-| `R` (hold) | Reset |
-| `?` | Show shortcuts |
+| Key                       | Action         |
+| ------------------------- | -------------- |
+| `Space`                   | Start / pause  |
+| `↑` / `↓`                 | ±10 seconds    |
+| `Shift + ↑` / `Shift + ↓` | ±1 minute      |
+| `R` (hold)                | Reset          |
+| `?`                       | Show shortcuts |
 
 ## 4. Several controllers
 

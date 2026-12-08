@@ -5,7 +5,10 @@ function sidebar(prefix: string, zh: boolean): DefaultTheme.Sidebar {
   return [
     {
       text: t('使用說明', 'Guide'),
-      items: [{ text: t('快速開始', 'Getting started'), link: `${prefix}/guide/getting-started` }],
+      items: [
+        { text: t('快速開始', 'Getting started'), link: `${prefix}/guide/getting-started` },
+        { text: t('籃球', 'Basketball'), link: `${prefix}/guide/basketball` },
+      ],
     },
     {
       text: t('部署', 'Deployment'),
