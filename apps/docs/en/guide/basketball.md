@@ -24,7 +24,8 @@ When creating the board you can enter team names, a short name (up to 4 characte
 
 ## Fouls and periods
 
-- A team shows **Bonus** one foul before the penalty (the 4th foul in FIBA): the next foul gives free throws.
+- A team shows **Bonus** one foul before the penalty (the 4th foul in FIBA): the next foul gives free throws. It can be turned off under **Settings → Board options**.
+- **Team fouls as lights** shows team fouls as a row of lights (one per foul up to the penalty) instead of a number; they turn to the alert colour in the bonus.
 - **Next period** needs a **long press**. It resets both clocks and the team fouls, and refills timeouts at half time.
 - Overtime continues the 4th period's team fouls (FIBA).
 - **New game** (long press) clears the score but keeps the teams.

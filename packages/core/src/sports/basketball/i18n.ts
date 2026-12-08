@@ -15,6 +15,8 @@ export default defineMessages({
     shotClockOff: '關閉進攻',
     shotClockOnAgain: '開啟進攻',
     shotAutoOff: '大表少於進攻時間時自動關閉',
+    showBonus: '團隊犯規 {n} 次後顯示「加罰」',
+    foulLights: '團隊犯規以燈號顯示',
     period: '節',
     periodN: '第 {n} 節',
     overtimeN: '延長賽 {n}',
@@ -31,6 +33,7 @@ export default defineMessages({
     points: '+{n}',
     minusOne: '−1',
     history: {
+      display: '變更看板顯示方式',
       score: '{team} {points} 分',
       foul: '{team} 犯規 {delta}',
       timeout: '{team} 喊暫停',
@@ -71,6 +74,8 @@ export default defineMessages({
     shotClockOff: 'Shot clock off',
     shotClockOnAgain: 'Shot clock on',
     shotAutoOff: 'Switch off when the game clock is lower',
+    showBonus: 'Show "Bonus" after {n} team fouls',
+    foulLights: 'Team fouls as lights',
     period: 'Period',
     periodN: 'Period {n}',
     overtimeN: 'Overtime {n}',
@@ -87,6 +92,7 @@ export default defineMessages({
     points: '+{n}',
     minusOne: '−1',
     history: {
+      display: 'Board display changed',
       score: '{team} {points}',
       foul: '{team} foul {delta}',
       timeout: '{team} timeout',

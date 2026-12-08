@@ -87,3 +87,22 @@ test('basketball: score, fouls, shot clock and two layouts', async ({ browser })
   await choose(row.getByRole('combobox', { name: 'Layout' }), /Broadcast bar/)
   await expect(classic).toHaveURL(/board-basketball-overlay/)
 })
+
+test('basketball: team fouls as lights, bonus label can be hidden', async ({ browser }) => {
+  const { ctl, code } = await createGame(browser)
+  const board = await display(browser, 'board-basketball-classic', code)
+  const home = ctl.locator('section.grid > div').nth(0)
+  for (let i = 0; i < 4; i++)
+    await home
+      .getByRole('button', { name: /^(Team fouls|Bonus) \+1$/ })
+      .click()
+      .then(() => ctl.waitForTimeout(200))
+  await expect(board.locator('.bb-home')).toContainText('Bonus')
+
+  await ctl.getByRole('button', { name: 'Settings' }).click()
+  await ctl.getByLabel('Show "Bonus" after 4 team fouls').uncheck()
+  await expect(board.locator('.bb-home')).not.toContainText('Bonus')
+  await ctl.getByLabel('Team fouls as lights').check()
+  await expect(board.locator('.bb-home .bb-fouls')).toHaveAttribute('aria-label', '4')
+  await expect(board.locator('.bb-home .bb-fouls > span')).toHaveCount(5)
+})

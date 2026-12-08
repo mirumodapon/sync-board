@@ -45,7 +45,22 @@ export interface BasketballState {
   shotAutoOff?: boolean
   /** A 24 / 14 button is held down: the shot clock waits at the reset value. */
   shotHeld?: boolean
+  /** Board display preferences (Settings → Board options). */
+  display?: Partial<BasketballDisplay>
 }
+
+export interface BasketballDisplay {
+  /** Show "Bonus" once a team reaches the foul limit minus one. */
+  bonus: boolean
+  /** Team fouls as a row of lights instead of a number. */
+  foulLights: boolean
+}
+
+export const basketballDisplay = (s: BasketballState): BasketballDisplay => ({
+  bonus: true,
+  foulLights: false,
+  ...s.display,
+})
 
 const MIN = 60_000
 const SIDES = ['home', 'away'] as const
@@ -341,6 +356,14 @@ function reduce(
     }
     case 'shot.autoOff':
       return p.on === isShotAutoOff(s) ? state : sport({ shotAutoOff: p.on })
+    case 'display.set': {
+      const display = { ...s.display, ...(action.payload as Partial<BasketballDisplay>) }
+      const before = basketballDisplay(s)
+      const after = basketballDisplay({ ...s, display })
+      return before.bonus === after.bonus && before.foulLights === after.foulLights
+        ? state
+        : sport({ display })
+    }
     case 'period.adjust': {
       // Corrects the number only; clocks, fouls and timeouts stay as they are.
       const period = Math.max(1, Math.min(s.options.periods + 9, s.period + p.delta))
@@ -486,6 +509,10 @@ export const basketball = defineSport<BasketballState, BasketballOptions>({
     'shot.toggle': {
       schema: v.object({ on: v.boolean() }),
       describe: (p) => ({ key: p.on ? 'basketball.history.shotOn' : 'basketball.history.shotOff' }),
+    },
+    'display.set': {
+      schema: v.object({ bonus: v.optional(v.boolean()), foulLights: v.optional(v.boolean()) }),
+      describe: () => ({ key: 'basketball.history.display' }),
     },
     'shot.autoOff': {
       schema: v.object({ on: v.boolean() }),
@@ -711,6 +738,27 @@ export const basketball = defineSport<BasketballState, BasketballOptions>({
           action: ({ state }) => ({
             type: 'shot.autoOff',
             payload: { on: !isShotAutoOff(state.sport) },
+          }),
+        },
+        {
+          kind: 'toggle',
+          label: ({ state }) => ({
+            key: 'basketball.showBonus',
+            params: { n: state.sport.options.teamFoulLimit - 1 },
+          }),
+          value: ({ state }) => basketballDisplay(state.sport).bonus,
+          action: ({ state }) => ({
+            type: 'display.set',
+            payload: { bonus: !basketballDisplay(state.sport).bonus },
+          }),
+        },
+        {
+          kind: 'toggle',
+          label: { key: 'basketball.foulLights' },
+          value: ({ state }) => basketballDisplay(state.sport).foulLights,
+          action: ({ state }) => ({
+            type: 'display.set',
+            payload: { foulLights: !basketballDisplay(state.sport).foulLights },
           }),
         },
       ],

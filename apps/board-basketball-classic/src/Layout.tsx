@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'preact/hooks'
 import { IconCaretLeftFilled, IconCaretRightFilled } from '@tabler/icons-preact'
 import {
+  basketballDisplay,
   inBonus,
   isRunning,
   periodLabel,
@@ -35,9 +36,21 @@ function Bump({ value, swipe, class: cls }: { value: number; swipe?: string; cla
   )
 }
 
-function Dots({ n, max, class: cls }: { n: number; max: number; class: string }) {
+function Dots({
+  n,
+  max,
+  class: cls,
+  kind = 'bb-timeouts',
+  swipe,
+}: {
+  n: number
+  max: number
+  class: string
+  kind?: string
+  swipe?: string
+}) {
   return (
-    <span class="bb-timeouts flex gap-[0.6cqmin]" aria-label={String(n)}>
+    <span class={`${kind} flex gap-[0.6cqmin]`} aria-label={String(n)} data-swipe={swipe}>
       {Array.from({ length: max }, (_, i) => (
         <span
           key={i}
@@ -57,7 +70,9 @@ function Team({
     s: BasketballState
   }) {
   const team = state.teams![side]
-  const bonus = inBonus(s, side)
+  const display = basketballDisplay(s)
+  const bonus = display.bonus && inBonus(s, side)
+  const limit = s.options.teamFoulLimit
   return (
     <section
       data-side={side}
@@ -78,12 +93,23 @@ function Team({
       <div class="bb-stats flex items-center gap-[3cqmin] text-board-muted">
         <span class="flex items-center gap-[1cqmin]">
           {t('basketball.fouls')}
-          <b
-            data-swipe="fouls"
-            class={`font-board tabular-nums ${bonus ? 'text-board-alert' : 'text-board-fg'}`}
-          >
-            {s.teamFouls[side]}
-          </b>
+          {display.foulLights ? (
+            // One light per foul up to the limit; they turn to the alert colour in the bonus.
+            <Dots
+              n={Math.min(s.teamFouls[side], limit)}
+              max={limit}
+              kind="bb-fouls"
+              swipe="fouls"
+              class={bonus ? 'bg-board-alert' : 'bg-board-fg'}
+            />
+          ) : (
+            <b
+              data-swipe="fouls"
+              class={`font-board tabular-nums ${bonus ? 'text-board-alert' : 'text-board-fg'}`}
+            >
+              {s.teamFouls[side]}
+            </b>
+          )}
           {bonus && <span class="text-board-alert font-semibold">{t('basketball.bonus')}</span>}
         </span>
         <span class="flex items-center gap-[1cqmin]">

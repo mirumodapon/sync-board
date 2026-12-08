@@ -1,4 +1,5 @@
 import {
+  basketballDisplay,
   inBonus,
   isRunning,
   periodLabel,
@@ -37,8 +38,22 @@ function TeamCell({
         {s.score[side]}
       </div>
       <div class="flex flex-col justify-center gap-[0.15em] px-[0.5em] bg-base-200 text-[0.45em] leading-none">
-        <span class={inBonus(s, side) ? 'text-error font-bold' : 'opacity-70'}>
-          F {s.teamFouls[side]}
+        <span
+          class={`flex items-center gap-[0.25em] ${basketballDisplay(s).bonus && inBonus(s, side) ? 'text-error font-bold' : 'opacity-70'}`}
+        >
+          F
+          {basketballDisplay(s).foulLights ? (
+            <span class="ov-fouls flex gap-[0.15em]" aria-label={String(s.teamFouls[side])}>
+              {Array.from({ length: s.options.teamFoulLimit }, (_, i) => (
+                <span
+                  key={i}
+                  class={`inline-block size-[0.6em] rounded-full ${i < s.teamFouls[side] ? 'bg-current' : 'bg-current/25'}`}
+                />
+              ))}
+            </span>
+          ) : (
+            s.teamFouls[side]
+          )}
         </span>
         <span class="opacity-70">TO {s.timeoutsLeft[side]}</span>
       </div>
