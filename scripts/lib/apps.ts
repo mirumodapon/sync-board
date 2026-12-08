@@ -38,6 +38,17 @@ interface SyncBoardField {
   devPort?: number
 }
 
+/**
+ * Path the whole site is served from: "/" (default, the server) or e.g. "/repo/" for a GitHub
+ * Pages project site (`SB_BASE=/repo/ pnpm build:static`).
+ */
+export const SITE_BASE = normaliseBase(process.env.SB_BASE)
+
+function normaliseBase(v: string | undefined): string {
+  if (!v || v === '/') return '/'
+  return `/${v.replace(/^\/+|\/+$/g, '')}/`
+}
+
 export function listApps(): AppInfo[] {
   return readdirSync(APPS_DIR, { withFileTypes: true })
     .filter((d) => d.isDirectory() && existsSync(join(APPS_DIR, d.name, 'package.json')))
@@ -48,7 +59,7 @@ export function listApps(): AppInfo[] {
       }
       if (!pkg.syncBoard) throw new Error(`apps/${d.name}/package.json is missing "syncBoard"`)
       const { kind, sport, devPort } = pkg.syncBoard
-      const base = kind === 'index' ? '/' : kind === 'docs' ? '/docs/' : `/${d.name}/`
+      const base = SITE_BASE + (kind === 'index' ? '' : kind === 'docs' ? 'docs/' : `${d.name}/`)
       const info: AppInfo = { name: d.name, dir, kind, base }
       if (sport !== undefined) info.sport = sport
       if (devPort !== undefined) info.devPort = devPort

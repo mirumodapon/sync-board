@@ -9,7 +9,7 @@ import {
 import type { ComponentChildren } from 'preact'
 import { useEffect, useState } from 'preact/hooks'
 import { SPORT_CATEGORIES, SPORT_IDS, getSport } from '@sync-board/core'
-import { STATIC_BUILD, NamedIcon, lobbySocket, recentRooms, useT } from '@sync-board/ui'
+import { STATIC_BUILD, NamedIcon, lobbySocket, recentRooms, useT, sitePath } from '@sync-board/ui'
 import { TopBar } from '../TopBar.tsx'
 
 function Entry({
@@ -144,7 +144,7 @@ export function Home() {
               hint={t(STATIC_BUILD ? 'home.myBoardsHint' : 'home.soloHint')}
             />
             <Entry
-              href="/docs/"
+              href={sitePath('docs/')}
               icon={<IconBook size={22} />}
               title={t('home.docs')}
               hint={t('home.docsHint')}

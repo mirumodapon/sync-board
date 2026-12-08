@@ -8,6 +8,7 @@ import {
   loadLayouts,
   lobbySocket,
   useT,
+  sitePath,
 } from '@sync-board/ui'
 
 /** A screen waiting to become a display: shows a 4-digit code a controller enters. */
@@ -61,7 +62,10 @@ export function Pair() {
             <IconLoader2 size={96} class="animate-spin opacity-60" />
           )}
           {code && (
-            <QrCode value={new URL(`/#/claim/${code}`, location.origin).toString()} class="w-40" />
+            <QrCode
+              value={new URL(sitePath(`#/claim/${code}`), location.origin).toString()}
+              class="w-40"
+            />
           )}
           <p class="opacity-60">{failed ? t('connection.reconnecting') : t('room.pairWaiting')}</p>
         </div>

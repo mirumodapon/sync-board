@@ -1,5 +1,10 @@
 import { defineConfig, type DefaultTheme } from 'vitepress'
 
+// The site base ("/" or a GitHub Pages project path such as "/repo/"); docs live under it.
+const SITE = process.env.SB_BASE
+  ? `/${process.env.SB_BASE.replace(/^\/+|\/+$/g, '')}/`.replace('//', '/')
+  : '/'
+
 function sidebar(prefix: string, zh: boolean): DefaultTheme.Sidebar {
   const t = (a: string, b: string) => (zh ? a : b)
   return [
@@ -99,10 +104,10 @@ function nav(prefix: string, zh: boolean): DefaultTheme.NavItem[] {
 
 export default defineConfig({
   title: 'Sync Board',
-  base: '/docs/',
+  base: `${SITE}docs/`,
   cleanUrls: false,
   lastUpdated: false,
-  head: [['link', { rel: 'icon', href: '/icons/favicon.svg' }]],
+  head: [['link', { rel: 'icon', href: `${SITE}icons/favicon.svg` }]],
   themeConfig: {
     logo: '/logo.svg',
     search: { provider: 'local' },

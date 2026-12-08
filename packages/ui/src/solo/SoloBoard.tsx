@@ -16,6 +16,7 @@ import { useShortcuts } from '../controls/shortcuts.ts'
 import { useT } from '../i18n.ts'
 import { LocalTransport } from './local-transport.ts'
 import { persistStorage } from './store.ts'
+import { sitePath } from '../env.ts'
 
 export interface SoloBoardProps {
   boardId: string
@@ -106,7 +107,7 @@ export function SoloBoard({ boardId, display, meta, Layout, transparent }: SoloB
             corner: (
               <a
                 class="btn btn-circle btn-lg opacity-60 hover:opacity-100 focus-visible:opacity-100"
-                href={`/#/solo/${boardId}`}
+                href={sitePath(`#/solo/${boardId}`)}
                 aria-label={t('board.panel')}
                 title={t('board.panel')}
               >
