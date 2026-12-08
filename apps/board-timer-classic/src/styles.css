@@ -1,3 +1,8 @@
 @import 'tailwindcss';
 @import '@sync-board/theme/tailwind.css';
 @source '../../../packages/ui/src';
+
+/* Digits scale with the board container (cq units) and the font-size setting. */
+.sb-board .font-board {
+  font-size: calc(min(30cqw, 62cqh) * var(--sb-font-scale, 1));
+}
