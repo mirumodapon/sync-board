@@ -4,6 +4,8 @@ export interface ClockFormat {
   /** Show tenths of a second below this value (e.g. 60_000 for basketball). */
   tenthsBelowMs?: DurationMs
   direction: 'up' | 'down'
+  /** Plain seconds ("24", "4.3"), e.g. a shot clock. */
+  secondsOnly?: boolean
 }
 
 const pad = (n: number) => String(n).padStart(2, '0')
@@ -22,6 +24,7 @@ export function formatClock(ms: DurationMs, fmt: ClockFormat): string {
   const h = Math.floor(total / 3600)
   const m = Math.floor((total % 3600) / 60)
   const s = total % 60
+  if (fmt.secondsOnly) return String(total)
   return h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${m}:${pad(s)}`
 }
 

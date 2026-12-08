@@ -111,3 +111,15 @@ describe('estimateOffset', () => {
     )
   })
 })
+
+describe('formatClock secondsOnly', () => {
+  it('shows plain seconds and tenths for shot clocks', () => {
+    expect(formatClock(24_000, { direction: 'down', secondsOnly: true })).toBe('24')
+    expect(
+      formatClock(13_200, { direction: 'down', secondsOnly: true, tenthsBelowMs: 5_000 }),
+    ).toBe('14')
+    expect(formatClock(4_320, { direction: 'down', secondsOnly: true, tenthsBelowMs: 5_000 })).toBe(
+      '4.4',
+    )
+  })
+})
