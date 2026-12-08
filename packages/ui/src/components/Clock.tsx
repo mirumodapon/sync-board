@@ -16,6 +16,8 @@ export interface ClockProps {
   /** Switch to the alert colour below this many ms (countdowns only). */
   alertBelowMs?: number
   secondsOnly?: boolean
+  /** Below this many ms show seconds only ("45" instead of "0:45"). */
+  secondsBelowMs?: number
   /** Swipe target on solo boards (sets `data-swipe`). */
   swipe?: string
   class?: string
@@ -28,6 +30,7 @@ export function Clock({
   tenthsBelowMs: layoutTenths,
   alertBelowMs,
   secondsOnly,
+  secondsBelowMs,
   swipe,
   class: cls = '',
 }: ClockProps) {
@@ -38,6 +41,7 @@ export function Clock({
     direction: timer.direction,
     ...(tenthsBelowMs !== undefined ? { tenthsBelowMs } : {}),
     ...(secondsOnly ? { secondsOnly } : {}),
+    ...(secondsBelowMs !== undefined ? { secondsBelowMs } : {}),
   }
   const alert =
     timer.direction === 'down' &&

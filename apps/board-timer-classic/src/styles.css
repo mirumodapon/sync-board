@@ -6,3 +6,28 @@
 .sb-board .font-board {
   font-size: calc(min(30cqw, 62cqh) * var(--sb-font-scale, 1));
 }
+
+/* Coloured countdown background (Settings → Board options): light text on any hue. */
+.tm-tinted,
+.tm-tinted .tm-title,
+.tm-tinted .tm-status,
+.tm-tinted .text-board-alert {
+  color: #fff;
+}
+.tm-root {
+  transition: background-color 0.4s linear;
+}
+.tm-flash {
+  animation: tm-flash 1s steps(1, end) infinite;
+}
+@keyframes tm-flash {
+  50% {
+    background-color: var(--color-board-alert);
+    color: var(--color-board-bg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tm-flash {
+    animation-duration: 2s;
+  }
+}

@@ -24,6 +24,8 @@ export interface ClockFormat {
   direction: 'up' | 'down'
   /** Plain seconds ("24", "4.3"), e.g. a shot clock. */
   secondsOnly?: boolean
+  /** Below this value drop the minutes: "45" instead of "0:45". */
+  secondsBelowMs?: DurationMs
 }
 
 const pad = (n: number) => String(n).padStart(2, '0')
@@ -47,7 +49,8 @@ export function formatClock(ms: DurationMs, fmt: ClockFormat): string {
   const h = Math.floor(total / 3600)
   const m = Math.floor((total % 3600) / 60)
   const s = total % 60
-  if (fmt.secondsOnly) return String(total)
+  if (fmt.secondsOnly || (fmt.secondsBelowMs !== undefined && v < fmt.secondsBelowMs))
+    return String(total)
   return h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${m}:${pad(s)}`
 }
 

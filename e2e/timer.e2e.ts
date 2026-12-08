@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { choose } from './helpers.ts'
 
 test('create a timer, show it on a display, control it from a second device', async ({
   browser,
@@ -42,4 +43,35 @@ test('create a timer, show it on a display, control it from a second device', as
   // Undo from the first controller restores the time
   await ctl.getByRole('button', { name: 'Undo' }).first().click()
   await expect(display.locator('.font-board')).toHaveText(frozen!)
+})
+
+test('timer display options: seconds only, green-to-red background, flashing near the end', async ({
+  browser,
+}) => {
+  const ctl = await (await browser.newContext()).newPage()
+  await ctl.goto('/#/new/timer')
+  await ctl.getByRole('button', { name: 'Create', exact: true }).click()
+  await expect(ctl).toHaveURL(/#\/r\/[0-9A-Z]{6}/)
+  const code = /#\/r\/([0-9A-Z]{6})/.exec(ctl.url())![1]!
+  const display = await (
+    await browser.newContext({ viewport: { width: 1280, height: 720 } })
+  ).newPage()
+  await display.goto(`/board-timer-classic/#/r/${code}`)
+  const root = display.locator('.tm-root')
+  await expect(root).not.toHaveClass(/tm-tinted/)
+
+  await ctl.getByRole('button', { name: 'Settings' }).click()
+  await ctl.getByLabel('Last 60 s: seconds only').check()
+  await ctl.getByLabel('Countdown background from green to red').check()
+  await choose(ctl.getByRole('combobox', { name: 'Flash the background below' }), '5 min')
+  await expect(root).toHaveClass(/tm-tinted/)
+  // 5:00 left is at the threshold: flashing
+  await expect(root).toHaveClass(/tm-flash/)
+
+  await ctl.getByRole('button', { name: 'Control' }).click()
+  await choose(ctl.getByRole('combobox', { name: 'Presets' }), '1:00')
+  await expect(display.locator('.font-board')).toHaveText('1:00')
+  await ctl.getByRole('button', { name: '−10s' }).click()
+  await expect(display.locator('.font-board')).toHaveText('50')
+  await display.screenshot({ path: test.info().outputPath('timer-tinted.png') })
 })

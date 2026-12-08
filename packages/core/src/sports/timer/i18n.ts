@@ -15,8 +15,15 @@ export default defineMessages({
     tenthsLastMinute: '最後一分鐘',
     tenthsAlways: '一律顯示',
     title: '標題',
+    hideMinutes: '最後 60 秒只顯示秒數',
+    gradient: '倒數時背景由綠轉紅',
+    flash: '剩餘時間少於此值時背景閃爍',
+    flashOff: '不閃爍',
+    flashSeconds: '{n} 秒',
+    flashMinutes: '{n} 分鐘',
     history: {
       title: '標題改為「{title}」',
+      display: '變更計時器顯示方式',
     },
     shortcuts: {
       toggle: '開始 / 暫停',
@@ -41,8 +48,15 @@ export default defineMessages({
     tenthsLastMinute: 'Last minute',
     tenthsAlways: 'Always',
     title: 'Title',
+    hideMinutes: 'Last 60 s: seconds only',
+    gradient: 'Countdown background from green to red',
+    flash: 'Flash the background below',
+    flashOff: 'Off',
+    flashSeconds: '{n} s',
+    flashMinutes: '{n} min',
     history: {
       title: 'Title set to "{title}"',
+      display: 'Timer display changed',
     },
     shortcuts: {
       toggle: 'Start / pause',

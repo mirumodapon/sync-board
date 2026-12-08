@@ -31,6 +31,10 @@ Browsers only play sound after the page has been touched: if "Tap to enable soun
 - **Set**: type a time such as `90` (seconds), `5:00` or `1:30:00`.
 - **Reset**: **press and hold** to avoid accidents.
 - **Tenths**: choose when to show tenths of a second: board default, never, last minute only, or always (e.g. `4:59.8`).
+- The timer has more options (**Settings → Board options**):
+  - **Last 60 s: seconds only**: `0:45` shows as `45`.
+  - **Countdown background from green to red**: the less time is left, the redder it gets, readable from across the room.
+  - **Flash the background**: below the chosen time (5 s to 5 min) the background flashes, and keeps flashing at zero until reset.
 - **Undo / redo**: arrows at the top right, or `Ctrl/⌘ + Z`, `Ctrl/⌘ + Shift + Z`.
 
 ### Keyboard shortcuts (timer)

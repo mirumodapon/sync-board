@@ -11,10 +11,29 @@ export interface TimerOptions {
   durationMs: number
 }
 
+/** How the board shows the timer (Settings → Board options). */
+export interface TimerDisplay {
+  /** In the last minute show only seconds ("45" instead of "0:45"). */
+  hideMinutes: boolean
+  /** Countdown background goes from green to red as time runs out. */
+  gradient: boolean
+  /** Flash the background at or below this many ms left; 0 = off. */
+  flashBelowMs: number
+}
+
 export interface TimerSportState {
   options: TimerOptions
   title: string
+  display?: Partial<TimerDisplay>
 }
+
+export const FLASH_STEPS = [0, 5_000, 10_000, 15_000, 30_000, 60_000, 120_000, 300_000] as const
+export const timerDisplay = (s: TimerSportState): TimerDisplay => ({
+  hideMinutes: false,
+  gradient: false,
+  flashBelowMs: 0,
+  ...s.display,
+})
 
 const MIN = 60_000
 
@@ -67,6 +86,14 @@ export const timer = defineSport<TimerSportState, TimerOptions>({
       }),
       describe: (p) => ({ key: p.direction === 'up' ? 'timer.countUp' : 'timer.countDown' }),
     },
+    'display.set': {
+      schema: v.object({
+        hideMinutes: v.optional(v.boolean()),
+        gradient: v.optional(v.boolean()),
+        flashBelowMs: v.optional(v.picklist([...FLASH_STEPS])),
+      }),
+      describe: () => ({ key: 'timer.history.display' }),
+    },
     'title.set': {
       schema: v.object({ title: v.pipe(v.string(), v.maxLength(60)) }),
       describe: (p) => ({ key: 'timer.history.title', params: { title: p.title } }),
@@ -88,6 +115,13 @@ export const timer = defineSport<TimerSportState, TimerOptions>({
             ),
           },
         }
+      }
+      case 'display.set': {
+        const display = { ...state.sport.display, ...(p as Partial<TimerDisplay>) }
+        return JSON.stringify(timerDisplay({ ...state.sport, display })) ===
+          JSON.stringify(timerDisplay(state.sport))
+          ? state
+          : { ...state, sport: { ...state.sport, display } }
       }
       case 'title.set':
         return p.title === state.sport.title
@@ -133,7 +167,46 @@ export const timer = defineSport<TimerSportState, TimerOptions>({
     },
   ],
   settings: [
-    { id: 'display', layout: 'stack', items: [tenthsSetting('main', { key: 'timer.name' })] },
+    {
+      id: 'display',
+      layout: 'stack',
+      items: [
+        tenthsSetting('main', { key: 'timer.name' }),
+        {
+          kind: 'toggle',
+          label: { key: 'timer.hideMinutes' },
+          value: ({ state }) => timerDisplay(state.sport).hideMinutes,
+          action: ({ state }) => ({
+            type: 'display.set',
+            payload: { hideMinutes: !timerDisplay(state.sport).hideMinutes },
+          }),
+        },
+        {
+          kind: 'toggle',
+          label: { key: 'timer.gradient' },
+          value: ({ state }) => timerDisplay(state.sport).gradient,
+          action: ({ state }) => ({
+            type: 'display.set',
+            payload: { gradient: !timerDisplay(state.sport).gradient },
+          }),
+        },
+        {
+          kind: 'select',
+          label: { key: 'timer.flash' },
+          options: FLASH_STEPS.map((ms) => ({
+            value: String(ms),
+            label:
+              ms === 0
+                ? { key: 'timer.flashOff' }
+                : ms < 60_000
+                  ? { key: 'timer.flashSeconds', params: { n: ms / 1000 } }
+                  : { key: 'timer.flashMinutes', params: { n: ms / 60_000 } },
+          })),
+          value: ({ state }) => String(timerDisplay(state.sport).flashBelowMs),
+          action: (value) => ({ type: 'display.set', payload: { flashBelowMs: Number(value) } }),
+        },
+      ],
+    },
   ],
   tap: { main: toggle },
   swipe: {
