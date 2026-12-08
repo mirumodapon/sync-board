@@ -24,8 +24,11 @@ export interface TimerControlProps {
   run: (a: ActionInput | ActionInput[] | null) => void
 }
 
-const signed = (ms: number) =>
-  `${ms > 0 ? '+' : '−'}${formatClock(Math.abs(ms), { direction: 'up' }).replace(/^0:/, '')}${Math.abs(ms) < 60_000 ? 's' : ''}`
+const signed = (ms: number) => {
+  const abs = Math.abs(ms)
+  const sign = ms > 0 ? '+' : '−'
+  return abs < 60_000 ? `${sign}${abs / 1000}s` : `${sign}${formatClock(abs, { direction: 'up' })}`
+}
 
 export function TimerControl({ item, state, clock, label, run }: TimerControlProps) {
   const t = useT()
@@ -57,6 +60,34 @@ export function TimerControl({ item, state, clock, label, run }: TimerControlPro
     if (ms !== null) run({ type: 'timer.set', payload: { id, ms } })
     dialog.current?.close()
   }
+
+  if (item.compact)
+    return (
+      <div class="flex flex-col items-center gap-1 rounded-box bg-base-200 p-2 w-full">
+        {label && <div class="text-xs opacity-70">{label}</div>}
+        <Clock
+          timer={timer}
+          clock={clock}
+          {...(item.tenthsBelowMs !== undefined ? { tenthsBelowMs: item.tenthsBelowMs } : {})}
+          alertBelowMs={0}
+          {...(item.secondsOnly ? { secondsOnly: true } : {})}
+          class="text-4xl font-bold leading-none"
+        />
+        {item.adjust && (
+          <div class="flex gap-1">
+            {item.adjust.map((d) => (
+              <GuardedButton
+                key={d}
+                class="btn btn-xs tabular-nums"
+                onRun={() => run({ type: 'timer.adjust', payload: { ids: [id], deltaMs: d } })}
+              >
+                {signed(d)}
+              </GuardedButton>
+            ))}
+          </div>
+        )}
+      </div>
+    )
 
   return (
     <div class="flex flex-col items-center gap-3 w-full">

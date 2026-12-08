@@ -30,6 +30,7 @@ export type ControlItem<S = unknown> =
       variant?: 'primary' | 'secondary' | 'accent' | 'neutral' | 'danger' | 'team' | 'ghost'
       guard?: Guard
       disabled?: (ctx: ControlContext<S>) => boolean
+      hidden?: (ctx: ControlContext<S>) => boolean
       active?: (ctx: ControlContext<S>) => boolean
     }
   | {
@@ -50,6 +51,9 @@ export type ControlItem<S = unknown> =
       allowSet?: boolean
       allowReset?: boolean
       tenthsBelowMs?: DurationMs
+      /** Small display without the big start button (secondary clocks such as a shot clock). */
+      compact?: boolean
+      secondsOnly?: boolean
     }
   | {
       kind: 'toggle'
@@ -68,6 +72,7 @@ export type ControlItem<S = unknown> =
       kind: 'value'
       label: Label<S>
       value: (ctx: ControlContext<S>) => MessageRef | string | number
+      big?: boolean
     }
   | { kind: 'custom'; component: string }
 
@@ -91,4 +96,6 @@ export interface ShortcutDef<S = unknown> {
   run: ActionBuilder<S> | ShortcutCommand
   /** Must be held for 600 ms (for destructive actions). */
   hold?: boolean
+  /** Not listed in the help overlay (another def documents this key). */
+  hidden?: boolean
 }

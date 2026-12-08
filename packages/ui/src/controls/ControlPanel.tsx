@@ -65,6 +65,7 @@ function Item({
   const label = 'label' in item ? resolveLabel(item.label, ctx, t) : ''
   switch (item.kind) {
     case 'button': {
+      if (item.hidden?.(ctx)) return null
       const teamColor =
         item.variant === 'team' && ctx.side ? ctx.state.teams?.[ctx.side].color : undefined
       const active = item.active?.(ctx)
@@ -92,14 +93,22 @@ function Item({
     case 'stepper':
       return (
         <div class="flex items-center gap-2 w-full">
-          <GuardedButton class="btn btn-lg btn-square" onRun={() => run(item.dec(ctx))} title="−">
+          <GuardedButton
+            class="btn btn-lg btn-square"
+            onRun={() => run(item.dec(ctx))}
+            title={`${label} −1`}
+          >
             <IconMinus />
           </GuardedButton>
           <div class="flex-1 text-center">
             <div class="text-xs opacity-70">{label}</div>
             <div class="text-3xl font-board tabular-nums font-bold">{text(item.value(ctx), t)}</div>
           </div>
-          <GuardedButton class="btn btn-lg btn-square" onRun={() => run(item.inc(ctx))} title="+">
+          <GuardedButton
+            class="btn btn-lg btn-square"
+            onRun={() => run(item.inc(ctx))}
+            title={`${label} +1`}
+          >
             <IconPlus />
           </GuardedButton>
         </div>
@@ -139,8 +148,16 @@ function Item({
     case 'value':
       return (
         <div class="text-center w-full">
-          <div class="text-xs opacity-70">{label}</div>
-          <div class="text-2xl font-bold">{text(item.value(ctx), t)}</div>
+          {label && <div class="text-xs opacity-70">{label}</div>}
+          <div
+            class={
+              item.big
+                ? 'font-board text-6xl font-bold tabular-nums leading-none py-1'
+                : 'text-2xl font-bold'
+            }
+          >
+            {text(item.value(ctx), t)}
+          </div>
         </div>
       )
     case 'custom': {

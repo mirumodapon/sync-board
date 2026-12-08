@@ -2,6 +2,18 @@ import type { ShortcutDef } from '@sync-board/core'
 import { useT } from '../i18n.ts'
 import { APP_SHORTCUTS, prettyKey } from '../controls/shortcuts.ts'
 
+/** One row per label; defs sharing a label (home / away keys) are merged. */
+function rows(defs: ShortcutDef[]): ShortcutDef[] {
+  const byLabel = new Map<string, ShortcutDef>()
+  for (const d of defs) {
+    const id = JSON.stringify(d.label)
+    const cur = byLabel.get(id)
+    if (cur) byLabel.set(id, { ...cur, keys: [...new Set([...cur.keys, ...d.keys])] })
+    else byLabel.set(id, d)
+  }
+  return [...byLabel.values()]
+}
+
 export function ShortcutHelp({ defs, onClose }: { defs: ShortcutDef[]; onClose: () => void }) {
   const t = useT()
   return (
@@ -10,7 +22,7 @@ export function ShortcutHelp({ defs, onClose }: { defs: ShortcutDef[]; onClose: 
         <h3 class="font-bold text-lg mb-3">{t('board.shortcuts')}</h3>
         <table class="table table-sm">
           <tbody>
-            {[...defs, ...APP_SHORTCUTS].map((d, i) => (
+            {rows([...defs, ...APP_SHORTCUTS]).map((d, i) => (
               <tr key={i}>
                 <td class="whitespace-nowrap">
                   {d.keys.map((k) => (
