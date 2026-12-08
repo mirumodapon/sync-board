@@ -1,5 +1,12 @@
 import { render } from 'preact'
-import { UpdatePrompt, match, registerServiceWorker, route, startThemeSync } from '@sync-board/ui'
+import {
+  STATIC_BUILD,
+  UpdatePrompt,
+  match,
+  registerServiceWorker,
+  route,
+  startThemeSync,
+} from '@sync-board/ui'
 import { Claim } from './pages/Claim.tsx'
 import { Create } from './pages/Create.tsx'
 import { Join } from './pages/Join.tsx'
@@ -15,7 +22,10 @@ startThemeSync()
 function App() {
   const { path } = route.value
   let m: Record<string, string> | null
-  if ((m = match('/new/:sport', path))) return <Create key={m.sport} sportId={m.sport!} />
+  if ((m = match('/new/:sport', path)))
+    return <Create key={m.sport} sportId={m.sport!} solo={STATIC_BUILD} />
+  // Without a server only offline boards exist.
+  if (STATIC_BUILD && /^\/(r|join|pair|claim)(\/|$)/.test(path)) return <Home />
   if ((m = match('/r/:code', path))) return <Room key={m.code} code={m.code!.toUpperCase()} />
   if (match('/solo', path)) return <SoloList />
   if ((m = match('/solo/new/:sport', path)))

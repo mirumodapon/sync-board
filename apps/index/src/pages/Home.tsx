@@ -9,7 +9,7 @@ import {
 import type { ComponentChildren } from 'preact'
 import { useEffect, useState } from 'preact/hooks'
 import { SPORT_CATEGORIES, SPORT_IDS, getSport } from '@sync-board/core'
-import { NamedIcon, lobbySocket, recentRooms, useT } from '@sync-board/ui'
+import { STATIC_BUILD, NamedIcon, lobbySocket, recentRooms, useT } from '@sync-board/ui'
 import { TopBar } from '../TopBar.tsx'
 
 function Entry({
@@ -53,6 +53,7 @@ export function Home() {
   // No server within 3 s (or no network): steer towards solo mode.
   const [unreachable, setUnreachable] = useState(false)
   useEffect(() => {
+    if (STATIC_BUILD) return
     const socket = lobbySocket()
     if (socket.connected) return
     const timer = setTimeout(() => setUnreachable(!socket.connected), navigator.onLine ? 3000 : 0)
@@ -119,24 +120,28 @@ export function Home() {
             {t('home.more')}
           </h2>
           <ul class="flex flex-col">
-            <Entry
-              href="#/join"
-              icon={<IconLogin2 size={22} />}
-              title={t('home.joinRoom')}
-              hint={t('home.joinHint')}
-              {...(recent ? { badge: recent } : {})}
-            />
-            <Entry
-              href="#/pair"
-              icon={<IconDeviceTv size={22} />}
-              title={t('home.asDisplay')}
-              hint={t('home.pairHint')}
-            />
+            {!STATIC_BUILD && (
+              <>
+                <Entry
+                  href="#/join"
+                  icon={<IconLogin2 size={22} />}
+                  title={t('home.joinRoom')}
+                  hint={t('home.joinHint')}
+                  {...(recent ? { badge: recent } : {})}
+                />
+                <Entry
+                  href="#/pair"
+                  icon={<IconDeviceTv size={22} />}
+                  title={t('home.asDisplay')}
+                  hint={t('home.pairHint')}
+                />
+              </>
+            )}
             <Entry
               href="#/solo"
               icon={<IconWifiOff size={22} />}
-              title={t('home.solo')}
-              hint={t('home.soloHint')}
+              title={t(STATIC_BUILD ? 'home.myBoards' : 'home.solo')}
+              hint={t(STATIC_BUILD ? 'home.myBoardsHint' : 'home.soloHint')}
             />
             <Entry
               href="/docs/"

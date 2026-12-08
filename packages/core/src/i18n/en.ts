@@ -60,6 +60,8 @@ export default {
     asDisplay: 'Use as display',
     solo: 'Offline mode',
     soloHint: 'No network needed: control and display on this device',
+    myBoards: 'My boards',
+    myBoardsHint: 'Boards saved on this device',
     docs: 'Docs',
     recent: 'Recent rooms',
     continue: 'Continue',

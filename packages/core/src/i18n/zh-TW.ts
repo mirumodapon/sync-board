@@ -57,6 +57,8 @@ export default {
     joinRoom: '加入房間',
     asDisplay: '當作顯示端',
     solo: '單機模式',
+    myBoards: '我的看板',
+    myBoardsHint: '儲存在這台裝置的看板',
     soloHint: '不需網路，在這台裝置上操作與顯示',
     docs: '使用說明',
     recent: '最近的房間',

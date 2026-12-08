@@ -7,6 +7,7 @@
   "scripts": {
     "dev": "node scripts/dev.ts",
     "build": "node scripts/build.ts",
+    "build:static": "node scripts/build-static.ts",
     "start": "node dist/server/index.js",
     "clean": "node scripts/clean.ts",
     "check": "vp check",

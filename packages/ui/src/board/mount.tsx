@@ -12,6 +12,7 @@ import {
 import { appliedLocale, extraMessages, useT } from '../i18n.ts'
 import { displayId } from '../prefs.ts'
 import { match, navigate, route } from '../router.ts'
+import { STATIC_BUILD } from '../env.ts'
 import { registerServiceWorker } from '../pwa.ts'
 import { createSoloBoard } from '../solo/local-transport.ts'
 import { SoloBoard } from '../solo/SoloBoard.tsx'
@@ -90,6 +91,19 @@ function PreviewBoard({ opts, transparent }: { opts: BoardAppOptions; transparen
 function Landing({ meta }: { meta: LayoutMeta }) {
   const t = useT()
   const [code, setCode] = useState('')
+  if (STATIC_BUILD)
+    return (
+      <main class="min-h-dvh grid place-items-center bg-base-100 text-base-content p-6">
+        <div class="card bg-base-200 w-full max-w-sm">
+          <div class="card-body gap-4 items-center text-center">
+            <h1 class="card-title">{meta.name[appliedLocale.value]}</h1>
+            <a class="btn btn-primary" href="/#/solo">
+              {t('home.myBoards')}
+            </a>
+          </div>
+        </div>
+      </main>
+    )
   return (
     <main class="min-h-dvh grid place-items-center bg-base-100 text-base-content p-6">
       <form
@@ -130,7 +144,7 @@ function App({ opts }: { opts: BoardAppOptions }) {
   const { path, query } = route.value
   const transparent = query.get('transparent') === '1' && opts.meta.supportsTransparent
   let m: Record<string, string> | null
-  if ((m = match('/r/:code', path)))
+  if (!STATIC_BUILD && (m = match('/r/:code', path)))
     return <OnlineBoard key={m.code} code={m.code!} opts={opts} transparent={transparent} />
   if ((m = match('/solo/:id', path)))
     return (

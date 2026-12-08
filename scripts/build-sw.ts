@@ -4,11 +4,14 @@ import { generateSW } from 'workbox-build'
 import { join } from 'node:path'
 import { PUBLIC_DIR } from './lib/apps.ts'
 
+// build:static passes its own output folder.
+const OUT = process.env.SB_PUBLIC_DIR || PUBLIC_DIR
+
 const { count, size, warnings } = await generateSW({
-  globDirectory: PUBLIC_DIR,
+  globDirectory: OUT,
   globPatterns: ['**/*.{html,js,css,woff2,woff,svg,png,webmanifest}'],
   globIgnores: ['docs/**', 'sw.js', 'workbox-*.js', '**/*.map'],
-  swDest: join(PUBLIC_DIR, 'sw.js'),
+  swDest: join(OUT, 'sw.js'),
   // Fonts and the largest board bundles stay well below this.
   maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
   // Hashed files under assets/ are unique per build; no need to revalidate them.

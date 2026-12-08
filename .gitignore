@@ -1,5 +1,6 @@
 node_modules/
 dist/
+dist-static/
 apps/*/dist/
 apps/docs/.vitepress/cache/
 apps/docs/.vitepress/dist/
