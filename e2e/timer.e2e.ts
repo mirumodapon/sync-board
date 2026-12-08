@@ -97,7 +97,7 @@ test('the signal button sounds on the display', async ({ browser }) => {
   await expect(display.locator('.font-board')).toHaveText('5:00')
   await display.locator('.sb-board').click() // unlocks audio, as a real tap would
   await ctl.getByRole('button', { name: 'Control' }).click()
-  await ctl.getByRole('button', { name: 'Signal' }).click()
+  await ctl.getByRole('button', { name: 'High buzzer' }).click()
   await expect
     .poll(() => display.evaluate(() => (window as unknown as { tones: number }).tones))
     .toBeGreaterThan(0)

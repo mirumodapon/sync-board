@@ -360,7 +360,7 @@ function Section({
 
 /** Every panel ends with the signal button(s): the sport's sounds, played on the displays. */
 function signalSection(sport: SportDefinition): ControlSection {
-  const kinds = sport.signals ?? ['buzzer']
+  const kinds = sport.signals ?? ['buzzer', 'horn']
   return {
     id: 'signal',
     layout: 'row',

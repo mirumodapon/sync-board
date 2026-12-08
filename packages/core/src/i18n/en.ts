@@ -181,8 +181,8 @@ export default {
   },
   sounds: {
     signal: 'Signal',
-    buzzer: 'Game buzzer',
-    horn: 'Shot clock horn',
+    buzzer: 'Low buzzer',
+    horn: 'High buzzer',
     beep: 'Beep',
     chime: 'Chime',
   },

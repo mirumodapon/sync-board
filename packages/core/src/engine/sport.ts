@@ -68,7 +68,7 @@ export interface SportDefinition<S extends SportStateBase<O> = any, O = any> {
   settings?: ControlSchema<S>
   /** Sound when a timer reaches zero (default `buzzer`), e.g. a different one for a shot clock. */
   timerSounds?: Record<string, SoundKind>
-  /** Signals the control panel can sound on the displays (default: the buzzer). */
+  /** Signals the control panel can sound on the displays (default: low and high buzzer). */
   signals?: SoundKind[]
   /** Timers that are switched off or hidden right now: no buzzer, no flash. */
   silentTimers?: (state: BoardState<S>, now: EpochMs) => string[]
