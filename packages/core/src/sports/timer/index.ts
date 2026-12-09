@@ -209,6 +209,10 @@ export const timer = defineSport<TimerSportState, TimerOptions>({
     },
   ],
   tap: { main: toggle },
+  // Swipe the clock left to reset it (full time for a countdown, 0 for a stopwatch).
+  swipeX: {
+    main: (_c, dir) => (dir < 0 ? { type: 'timer.reset', payload: { ids: ['main'] } } : null),
+  },
   swipe: {
     main: (_c, dir) => ({
       type: 'timer.adjust',

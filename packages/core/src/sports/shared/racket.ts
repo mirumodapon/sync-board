@@ -274,9 +274,20 @@ export function defineRacketSport({
         ],
       },
     ],
+    // Solo board: tap a score for the point, a name for the serve; swipe the games won to
+    // correct them, and the status left for the next game once this one is won.
+    tap: {
+      score: ({ side }) => (side ? { type: 'point.add', payload: { side, delta: 1 } } : null),
+      serve: ({ side }) => (side ? { type: 'serve.set', payload: { side } } : null),
+    },
+    swipeX: {
+      status: (_c, dir) => (dir < 0 ? { type: 'game.next', payload: {} } : null),
+    },
     swipe: {
       score: ({ side }, dir) =>
         side ? { type: 'point.add', payload: { side, delta: dir } } : null,
+      games: ({ side }, dir) =>
+        side ? { type: 'games.adjust', payload: { side, delta: dir } } : null,
     },
     shortcuts: [
       {

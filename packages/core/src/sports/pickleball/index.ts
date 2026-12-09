@@ -248,6 +248,12 @@ export const pickleball = defineSport<PickleballState, PickleballOptions>({
       ],
     },
   ],
+  // Solo board: tap a score when that side wins the rally, a name (before the first rally)
+  // to choose who serves first.
+  tap: {
+    score: ({ side: t }) => (t ? { type: 'rally.won', payload: { side: t } } : null),
+    serve: ({ side: t }) => (t ? { type: 'serve.set', payload: { side: t } } : null),
+  },
   swipe: {
     score: ({ state, side: t }, dir) =>
       !t

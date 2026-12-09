@@ -18,7 +18,10 @@ function Side({
         <span class="shrink-0 rounded-[0.6cqmin] size-[3.5cqmin]" style={{ background: color }} />
         <h2 class="sc-name font-semibold truncate">{teamName(state, side, t)}</h2>
       </div>
-      <span data-swipe="score" class="sc-score font-board font-bold tabular-nums leading-none">
+      <span
+        data-swipe="score"
+        class="inline-block sc-score font-board font-bold tabular-nums leading-none"
+      >
         {s.score[side]}
       </span>
       <div class="sc-meta text-board-muted">

@@ -31,3 +31,32 @@ describe('swipe targets', () => {
     }
   }
 })
+
+describe('tap and horizontal swipe targets', () => {
+  for (const id of SPORT_IDS) {
+    const sport = getSport(id)!
+    const handlers = [
+      ...Object.entries(sport.tap ?? {}).map(([t, h]) => ['tap', t, (c: never) => h(c)] as const),
+      ...Object.entries(sport.swipeX ?? {}).flatMap(([t, h]) => [
+        ['left', t, (c: never) => h(c, -1)] as const,
+        ['right', t, (c: never) => h(c, 1)] as const,
+      ]),
+    ]
+    for (const [gesture, target, run] of handlers) {
+      it(`${id}: ${gesture} on ${target} dispatches a valid action`, () => {
+        const e = BoardEngine.create({ boardId: 'b', sportId: id, locale: 'en', theme: 'x', at: 0 })
+        const first = (e.state.sport as { entries?: Array<{ id: string }> }).entries?.[0]?.id
+        const ctx = {
+          state: e.state,
+          now: 1,
+          ...(sport.teams ? { side: 'home' as const } : {}),
+          ...(first ? { item: first } : target === 'base' ? { item: '1' } : {}),
+        }
+        const a = run(ctx as never)
+        if (a === null) return
+        for (const one of Array.isArray(a) ? a : [a])
+          expect(e.dispatch(one, { at: 1, actor })).toMatchObject({ ok: true })
+      })
+    }
+  }
+})

@@ -280,6 +280,11 @@ export const tennis = defineSport<TennisState, TennisOptions>({
       ],
     },
   ],
+  // Solo board: tap a score for the point, a name to correct the server.
+  tap: {
+    score: ({ side: t }) => (t ? { type: 'point.add', payload: { side: t } } : null),
+    serve: ({ side: t }) => (t ? { type: 'serve.set', payload: { side: t } } : null),
+  },
   swipe: {
     // Up: point to this side. Down: remove the last point if it was theirs.
     score: ({ state, side: t }, dir) =>
