@@ -44,6 +44,8 @@ export interface BoardShellProps {
   transparent: boolean
   /** Solo boards: swiping a marked number up / down. */
   onSwipe?: SwipeFn
+  /** Swipe targets that also take a double tap (their single tap waits a moment). */
+  doubleTaps?: readonly string[]
   /** Always-visible corner button(s), e.g. the way to a solo board's control panel. */
   corner?: preact.ComponentChildren
   /** Shown as a button when the connection has been down for a while. */
@@ -59,6 +61,7 @@ export function BoardShell({
   Layout,
   transparent,
   onSwipe,
+  doubleTaps,
   corner,
   onGoSolo,
   overlay,
@@ -128,8 +131,16 @@ export function BoardShell({
   // Stable across renders: a re-render between pointer down and up must not lose the swipe.
   const swipeFn = useRef(onSwipe)
   swipeFn.current = onSwipe
+  const doubleTapsRef = useRef(doubleTaps)
+  doubleTapsRef.current = doubleTaps
   const swipe = useMemo(
-    () => (onSwipe ? swipeHandlers((...a) => swipeFn.current?.(...a)) : null),
+    () =>
+      onSwipe
+        ? swipeHandlers(
+            (...a) => swipeFn.current?.(...a),
+            (target) => doubleTapsRef.current?.includes(target) ?? false,
+          )
+        : null,
     [Boolean(onSwipe)],
   )
 

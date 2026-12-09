@@ -331,3 +331,35 @@ describe('basketball solo-board gestures', () => {
     expect(g.s().sport.timeoutsLeft.home).toBe(0)
   })
 })
+
+describe('basketball shot clock taps (solo board)', () => {
+  it('a tap stops the shot clock alone and restarts it; a double tap switches it off and on', () => {
+    const sport = basketball
+    const e = BoardEngine.create({
+      boardId: 'b',
+      sportId: 'basketball',
+      locale: 'en',
+      theme: 'x',
+      at: 0,
+    })
+    const owner: Actor = { kind: 'client', clientId: 'c', name: 'A', role: 'owner' }
+    const go = (
+      a: Parameters<typeof e.dispatch>[0] | Parameters<typeof e.dispatch>[0][] | null,
+      at: number,
+    ) => e.dispatch(a as Parameters<typeof e.dispatch>[0], { at, actor: owner })
+    go({ type: 'timer.start', payload: { ids: ['game', 'shot'] } }, 1)
+    const st = () => e.state as BoardState<BasketballState>
+    const tap = () => sport.tap!.shot!({ state: st(), now: 2 })
+    go(tap(), 2)
+    expect(isRunning(e.state.timers.shot!)).toBe(false)
+    expect(isRunning(e.state.timers.game!)).toBe(true)
+    go(tap(), 3)
+    expect(isRunning(e.state.timers.shot!)).toBe(true)
+
+    const double = () => sport.doubleTap!.shot!({ state: st(), now: 4 })
+    go(double(), 4)
+    expect(st().sport.shotClockOn).toBe(false)
+    go(double(), 5)
+    expect(st().sport.shotClockOn).toBe(true)
+  })
+})

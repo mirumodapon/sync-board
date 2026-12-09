@@ -99,6 +99,9 @@ export function SoloBoard({ boardId, display, meta, Layout, transparent }: SoloB
               if (gesture === 'tap') {
                 const tap = sport.tap?.[target]
                 if (tap) run(tap(ctx))
+              } else if (gesture === 'doubletap') {
+                const double = sport.doubleTap?.[target]
+                if (double) run(double(ctx))
               } else if (gesture === 'up' || gesture === 'down') {
                 const swipe = sport.swipe?.[target]
                 if (swipe) run(swipe(ctx, gesture === 'up' ? 1 : -1))
@@ -107,6 +110,7 @@ export function SoloBoard({ boardId, display, meta, Layout, transparent }: SoloB
                 if (swipe) run(swipe(ctx, gesture === 'right' ? 1 : -1))
               }
             },
+            doubleTaps: Object.keys(sport.doubleTap ?? {}),
             onShowShortcuts: () => setHelp(true),
             corner: (
               <a

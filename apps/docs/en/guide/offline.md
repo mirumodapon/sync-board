@@ -13,7 +13,7 @@ No server or network needed: the board lives in **this device's browser**, and t
 ### Operating on the board
 
 - **Swipe a number up to add one, down to subtract one**: scores, team fouls, games, match number, and the game clock, shot clock and timer (minutes and seconds are set separately: swipe the minutes for ±1 minute, the seconds for ±1 second; a clock showing seconds only moves ±1 second).
-- **Tap a clock** to start or pause it; in basketball, tapping the shot clock resets it to 24.
+- **Tap a clock** to start or pause it; in basketball, **tap the shot clock** to stop or restart it alone (the game clock keeps running), and **double-tap** it to switch the shot clock off or back on (when off, double-tap where it was).
 - **Tap a score** to add a point (in baseball, tap R for a run); in tennis and pickleball the tap means that side won the rally.
 - **Tap a team name** to give that team the serve (volleyball, badminton, table tennis, tennis; pickleball before the first rally).
 - When a set, game or match is over, **swipe the status in the middle to the left** for the next one; on the plain scoreboard, swipe the match number left for the next match.

@@ -78,6 +78,8 @@ export interface SportDefinition<S extends SportStateBase<O> = any, O = any> {
   swipeX?: SwipeTargets<S>
   /** Marked elements that act on a tap on a solo board, e.g. a clock starts / pauses. */
   tap?: Record<string, ActionBuilder<S>>
+  /** Marked elements that also act on a double tap; their single tap then waits a moment. */
+  doubleTap?: Record<string, ActionBuilder<S>>
 }
 
 export function defineSport<S extends SportStateBase<O>, O>(

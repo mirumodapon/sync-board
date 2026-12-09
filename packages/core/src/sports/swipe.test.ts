@@ -33,11 +33,14 @@ describe('swipe targets', () => {
   }
 })
 
-describe('tap and horizontal swipe targets', () => {
+describe('tap, double tap and horizontal swipe targets', () => {
   for (const id of SPORT_IDS) {
     const sport = getSport(id)!
     const handlers = [
       ...Object.entries(sport.tap ?? {}).map(([t, h]) => ['tap', t, (c: never) => h(c)] as const),
+      ...Object.entries(sport.doubleTap ?? {}).map(
+        ([t, h]) => ['double tap', t, (c: never) => h(c)] as const,
+      ),
       ...Object.entries(sport.swipeX ?? {}).flatMap(([t, h]) => [
         ['left', t, (c: never) => h(c, -1)] as const,
         ['right', t, (c: never) => h(c, 1)] as const,

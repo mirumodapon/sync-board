@@ -1,6 +1,6 @@
 import type { TeamSide } from '@sync-board/core'
 
-export type Gesture = 'up' | 'down' | 'left' | 'right' | 'tap'
+export type Gesture = 'up' | 'down' | 'left' | 'right' | 'tap' | 'doubletap'
 
 export type SwipeFn = (
   target: string,
@@ -15,6 +15,8 @@ const RATIO = 1.5
 /** A tap moves less than this and is shorter than TAP_MS. */
 const TAP_PX = 10
 const TAP_MS = 500
+/** A second tap within this time makes a double tap (only on targets that have one). */
+const DOUBLE_TAP_MS = 300
 const FEEDBACK = ['sb-swiped-up', 'sb-swiped-down', 'sb-swiped-left', 'sb-swiped-right']
 /** Trackpad: travel (px) that counts as one swipe, and the pause that ends a scroll. */
 const WHEEL_PX = 40
@@ -37,7 +39,7 @@ function fromTrackpad(e: WheelEvent): boolean {
 }
 
 /** Which way a movement goes, or null when it is too short or diagonal. */
-function direction(dx: number, dy: number): Exclude<Gesture, 'tap'> | null {
+function direction(dx: number, dy: number): Exclude<Gesture, 'tap' | 'doubletap'> | null {
   if (Math.abs(dy) >= MIN_PX && Math.abs(dy) >= Math.abs(dx) * RATIO) return dy < 0 ? 'up' : 'down'
   if (Math.abs(dx) >= MIN_PX && Math.abs(dx) >= Math.abs(dy) * RATIO)
     return dx < 0 ? 'left' : 'right'
@@ -69,8 +71,14 @@ function targetOf(el: HTMLElement, touched: EventTarget | null) {
  * The mouse wheel swipes too, the way it scrolls: up / down, and left / right with Shift or a
  * sideways trackpad scroll. On a mouse wheel each notch is a swipe (at most one per NOTCH_MS);
  * on a trackpad one scroll is one swipe, however long it coasts.
+ * Targets for which `hasDoubleTap` is true also know a double tap; their single tap then waits
+ * DOUBLE_TAP_MS to be sure it is not the first half of one.
  */
-export function swipeHandlers(fn: SwipeFn) {
+export function swipeHandlers(
+  fn: SwipeFn,
+  hasDoubleTap: (target: string) => boolean = () => false,
+) {
+  let firstTap: { el: HTMLElement; timer: ReturnType<typeof setTimeout> } | null = null
   let start: {
     x: number
     y: number
@@ -83,7 +91,7 @@ export function swipeHandlers(fn: SwipeFn) {
   const swipeOn = (
     el: HTMLElement,
     touched: EventTarget | null,
-    gesture: Exclude<Gesture, 'tap'>,
+    gesture: Exclude<Gesture, 'tap' | 'doubletap'>,
   ) => {
     const t = targetOf(el, touched)
     fn(t.name, t.side, gesture, t.item)
@@ -135,8 +143,23 @@ export function swipeHandlers(fn: SwipeFn) {
       const dx = e.clientX - s.x
       const dy = e.clientY - s.y
       const t = targetOf(s.el, s.touched)
-      if (Math.abs(dx) < TAP_PX && Math.abs(dy) < TAP_PX && Date.now() - s.at < TAP_MS)
-        return fn(t.name, t.side, 'tap', t.item)
+      if (Math.abs(dx) < TAP_PX && Math.abs(dy) < TAP_PX && Date.now() - s.at < TAP_MS) {
+        if (!hasDoubleTap(t.name)) return fn(t.name, t.side, 'tap', t.item)
+        if (firstTap?.el === s.el) {
+          clearTimeout(firstTap.timer)
+          firstTap = null
+          return fn(t.name, t.side, 'doubletap', t.item)
+        }
+        if (firstTap) clearTimeout(firstTap.timer)
+        firstTap = {
+          el: s.el,
+          timer: setTimeout(() => {
+            firstTap = null
+            fn(t.name, t.side, 'tap', t.item)
+          }, DOUBLE_TAP_MS),
+        }
+        return
+      }
       const gesture = direction(dx, dy)
       if (!gesture) return // too short or diagonal: ambiguous, ignored
       fn(t.name, t.side, gesture, t.item)
