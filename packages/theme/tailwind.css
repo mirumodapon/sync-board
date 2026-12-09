@@ -61,6 +61,23 @@
   animation: sb-flash 0.5s steps(1) 6;
 }
 
+/* Solo boards: the page belongs to the board's own gestures, not the browser's (no zoom,
+   scrolling, bounce, swipe-back, text selection or long-press menu; see board/lock.ts).
+   Drop-down lists and dialogs still scroll. */
+html.sb-locked,
+html.sb-locked body {
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+html.sb-locked :is([role='listbox'], [role='dialog'], [role='alertdialog']) {
+  touch-action: pan-y;
+}
+
 /* Solo boards: elements that react to taps and swipes */
 .sb-swipeable [data-swipe] {
   touch-action: none;
