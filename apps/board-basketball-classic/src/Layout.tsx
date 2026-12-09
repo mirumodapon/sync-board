@@ -41,16 +41,14 @@ function Dots({
   max,
   class: cls,
   kind = 'bb-timeouts',
-  swipe,
 }: {
   n: number
   max: number
   class: string
   kind?: string
-  swipe?: string
 }) {
   return (
-    <span class={`${kind} flex gap-[0.6cqmin]`} aria-label={String(n)} data-swipe={swipe}>
+    <span class={`${kind} flex gap-[0.6cqmin]`} aria-label={String(n)}>
       {Array.from({ length: max }, (_, i) => (
         <span
           key={i}
@@ -91,7 +89,8 @@ function Team({
         class="bb-score inline-block font-board font-bold tabular-nums leading-none"
       />
       <div class="bb-stats flex items-center gap-[3cqmin] text-board-muted">
-        <span class="flex items-center gap-[1cqmin]">
+        {/* The whole group (label included) is the touch target on a solo board. */}
+        <span data-swipe="fouls" class="flex items-center gap-[1cqmin]">
           {t('basketball.fouls')}
           {display.foulLights ? (
             // One light per foul up to the limit; they turn to the alert colour in the bonus.
@@ -99,20 +98,16 @@ function Team({
               n={Math.min(s.teamFouls[side], limit)}
               max={limit}
               kind="bb-fouls"
-              swipe="fouls"
               class={bonus ? 'bg-board-alert' : 'bg-board-fg'}
             />
           ) : (
-            <b
-              data-swipe="fouls"
-              class={`font-board tabular-nums ${bonus ? 'text-board-alert' : 'text-board-fg'}`}
-            >
+            <b class={`font-board tabular-nums ${bonus ? 'text-board-alert' : 'text-board-fg'}`}>
               {s.teamFouls[side]}
             </b>
           )}
           {bonus && <span class="text-board-alert font-semibold">{t('basketball.bonus')}</span>}
         </span>
-        <span class="flex items-center gap-[1cqmin]">
+        <span data-swipe="timeouts" class="flex items-center gap-[1cqmin]">
           {t('basketball.timeouts')}
           {/* Lights up as timeouts are used. */}
           <Dots

@@ -74,6 +74,8 @@ export interface SportDefinition<S extends SportStateBase<O> = any, O = any> {
   silentTimers?: (state: BoardState<S>, now: EpochMs) => string[]
   /** Numbers that can be swiped up / down on a solo board. */
   swipe?: SwipeTargets<S>
+  /** Horizontal swipes on a solo board: dir +1 = right, −1 = left. */
+  swipeX?: SwipeTargets<S>
   /** Marked elements that act on a tap on a solo board, e.g. a clock starts / pauses. */
   tap?: Record<string, ActionBuilder<S>>
 }

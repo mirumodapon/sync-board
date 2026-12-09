@@ -14,7 +14,7 @@ export interface ControlContext<S = unknown> {
 }
 
 /**
- * Swiping a number on a solo board: `dir` is +1 for up, −1 for down. Layouts mark the number
+ * Swiping a number on a solo board: `dir` is +1 for up (right in `swipeX`), −1 for down (left). Layouts mark the number
  * with `data-swipe="<target>"` (and `data-side` inside a team column, `data-item` on a list row).
  */
 export type SwipeHandler<S = unknown> = (ctx: ControlContext<S>, dir: 1 | -1) => ActionInput | null
