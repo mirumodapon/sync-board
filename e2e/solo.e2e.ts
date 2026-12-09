@@ -186,3 +186,14 @@ test('solo boards of other sports: tap scores, names, counts; swipe left for the
   await tap(points, 2)
   await expect(points).toHaveText('30')
 })
+
+test('solo create waits for the layout list before opening the board', async ({ page }) => {
+  // Hold back layouts.json so Create is pressed before it arrives
+  await page.route('**/layouts.json', async (route) => {
+    await new Promise((r) => setTimeout(r, 1500))
+    await route.continue()
+  })
+  await page.goto('/#/solo/new/timer')
+  await page.getByRole('button', { name: 'Create', exact: true }).click()
+  await expect(page).toHaveURL(/board-timer-classic\/#\/solo\/[0-9a-f-]{36}$/)
+})

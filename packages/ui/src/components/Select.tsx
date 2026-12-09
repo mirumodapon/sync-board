@@ -28,6 +28,8 @@ export interface SelectProps<T extends string = string> {
 }
 
 const SIZE = { xs: 'btn-xs', sm: 'btn-sm', md: '', lg: 'btn-lg' }
+/** Gap kept between an open list and the edge of the screen (half of `max-w` below's 1rem). */
+const EDGE = 8
 
 /**
  * Drop-down list drawn by us (not the browser's native picker) so it looks the same on every
@@ -49,6 +51,7 @@ export function Select<T extends string = string>({
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(0)
   const [above, setAbove] = useState(false)
+  const [shift, setShift] = useState(0)
   const root = useRef<HTMLDivElement>(null)
   const list = useRef<HTMLUListElement>(null)
   const button = useRef<HTMLButtonElement>(null)
@@ -63,6 +66,7 @@ export function Select<T extends string = string>({
         options.findIndex((o) => o.value === value),
       ),
     )
+    setShift(0)
     setOpen(true)
   }
   const close = (focus = true) => {
@@ -76,14 +80,18 @@ export function Select<T extends string = string>({
     close()
   }
 
-  // Open upwards when there is no room below.
+  // Open upwards when there is no room below, and slide sideways so the list never runs off the
+  // screen (e.g. menus in a top-right corner) and so never widens the page.
   useLayoutEffect(() => {
     if (!open || !root.current || !list.current) return
     const r = root.current.getBoundingClientRect()
+    const vw = document.documentElement.clientWidth
+    const w = list.current.offsetWidth
     setAbove(
       r.bottom + list.current.offsetHeight + 8 > window.innerHeight &&
         r.top > window.innerHeight / 2,
     )
+    setShift(Math.max(EDGE - r.left, Math.min(0, vw - EDGE - w - r.left)))
   }, [open])
 
   useEffect(() => {
@@ -189,7 +197,8 @@ export function Select<T extends string = string>({
           id={`${id}-list`}
           role="listbox"
           aria-label={label}
-          class={`menu absolute z-50 ${above ? 'bottom-full mb-1' : 'top-full mt-1'} left-0 min-w-full w-max max-w-[80vw] max-h-72 overflow-y-auto flex-nowrap rounded-box bg-base-100 border border-base-300 p-1 shadow-xl text-base-content`}
+          style={{ left: `${shift}px` }}
+          class={`menu absolute z-50 ${above ? 'bottom-full mb-1' : 'top-full mt-1'} min-w-full w-max max-w-[calc(100vw-1rem)] max-h-72 overflow-y-auto flex-nowrap rounded-box bg-base-100 border border-base-300 p-1 shadow-xl text-base-content`}
         >
           {options.map((o, i) => (
             <li key={o.value} role="presentation" class={o.disabled ? 'menu-disabled' : ''}>
