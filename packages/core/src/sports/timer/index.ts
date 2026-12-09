@@ -1,6 +1,7 @@
 import { tenthsSetting } from '../../timer/settings.ts'
 import * as v from 'valibot'
 import { defineSport } from '../../engine/sport.ts'
+import { clockStep } from '../../timer/format.ts'
 import { displayMsAt, isRunning } from '../../timer/math.ts'
 import { createTimer } from '../../timer/types.ts'
 import type { ControlContext } from '../../types/controls.ts'
@@ -214,9 +215,10 @@ export const timer = defineSport<TimerSportState, TimerOptions>({
     main: (_c, dir) => (dir < 0 ? { type: 'timer.reset', payload: { ids: ['main'] } } : null),
   },
   swipe: {
-    main: (_c, dir) => ({
+    // The minutes move a whole minute, the seconds (or a seconds-only display) one second.
+    main: ({ item }, dir) => ({
       type: 'timer.adjust',
-      payload: { ids: ['main'], deltaMs: dir * 10_000 },
+      payload: { ids: ['main'], deltaMs: dir * clockStep(item) },
     }),
   },
   shortcuts: [

@@ -43,6 +43,9 @@ export function Clock({
     ...(secondsOnly ? { secondsOnly } : {}),
     ...(secondsBelowMs !== undefined ? { secondsBelowMs } : {}),
   }
+  const text = formatClock(ms, fmt)
+  // Gestures tell minutes from seconds (data-item), e.g. swipe the minutes to move a whole minute.
+  const cut = swipe ? text.lastIndexOf(':') : -1
   const alert =
     timer.direction === 'down' &&
     ((alertBelowMs !== undefined && ms <= alertBelowMs) || timer.expiredAt !== null)
@@ -52,7 +55,14 @@ export function Clock({
       data-running={isRunning(timer) ? '' : undefined}
       data-swipe={swipe}
     >
-      {formatClock(ms, fmt)}
+      {cut < 0 ? (
+        text
+      ) : (
+        <>
+          <span data-item="min">{text.slice(0, cut)}</span>:
+          <span data-item="sec">{text.slice(cut + 1)}</span>
+        </>
+      )}
     </span>
   )
 }

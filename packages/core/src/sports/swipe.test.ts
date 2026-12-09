@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vite-plus/test'
 import { BoardEngine } from '../engine/engine.ts'
+import { displayMsAt } from '../timer/math.ts'
 import type { Actor } from '../types/action.ts'
 import { SPORT_IDS, getSport } from './index.ts'
 
@@ -58,5 +59,30 @@ describe('tap and horizontal swipe targets', () => {
           expect(e.dispatch(one, { at: 1, actor })).toMatchObject({ ok: true })
       })
     }
+  }
+})
+
+describe('swiping a clock', () => {
+  for (const [id, target, timer] of [
+    ['timer', 'main', 'main'],
+    ['basketball', 'game', 'game'],
+  ] as const) {
+    it(`${id}: the minutes move a minute, the seconds a second`, () => {
+      const e = BoardEngine.create({ boardId: 'b', sportId: id, locale: 'en', theme: 'x', at: 0 })
+      const swipe = getSport(id)!.swipe![target]!
+      const ms = () => displayMsAt(e.state.timers[timer]!, 10)
+      const start = ms()
+      const go = (item: string | undefined, dir: 1 | -1, at: number) =>
+        e.dispatch(swipe({ state: e.state, now: at, ...(item ? { item } : {}) }, dir)!, {
+          at,
+          actor,
+        })
+      go('min', 1, 1)
+      expect(ms()).toBe(start + 60_000)
+      go('sec', -1, 2)
+      expect(ms()).toBe(start + 59_000)
+      go(undefined, -1, 3) // a seconds-only display
+      expect(ms()).toBe(start + 58_000)
+    })
   }
 })
