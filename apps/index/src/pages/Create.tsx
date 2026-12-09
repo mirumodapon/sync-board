@@ -57,7 +57,9 @@ export function Create({ sportId, solo = false }: { sportId: string; solo?: bool
         locale: appliedLocale.value,
         theme: DEFAULT_BOARD_THEME,
       })
-      // Straight to the board; its corner icon leads to the control panel.
+      // Straight to the board; its corner icon leads to the control panel. A quick tap can
+      // beat layouts.json, and without it there is no board app to open.
+      await loadLayouts()
       return location.replace(soloBoardHref(boardId, sportId, layoutId))
     }
     const res = await lobbyRequest<RoomCreateRes>('room:create', {
