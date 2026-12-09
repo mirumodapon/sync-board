@@ -1,6 +1,6 @@
 import * as v from 'valibot'
 import type { MessageParam, MessageRef } from '../../i18n/types.ts'
-import { defineSport } from '../../engine/sport.ts'
+import { defineSport, gestureHelp as g } from '../../engine/sport.ts'
 import type { BoardState } from '../../types/board.ts'
 import type { TeamSide } from '../../types/common.ts'
 import type { ControlContext } from '../../types/controls.ts'
@@ -281,6 +281,7 @@ export const tennis = defineSport<TennisState, TennisOptions>({
     },
   ],
   // Solo board: tap a score for the point, a name to correct the server.
+  gestureHelp: [g('tap', 'rallyTap'), g('tap', 'serveTap'), g('vertical', 'numbers')],
   tap: {
     score: ({ side: t }) => (t ? { type: 'point.add', payload: { side: t } } : null),
     serve: ({ side: t }) => (t ? { type: 'serve.set', payload: { side: t } } : null),

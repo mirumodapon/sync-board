@@ -1,6 +1,6 @@
 import * as v from 'valibot'
 import type { MessageParam, MessageRef } from '../../i18n/types.ts'
-import { defineSport, type ReduceContext } from '../../engine/sport.ts'
+import { defineSport, gestureHelp as g, type ReduceContext } from '../../engine/sport.ts'
 import { clockStep } from '../../timer/format.ts'
 import { displayMsAt, isRunning } from '../../timer/math.ts'
 import { tenthsSetting } from '../../timer/settings.ts'
@@ -791,6 +791,17 @@ export const basketball = defineSport<BasketballState, BasketballOptions>({
   ],
   timerSounds: { game: 'buzzer', shot: 'horn' },
   silentTimers: (state, now) => (shotClockVisible(state, now) ? [] : ['shot']),
+  gestureHelp: [
+    g('tap', 'clockTap'),
+    g('vertical', 'clock'),
+    g('vertical', 'numbers'),
+    g('tap', 'shotTap'),
+    g('doubletap', 'shotDouble'),
+    g('horizontal', 'shotSwipe'),
+    g('tap', 'foulsTap'),
+    g('tap', 'timeoutsTap'),
+    g('vertical', 'timeoutsSwipe'),
+  ],
   tap: {
     game: toggleClocks,
     // Tapping the shot clock stops or restarts it alone (resets are a swipe left / right).

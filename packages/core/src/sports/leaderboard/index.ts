@@ -1,6 +1,6 @@
 import * as v from 'valibot'
 import type { MessageParam } from '../../i18n/types.ts'
-import { defineSport } from '../../engine/sport.ts'
+import { defineSport, gestureHelp as g } from '../../engine/sport.ts'
 import type { BoardState } from '../../types/board.ts'
 
 /**
@@ -270,6 +270,7 @@ export const leaderboard = defineSport<LeaderboardState, LeaderboardOptions>({
         ? { type: 'entry.score', payload: { id: item, delta: dir * state.sport.options.step } }
         : null,
   },
+  gestureHelp: [g('vertical', 'entrySwipe'), g('tap', 'entryTap')],
   tap: {
     entry: ({ state, item }) =>
       item

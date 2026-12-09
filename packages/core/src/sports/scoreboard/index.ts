@@ -1,6 +1,6 @@
 import * as v from 'valibot'
 import type { MessageParam } from '../../i18n/types.ts'
-import { defineSport } from '../../engine/sport.ts'
+import { defineSport, gestureHelp as g } from '../../engine/sport.ts'
 import type { BoardState } from '../../types/board.ts'
 import type { TeamSide } from '../../types/common.ts'
 
@@ -178,6 +178,12 @@ export const scoreboard = defineSport<ScoreboardState, ScoreboardOptions>({
     },
   ],
   // Solo board: tap a score or the games to add one; swipe the match number left for the next match.
+  gestureHelp: [
+    g('tap', 'scoreTap'),
+    g('tap', 'gamesTap'),
+    g('vertical', 'numbers'),
+    g('left', 'matchNext'),
+  ],
   tap: {
     score: ({ side: t }) => (t ? { type: 'score.add', payload: { side: t, delta: 1 } } : null),
     games: ({ side: t }) => (t ? { type: 'games.add', payload: { side: t, delta: 1 } } : null),
