@@ -1,6 +1,7 @@
 import * as v from 'valibot'
 import type { MessageParam, MessageRef } from '../../i18n/types.ts'
 import { defineSport, type ReduceContext } from '../../engine/sport.ts'
+import { clockStep } from '../../timer/format.ts'
 import { displayMsAt, isRunning } from '../../timer/math.ts'
 import { tenthsSetting } from '../../timer/settings.ts'
 import { createTimer, type TimerState } from '../../timer/types.ts'
@@ -813,7 +814,10 @@ export const basketball = defineSport<BasketballState, BasketballOptions>({
   swipe: {
     score: ({ side }, dir) => (side ? { type: 'score.add', payload: { side, points: dir } } : null),
     fouls: ({ side }, dir) => (side ? { type: 'foul.add', payload: { side, delta: dir } } : null),
-    game: (_c, dir) => ({ type: 'timer.adjust', payload: { ids: ['game'], deltaMs: dir * 1000 } }),
+    game: ({ item }, dir) => ({
+      type: 'timer.adjust',
+      payload: { ids: ['game'], deltaMs: dir * clockStep(item) },
+    }),
     shot: (_c, dir) => ({ type: 'timer.adjust', payload: { ids: ['shot'], deltaMs: dir * 1000 } }),
     // Up takes a timeout (clocks stop), down gives a mistaken one back.
     timeouts: ({ state, side }, dir) => {

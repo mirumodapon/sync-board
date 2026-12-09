@@ -63,3 +63,9 @@ export function parseClock(text: string): DurationMs | null {
   for (const n of nums) secs = secs * 60 + n
   return Math.round(secs * 1000)
 }
+
+/**
+ * How far a swipe on a clock moves it: its minutes (`item` "min", as boards mark them) a whole
+ * minute, its seconds or a seconds-only display one second.
+ */
+export const clockStep = (item: string | undefined): DurationMs => (item === 'min' ? 60_000 : 1000)

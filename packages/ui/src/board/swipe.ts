@@ -50,12 +50,16 @@ function nudge(el: HTMLElement, gesture: Gesture) {
   el.classList.add(`sb-swiped-${gesture}`)
 }
 
-/** The target an event is on: its `data-swipe` name, team side and item. */
-function targetOf(el: HTMLElement) {
+/**
+ * The target an event is on: its `data-swipe` name, team side and item. The item is looked up
+ * from the element touched, so it may sit inside the target (a clock's minutes) or around it.
+ */
+function targetOf(el: HTMLElement, touched: EventTarget | null) {
+  const from = touched instanceof Element ? touched : el
   return {
     name: el.dataset.swipe!,
     side: el.closest<HTMLElement>('[data-side]')?.dataset.side as TeamSide | undefined,
-    item: el.closest<HTMLElement>('[data-item]')?.dataset.item,
+    item: from.closest<HTMLElement>('[data-item]')?.dataset.item,
   }
 }
 
@@ -67,10 +71,21 @@ function targetOf(el: HTMLElement) {
  * on a trackpad one scroll is one swipe, however long it coasts.
  */
 export function swipeHandlers(fn: SwipeFn) {
-  let start: { x: number; y: number; el: HTMLElement; id: number; at: number } | null = null
+  let start: {
+    x: number
+    y: number
+    el: HTMLElement
+    touched: EventTarget | null
+    id: number
+    at: number
+  } | null = null
   let wheel = { el: null as HTMLElement | null, dx: 0, dy: 0, last: 0, step: 0, done: false }
-  const swipeOn = (el: HTMLElement, gesture: Exclude<Gesture, 'tap'>) => {
-    const t = targetOf(el)
+  const swipeOn = (
+    el: HTMLElement,
+    touched: EventTarget | null,
+    gesture: Exclude<Gesture, 'tap'>,
+  ) => {
+    const t = targetOf(el, touched)
     fn(t.name, t.side, gesture, t.item)
     nudge(el, gesture)
   }
@@ -94,6 +109,7 @@ export function swipeHandlers(fn: SwipeFn) {
         wheel.step = now
         return swipeOn(
           el,
+          e.target,
           Math.abs(y) >= Math.abs(x) ? (y < 0 ? 'up' : 'down') : x < 0 ? 'left' : 'right',
         )
       }
@@ -105,12 +121,12 @@ export function swipeHandlers(fn: SwipeFn) {
       const gesture = direction(wheel.dx, wheel.dy)
       if (!gesture) return
       wheel.done = true
-      swipeOn(el, gesture)
+      swipeOn(el, e.target, gesture)
     },
     onPointerDown(e: PointerEvent) {
       const el = (e.target as Element).closest<HTMLElement>('[data-swipe]')
       if (!el) return
-      start = { x: e.clientX, y: e.clientY, el, id: e.pointerId, at: Date.now() }
+      start = { x: e.clientX, y: e.clientY, el, touched: e.target, id: e.pointerId, at: Date.now() }
     },
     onPointerUp(e: PointerEvent) {
       const s = start
@@ -118,7 +134,7 @@ export function swipeHandlers(fn: SwipeFn) {
       if (!s || s.id !== e.pointerId) return
       const dx = e.clientX - s.x
       const dy = e.clientY - s.y
-      const t = targetOf(s.el)
+      const t = targetOf(s.el, s.touched)
       if (Math.abs(dx) < TAP_PX && Math.abs(dy) < TAP_PX && Date.now() - s.at < TAP_MS)
         return fn(t.name, t.side, 'tap', t.item)
       const gesture = direction(dx, dy)

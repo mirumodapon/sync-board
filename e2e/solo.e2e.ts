@@ -274,3 +274,27 @@ test('solo board: the mouse wheel swipes, and the browser zoom / scroll gestures
   await expect(display.locator('.bb-home [data-swipe="score"]')).toHaveText('3')
   await expect(display.locator('html')).not.toHaveClass(/sb-locked/)
 })
+
+test('solo timer: the minutes and the seconds are swiped separately', async ({ page }) => {
+  await page.goto('/#/solo/new/timer')
+  await page.getByRole('button', { name: 'Create', exact: true }).click()
+  await expect(page).toHaveURL(/board-timer-classic\/#\/solo\//)
+  const clock = page.locator('.sb-board .font-board')
+  await expect(clock).toHaveText('5:00', { timeout: 15_000 })
+  const drag = async (part: 'min' | 'sec', dy: number) => {
+    const box = (await clock.locator(`[data-item="${part}"]`).boundingBox())!
+    const x = box.x + box.width / 2
+    const y = box.y + box.height / 2
+    await page.mouse.move(x, y)
+    await page.mouse.down()
+    await page.mouse.move(x, y + dy / 2)
+    await page.mouse.move(x, y + dy)
+    await page.mouse.up()
+  }
+  await drag('min', -80)
+  await expect(clock).toHaveText('6:00')
+  await drag('sec', -80)
+  await expect(clock).toHaveText('6:01')
+  await drag('min', 80)
+  await expect(clock).toHaveText('5:01')
+})
