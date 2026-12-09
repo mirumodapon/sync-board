@@ -18,6 +18,15 @@ test('iPad: offline board, its control panel, and deleting it', async ({ page })
   await expect(help.locator('details')).not.toHaveAttribute('open', '')
   await help.getByRole('button', { name: 'Close' }).tap()
 
+  // Full screen explains "Add to Home Screen" instead (Safari's full screen closes on a swipe down)
+  await page.locator('.sb-board').tap({ position: { x: 20, y: 300 } })
+  await page.getByRole('button', { name: 'Full screen' }).tap()
+  const hint = page.getByRole('dialog')
+  await expect(hint).toContainText('Add to Home Screen')
+  expect(await page.evaluate(() => document.fullscreenElement)).toBeNull()
+  await hint.getByRole('button', { name: 'Close' }).tap()
+  await expect(hint).toHaveCount(0)
+
   // The corner link opens the control panel, loaded
   await page.getByRole('link', { name: 'Control panel' }).click()
   await expect(page.getByRole('button', { name: '+1', exact: true }).first()).toBeVisible()

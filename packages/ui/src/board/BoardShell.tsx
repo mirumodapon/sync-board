@@ -23,7 +23,7 @@ import { appliedTheme, setLocalTheme } from '../theme.ts'
 import type { ClockSource } from '../sync/clock.ts'
 import type { Transport } from '../sync/transport.ts'
 import { useSignalSound, useTimerAlarm } from './alarm.ts'
-import { isFullscreen, keepAwake, toggleFullscreen } from './device.ts'
+import { fullscreenUseful, isFullscreen, keepAwake, toggleFullscreen } from './device.ts'
 import { followBoardSettings } from './settings.ts'
 import { useLockedPage } from './lock.ts'
 import { swipeHandlers, type SwipeFn } from './swipe.ts'
@@ -250,18 +250,21 @@ export function BoardShell({
                     <IconVolumeOff size={18} class="text-warning" />
                   )}
                 </button>
-                <button
-                  type="button"
-                  class="btn btn-sm btn-square"
-                  onClick={() => void toggleFullscreen()}
-                  title={t('common.fullscreen')}
-                >
-                  {isFullscreen.value ? (
-                    <IconArrowsMinimize size={18} />
-                  ) : (
-                    <IconArrowsMaximize size={18} />
-                  )}
-                </button>
+                {fullscreenUseful() && (
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-square"
+                    onClick={() => void toggleFullscreen()}
+                    title={t('common.fullscreen')}
+                    aria-label={t('common.fullscreen')}
+                  >
+                    {isFullscreen.value ? (
+                      <IconArrowsMinimize size={18} />
+                    ) : (
+                      <IconArrowsMaximize size={18} />
+                    )}
+                  </button>
+                )}
               </>
             )}
           </div>
