@@ -16,9 +16,25 @@ const RATIO = 1.5
 const TAP_PX = 10
 const TAP_MS = 500
 const FEEDBACK = ['sb-swiped-up', 'sb-swiped-down', 'sb-swiped-left', 'sb-swiped-right']
-/** Wheel travel (px) that counts as one swipe, and the pause that ends a scroll. */
+/** Trackpad: travel (px) that counts as one swipe, and the pause that ends a scroll. */
 const WHEEL_PX = 40
 const WHEEL_QUIET_MS = 150
+/** Mouse wheel: each notch is a swipe, at most one per this many ms. */
+const NOTCH_MS = 100
+
+/**
+ * Whether a wheel event comes from a trackpad (smooth, coasting) rather than a mouse wheel (notches).
+ * Chrome and Safari also report the legacy `wheelDelta`, which a trackpad sets to exactly −3 × the
+ * pixel delta and a wheel to whole notches (±120). Firefox has no `wheelDelta` but reports a wheel
+ * in lines. `deltaMode` is read first: Firefox decides it by what the page reads first.
+ */
+function fromTrackpad(e: WheelEvent): boolean {
+  if (e.deltaMode !== 0) return false
+  const legacy = e as WheelEvent & { wheelDeltaX?: number; wheelDeltaY?: number }
+  const wd = legacy.wheelDeltaY || legacy.wheelDeltaX
+  if (!wd) return true
+  return wd === -3 * (e.deltaY || e.deltaX)
+}
 
 /** Which way a movement goes, or null when it is too short or diagonal. */
 function direction(dx: number, dy: number): Exclude<Gesture, 'tap'> | null {
@@ -47,34 +63,49 @@ function targetOf(el: HTMLElement) {
  * Pointer and wheel handlers for a board: a tap or a swipe (up, down, left, right) that starts on
  * an element with `data-swipe` calls `fn`. Each swiped element also gets a short nudge as feedback.
  * The mouse wheel swipes too, the way it scrolls: up / down, and left / right with Shift or a
- * sideways trackpad scroll. One scroll is one swipe, however long it coasts.
+ * sideways trackpad scroll. On a mouse wheel each notch is a swipe (at most one per NOTCH_MS);
+ * on a trackpad one scroll is one swipe, however long it coasts.
  */
 export function swipeHandlers(fn: SwipeFn) {
   let start: { x: number; y: number; el: HTMLElement; id: number; at: number } | null = null
-  let wheel = { el: null as HTMLElement | null, dx: 0, dy: 0, last: 0, done: false }
+  let wheel = { el: null as HTMLElement | null, dx: 0, dy: 0, last: 0, step: 0, done: false }
+  const swipeOn = (el: HTMLElement, gesture: Exclude<Gesture, 'tap'>) => {
+    const t = targetOf(el)
+    fn(t.name, t.side, gesture, t.item)
+    nudge(el, gesture)
+  }
   return {
     onWheel(e: WheelEvent) {
       const el = (e.target as Element).closest<HTMLElement>('[data-swipe]')
       if (!el || e.ctrlKey) return // ctrl + wheel is a pinch / zoom
       e.preventDefault()
+      const trackpad = fromTrackpad(e)
       const now = e.timeStamp
       // A pause, or moving on to another target, starts a new scroll.
       if (now - wheel.last > WHEEL_QUIET_MS || wheel.el !== el)
-        wheel = { el, dx: 0, dy: 0, last: now, done: false }
+        wheel = { el, dx: 0, dy: 0, last: now, step: -Infinity, done: false }
       wheel.last = now
-      if (wheel.done) return
-      const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1
       // Shift turns a plain mouse wheel sideways (some systems do this themselves).
       const [x, y] = e.shiftKey && !e.deltaX ? [e.deltaY, 0] : [e.deltaX, e.deltaY]
-      wheel.dx += x * unit
-      wheel.dy += y * unit
+
+      if (!trackpad) {
+        // Throttled: a fast spin keeps counting, but no faster than one step per NOTCH_MS.
+        if (now - wheel.step < NOTCH_MS || (!x && !y)) return
+        wheel.step = now
+        return swipeOn(
+          el,
+          Math.abs(y) >= Math.abs(x) ? (y < 0 ? 'up' : 'down') : x < 0 ? 'left' : 'right',
+        )
+      }
+
+      if (wheel.done) return
+      wheel.dx += x
+      wheel.dy += y
       if (Math.max(Math.abs(wheel.dx), Math.abs(wheel.dy)) < WHEEL_PX) return
       const gesture = direction(wheel.dx, wheel.dy)
       if (!gesture) return
       wheel.done = true
-      const t = targetOf(el)
-      fn(t.name, t.side, gesture, t.item)
-      nudge(el, gesture)
+      swipeOn(el, gesture)
     },
     onPointerDown(e: PointerEvent) {
       const el = (e.target as Element).closest<HTMLElement>('[data-swipe]')
