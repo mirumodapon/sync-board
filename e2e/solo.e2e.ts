@@ -211,15 +211,41 @@ test('solo board: the mouse wheel swipes, and the browser zoom / scroll gestures
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
   }
 
-  // Wheel up adds one; a scroll made of several wheel events still counts once
+  /** Wheel events built in the page: `legacy` is the old wheelDelta (a trackpad sets −3 × delta). */
+  const wheel = (dy: number, legacy: number, count: number, everyMs: number) =>
+    score.evaluate(
+      async (el, [dy, legacy, count, everyMs]) => {
+        for (let i = 0; i < count; i++) {
+          const e = new WheelEvent('wheel', { deltaY: dy, bubbles: true, cancelable: true })
+          Object.defineProperty(e, 'wheelDeltaY', { value: legacy })
+          el.dispatchEvent(e)
+          if (everyMs) await new Promise((r) => setTimeout(r, everyMs))
+        }
+      },
+      [dy, legacy, count, everyMs] as const,
+    )
+
+  // Mouse wheel: each notch counts, spaced out or not
   await over(score)
-  await page.mouse.wheel(0, -60)
-  await page.mouse.wheel(0, -60)
-  await page.mouse.wheel(0, -60)
-  await expect(score).toHaveText('1')
-  await page.waitForTimeout(300)
+  for (let i = 0; i < 3; i++) {
+    await page.mouse.wheel(0, -100)
+    await page.waitForTimeout(150)
+  }
+  await expect(score).toHaveText('3')
   await page.mouse.wheel(0, 100)
-  await expect(score).toHaveText('0')
+  await expect(score).toHaveText('2')
+  // ...but a burst faster than the throttle counts once
+  await page.waitForTimeout(150)
+  await wheel(-100, 120, 5, 0)
+  await expect(score).toHaveText('3')
+
+  // Trackpad: one scroll is one step, however long it coasts
+  await page.waitForTimeout(300)
+  await wheel(-10, 30, 30, 16)
+  await expect(score).toHaveText('4')
+  await page.waitForTimeout(300)
+  await wheel(10, -30, 30, 16)
+  await expect(score).toHaveText('3')
 
   // Sideways (Shift + wheel) on the shot clock: right resets to 14
   const shot = page.locator('.bb-shot')
@@ -245,6 +271,6 @@ test('solo board: the mouse wheel swipes, and the browser zoom / scroll gestures
   const id = /#\/solo\/([0-9a-f-]{36})/.exec(page.url())![1]!
   const display = await page.context().newPage()
   await display.goto(`/board-basketball-classic/#/solo/${id}?display=1`)
-  await expect(display.locator('.bb-home [data-swipe="score"]')).toHaveText('0')
+  await expect(display.locator('.bb-home [data-swipe="score"]')).toHaveText('3')
   await expect(display.locator('html')).not.toHaveClass(/sb-locked/)
 })
