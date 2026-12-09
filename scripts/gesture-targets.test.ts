@@ -12,6 +12,7 @@ describe('gesture targets exist on the default layout', () => {
       ...Object.keys(sport.swipe ?? {}),
       ...Object.keys(sport.swipeX ?? {}),
       ...Object.keys(sport.tap ?? {}),
+      ...Object.keys(sport.doubleTap ?? {}),
     ])
     if (targets.size === 0) continue
     it(`${id}: board-${sport.defaultLayout} marks every target`, () => {

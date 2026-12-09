@@ -793,8 +793,12 @@ export const basketball = defineSport<BasketballState, BasketballOptions>({
   silentTimers: (state, now) => (shotClockVisible(state, now) ? [] : ['shot']),
   tap: {
     game: toggleClocks,
-    // Tapping the shot clock resets it to the full value (keeps running with a live ball).
-    shot: ({ state }) => ({ type: 'shot.reset', payload: { ms: state.sport.options.shotClockMs } }),
+    // Tapping the shot clock stops or restarts it alone (resets are a swipe left / right).
+    shot: ({ state }) => {
+      if (isRunning(state.timers.shot!)) return { type: 'timer.pause', payload: { ids: ['shot'] } }
+      if (state.sport.shotHeld) return { type: 'shot.release', payload: {} }
+      return { type: 'timer.start', payload: { ids: ['shot'] } }
+    },
     // Team fouls count up to the penalty, then start again at 0.
     fouls: ({ state, side }) => {
       if (!side) return null
@@ -810,6 +814,10 @@ export const basketball = defineSport<BasketballState, BasketballOptions>({
         ? { type: 'timeout.take', payload: { side } }
         : { type: 'timeout.reset', payload: { side } }
     },
+  },
+  // Double-tapping the shot clock switches it off (hidden) or back on.
+  doubleTap: {
+    shot: ({ state }) => ({ type: 'shot.toggle', payload: { on: !isShotClockOn(state.sport) } }),
   },
   swipe: {
     score: ({ side }, dir) => (side ? { type: 'score.add', payload: { side, points: dir } } : null),

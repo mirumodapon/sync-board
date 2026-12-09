@@ -114,6 +114,26 @@ test('solo basketball: swipe the shot clock left / right, tap fouls and timeouts
   await drag(shot, -100)
   await expect(shot).toHaveText('24')
 
+  // Tap: the shot clock stops alone (the game clock keeps running), tap again to restart
+  const game = page.locator('.bb-clock, [data-swipe="game"]').first()
+  await game.click()
+  await expect(shot).toHaveAttribute('data-running', '')
+  await shot.click()
+  await expect(shot).not.toHaveAttribute('data-running', '')
+  await expect(game).toHaveAttribute('data-running', '')
+  await page.waitForTimeout(400)
+  await shot.click()
+  await expect(shot).toHaveAttribute('data-running', '')
+  await game.click() // pause both again
+  await page.waitForTimeout(400)
+  // Double tap: hidden, and back
+  const box = page.locator('.bb-shotbox')
+  await shot.dblclick()
+  await expect(box).toHaveClass(/invisible/)
+  await page.waitForTimeout(400)
+  await shot.dblclick()
+  await expect(box).not.toHaveClass(/invisible/)
+
   const fouls = page.locator('.bb-home [data-swipe="fouls"]')
   for (let i = 0; i < 5; i++) await fouls.click({ delay: 20 }).then(() => page.waitForTimeout(80))
   await expect(fouls).toContainText('5')

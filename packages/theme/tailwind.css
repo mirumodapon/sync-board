@@ -84,6 +84,12 @@ html.sb-locked :is([role='listbox'], [role='dialog'], [role='alertdialog']) {
   cursor: pointer;
   user-select: none;
 }
+/* A hidden target (e.g. a switched-off shot clock) stays where it was and still takes a double
+   tap to bring it back, without being seen. */
+.sb-swipeable .invisible:has([data-swipe]) {
+  visibility: visible;
+  opacity: 0;
+}
 /* Touch targets stack in document order: a later target (a timeout light under a big score)
    gets the tap even where the score's tall glyphs reach. In the base layer, so layouts that
    position a target themselves (absolute bases) keep their own position. */
