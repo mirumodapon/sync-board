@@ -182,6 +182,7 @@ export function BoardShell({
             {chrome.value && (
               <>
                 <LanguageSwitch
+                  compact
                   value={appliedLocale.value}
                   onChange={(l) => {
                     setLocalLocale(l, transport.clock.now())
@@ -190,6 +191,7 @@ export function BoardShell({
                   label={t('settings.language')}
                 />
                 <ThemeSwitch
+                  compact
                   value={appliedTheme.value}
                   onChange={(id) => {
                     setLocalTheme(id, transport.clock.now())
