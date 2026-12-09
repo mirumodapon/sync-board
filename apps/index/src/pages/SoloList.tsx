@@ -5,7 +5,7 @@ import {
   IconTrash,
 } from '@tabler/icons-preact'
 import { useEffect, useState } from 'preact/hooks'
-import { SPORT_IDS, getSport } from '@sync-board/core'
+import { PROTOCOL_VERSION, SPORT_IDS, getSport } from '@sync-board/core'
 import {
   NamedIcon,
   Toasts,
@@ -91,10 +91,9 @@ export function SoloList() {
                   )
                     return
                   await soloStore.remove(b.boardId)
-                  new BroadcastChannel(`sb:solo:${b.boardId}`).postMessage({
-                    v: 1,
-                    type: 'deleted',
-                  })
+                  const channel = new BroadcastChannel(`sb:solo:${b.boardId}`)
+                  channel.postMessage({ v: PROTOCOL_VERSION, type: 'deleted' })
+                  channel.close()
                   refresh()
                 }}
               >

@@ -45,6 +45,11 @@ type Msg =
 /** Changes made in the same tick are saved together; a longer delay risks losing them on reload. */
 const SAVE_DEBOUNCE_MS = 0
 const RETRY_MS = 1000
+/**
+ * How long a window waits for the host before taking the board over. iPad Safari freezes
+ * background tabs; a frozen host still holds the lock but never answers.
+ */
+const TAKEOVER_MS = 2000
 
 /**
  * Solo mode: the board lives in this browser. Windows showing the same board elect one host
@@ -79,6 +84,9 @@ export class LocalTransport implements Transport {
   /** A queued host-lock request, cancelled when the page goes into the back/forward cache. */
   #pendingLock: AbortController | null = null
   #closed = false
+  /** Version last written to IndexedDB: only newer state is saved. */
+  #savedVersion = -1
+  #takeover: ReturnType<typeof setTimeout> | null = null
   #onHide = () => {
     if (document.visibilityState === 'hidden') void this.#save()
   }
@@ -90,16 +98,15 @@ export class LocalTransport implements Transport {
     // Leave the queue too: pageshow asks again, and two requests could make this tab host twice.
     this.#pendingLock?.abort()
     this.#pendingLock = null
-    this.#host?.close()
-    this.#host = null
-    this.isHost.value = false
-    this.#releaseLock?.()
-    this.#releaseLock = null
+    const release = this.#releaseLock
+    this.#stepDown()
+    release?.()
   }
   #onPageShow = (e: PageTransitionEvent) => {
     if (e.persisted && !this.#closed && !this.#host) {
       this.#post({ v: PROTOCOL_VERSION, type: 'hello' })
       this.#elect()
+      this.#armTakeover()
     }
   }
 
@@ -115,9 +122,25 @@ export class LocalTransport implements Transport {
     window.addEventListener('pageshow', this.#onPageShow)
     document.addEventListener('visibilitychange', this.#onHide)
     this.#elect()
+    this.#armTakeover()
   }
 
-  #elect() {
+  /** Take the board over if no host has answered by then. */
+  #armTakeover() {
+    if (this.#takeover) clearTimeout(this.#takeover)
+    this.#takeover = setTimeout(() => {
+      this.#takeover = null
+      if (!this.state.value) this.#takeOver()
+    }, TAKEOVER_MS)
+  }
+
+  /** The host does not answer (frozen): steal its lock and run the board here. */
+  #takeOver() {
+    if (this.#closed || this.#host || this.error.value || !('locks' in navigator)) return
+    this.#elect(true)
+  }
+
+  #elect(steal = false) {
     const locks = (navigator as Navigator & { locks?: LockManager }).locks
     if (!locks) {
       // No Web Locks (very old browsers): every window is its own host.
@@ -127,17 +150,37 @@ export class LocalTransport implements Transport {
     this.#pendingLock?.abort()
     const pending = new AbortController()
     this.#pendingLock = pending
+    let held = false
     locks
-      .request(`sb:solo:${this.boardId}`, { signal: pending.signal }, () => {
-        if (this.#pendingLock === pending) this.#pendingLock = null
-        if (this.#closed) return
-        return new Promise<void>((release) => {
-          this.#releaseLock = release
-          void this.#becomeHost()
-        })
+      .request(
+        `sb:solo:${this.boardId}`,
+        // A steal cannot be queued, so it cannot be cancelled either.
+        steal ? { steal: true } : { signal: pending.signal },
+        () => {
+          if (this.#pendingLock === pending) this.#pendingLock = null
+          if (this.#closed) return
+          held = true
+          return new Promise<void>((release) => {
+            this.#releaseLock = release
+            void this.#becomeHost()
+          })
+        },
+      )
+      .catch(() => {
+        // Aborted while still queued (the page went into the back/forward cache, or closed),
+        // or, once held, stolen by a window that found this one frozen: follow it from now on.
+        if (!held || this.#closed) return
+        this.#stepDown()
+        this.#post({ v: PROTOCOL_VERSION, type: 'hello' })
+        this.#elect()
       })
-      // Aborted while still queued (the page went into the back/forward cache, or closed).
-      .catch(() => {})
+  }
+
+  #stepDown() {
+    this.#host?.close()
+    this.#host = null
+    this.isHost.value = false
+    this.#releaseLock = null
   }
 
   async #becomeHost() {
@@ -149,7 +192,9 @@ export class LocalTransport implements Transport {
     }
     const { snapshot, updatedAt: _u, ...meta } = rec
     this.#record = meta
+    if (this.#takeover) clearTimeout(this.#takeover)
     const engine = new BoardEngine(snapshot)
+    this.#savedVersion = engine.state.version
     this.restoredRunning.value = Object.values(engine.state.timers).some(
       (t) => t.startedAt !== null,
     )
@@ -187,11 +232,15 @@ export class LocalTransport implements Transport {
     this.#saveTimer = setTimeout(() => void this.#save(), SAVE_DEBOUNCE_MS)
   }
 
+  // Only when something changed: a write started as the page is frozen (iPad Safari, when
+  // leaving the page) may never finish, and every later read or delete would wait behind it.
   async #save() {
     if (!this.#host || !this.#record) return
+    if (this.#host.engine.state.version === this.#savedVersion) return
     if (this.#saveTimer) clearTimeout(this.#saveTimer)
     this.#saveTimer = null
     const state = this.#host.engine.state
+    this.#savedVersion = state.version
     await soloStore.putIfNewer({
       ...this.#record,
       sportId: state.sportId,
@@ -229,6 +278,7 @@ export class LocalTransport implements Transport {
           msg.state.boardId === this.state.value.boardId
         )
           return
+        if (this.#takeover) clearTimeout(this.#takeover)
         this.state.value = msg.state
         this.lastCause.value = msg.cause
         this.history.value = msg.history
@@ -268,6 +318,8 @@ export class LocalTransport implements Transport {
       const attempt = (n: number) => {
         this.#post(msg)
         const timer = setTimeout(() => {
+          // No answer: the host may be frozen. Taking over re-sends this from here.
+          if (n === 1) this.#takeOver()
           if (n >= 4) {
             this.#pending.delete(msg.id)
             resolve({ ok: false, error: { code: 'TIMEOUT' } })
@@ -308,6 +360,7 @@ export class LocalTransport implements Transport {
 
   close() {
     this.#closed = true
+    if (this.#takeover) clearTimeout(this.#takeover)
     void this.#save()
     this.#host?.close()
     this.#host = null
