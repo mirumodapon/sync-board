@@ -124,7 +124,13 @@ export function SoloBoard({ boardId, display, meta, Layout, transparent }: SoloB
             ),
           })}
       overlay={
-        help ? <ShortcutHelp defs={sport.shortcuts} onClose={() => setHelp(false)} /> : undefined
+        help ? (
+          <ShortcutHelp
+            defs={sport.shortcuts}
+            {...(sport.gestureHelp ? { gestures: sport.gestureHelp } : {})}
+            onClose={() => setHelp(false)}
+          />
+        ) : undefined
       }
     />
   )

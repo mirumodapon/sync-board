@@ -1,6 +1,6 @@
 import * as v from 'valibot'
 import type { MessageParam, MessageRef } from '../../i18n/types.ts'
-import { defineSport } from '../../engine/sport.ts'
+import { defineSport, gestureHelp as g } from '../../engine/sport.ts'
 import type { BoardState } from '../../types/board.ts'
 import type { TeamSide } from '../../types/common.ts'
 import type { ControlContext } from '../../types/controls.ts'
@@ -250,6 +250,7 @@ export const pickleball = defineSport<PickleballState, PickleballOptions>({
   ],
   // Solo board: tap a score when that side wins the rally, a name (before the first rally)
   // to choose who serves first.
+  gestureHelp: [g('tap', 'rallyTap'), g('tap', 'serveTap'), g('vertical', 'numbers')],
   tap: {
     score: ({ side: t }) => (t ? { type: 'rally.won', payload: { side: t } } : null),
     serve: ({ side: t }) => (t ? { type: 'serve.set', payload: { side: t } } : null),

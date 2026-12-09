@@ -1,6 +1,6 @@
 import { tenthsSetting } from '../../timer/settings.ts'
 import * as v from 'valibot'
-import { defineSport } from '../../engine/sport.ts'
+import { defineSport, gestureHelp as g } from '../../engine/sport.ts'
 import { clockStep } from '../../timer/format.ts'
 import { displayMsAt, isRunning } from '../../timer/math.ts'
 import { createTimer } from '../../timer/types.ts'
@@ -209,6 +209,7 @@ export const timer = defineSport<TimerSportState, TimerOptions>({
       ],
     },
   ],
+  gestureHelp: [g('tap', 'clockTap'), g('vertical', 'clock'), g('left', 'clockReset')],
   tap: { main: toggle },
   // Swipe the clock left to reset it (full time for a countdown, 0 for a stopwatch).
   swipeX: {

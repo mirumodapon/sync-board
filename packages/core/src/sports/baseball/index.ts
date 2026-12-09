@@ -1,6 +1,6 @@
 import * as v from 'valibot'
 import type { MessageParam, MessageRef } from '../../i18n/types.ts'
-import { defineSport } from '../../engine/sport.ts'
+import { defineSport, gestureHelp as g } from '../../engine/sport.ts'
 import type { BoardState } from '../../types/board.ts'
 import type { TeamSide } from '../../types/common.ts'
 import type { ControlContext } from '../../types/controls.ts'
@@ -415,6 +415,13 @@ export const baseball = defineSport<BaseballState, BaseballOptions>({
   swipeX: {
     inning: (_c, dir) => ({ type: 'half.step', payload: { delta: dir < 0 ? 1 : -1 } }),
   },
+  gestureHelp: [
+    g('tap', 'countTap'),
+    g('tap', 'statsTap'),
+    g('tap', 'baseTap'),
+    g('vertical', 'numbers'),
+    g('horizontal', 'inningSwipe'),
+  ],
   tap: {
     balls: pitch('pitch.ball'),
     strikes: pitch('pitch.strike'),

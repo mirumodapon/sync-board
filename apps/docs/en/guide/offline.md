@@ -25,7 +25,7 @@ No server or network needed: the board lives in **this device's browser**, and t
   - **Swipe the shot clock left to reset it to 24, right for 14** (the same order as the 24 / 14 buttons on the control panel).
   - **Tap the team fouls** to add one; after the penalty count (5 in FIBA) the next tap goes back to 0.
   - **Tap the timeout lights** to take a timeout (both clocks stop); once all are used, the next tap clears them. You can also swipe the lights up to take one, or down to give one back.
-- With a keyboard attached, all shortcuts work too.
+- On a phone or tablet, the **hand button** at the top right of the board lists how to operate that board by touch. With a keyboard attached, all shortcuts work too (listed under "With a keyboard" in the same window, or behind the keyboard button on a computer).
 
 ### When an online room loses the server
 

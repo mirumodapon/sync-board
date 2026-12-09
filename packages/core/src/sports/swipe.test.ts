@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vite-plus/test'
 import { BoardEngine } from '../engine/engine.ts'
+import { createTranslator } from '../i18n/translate.ts'
 import { displayMsAt } from '../timer/math.ts'
 import type { Actor } from '../types/action.ts'
 import { SPORT_IDS, getSport } from './index.ts'
@@ -86,6 +87,23 @@ describe('swiping a clock', () => {
       expect(ms()).toBe(start + 59_000)
       go(undefined, -1, 3) // a seconds-only display
       expect(ms()).toBe(start + 58_000)
+    })
+  }
+})
+
+describe('gesture help', () => {
+  for (const id of SPORT_IDS) {
+    const sport = getSport(id)!
+    const any = [sport.swipe, sport.swipeX, sport.tap, sport.doubleTap].some(
+      (m) => m && Object.keys(m).length > 0,
+    )
+    if (!any) continue
+    it(`${id}: explains its gestures in both languages`, () => {
+      expect(sport.gestureHelp?.length).toBeGreaterThan(0)
+      for (const locale of ['zh-TW', 'en'] as const) {
+        const t = createTranslator(locale)
+        for (const g of sport.gestureHelp!) expect(t.ref(g.label)).not.toBe(g.label.key)
+      }
     })
   }
 })

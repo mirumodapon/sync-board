@@ -118,7 +118,7 @@ export function SoloRoom({ boardId }: { boardId: string }) {
         </button>
         <button
           type="button"
-          class="btn btn-sm btn-ghost btn-square hidden md:inline-flex"
+          class="btn btn-sm btn-ghost btn-square hidden md:inline-flex pointer-coarse:hidden"
           onClick={() => setHelp(true)}
           aria-label={t('board.shortcuts')}
         >

@@ -5,6 +5,7 @@ import {
   IconArrowsMaximize,
   IconArrowsMinimize,
   IconHome,
+  IconHandFinger,
   IconKeyboard,
   IconVolume,
   IconVolume3,
@@ -15,6 +16,7 @@ import { ConnectionBadge } from '../components/ConnectionBadge.tsx'
 import { LanguageSwitch } from '../components/LanguageSwitch.tsx'
 import { ThemeSwitch } from '../components/ThemeSwitch.tsx'
 import { Toasts } from '../components/Toast.tsx'
+import { isTouchScreen } from '../components/ShortcutHelp.tsx'
 import { UpdatePrompt } from '../components/UpdatePrompt.tsx'
 import { appliedLocale, setLocalLocale, useT } from '../i18n.ts'
 import { appliedTheme, setLocalTheme } from '../theme.ts'
@@ -127,6 +129,7 @@ export function BoardShell({
 
   // A board operated by touch: the browser's zoom, scrolling and the like stay out of the way.
   useLockedPage(Boolean(onSwipe))
+  const touch = useMemo(isTouchScreen, [])
 
   // Stable across renders: a re-render between pointer down and up must not lose the swipe.
   const swipeFn = useRef(onSwipe)
@@ -219,9 +222,10 @@ export function BoardShell({
                     type="button"
                     class="btn btn-sm btn-square"
                     onClick={onShowShortcuts}
-                    title={t('board.shortcuts')}
+                    title={t(touch ? 'gestures.title' : 'board.shortcuts')}
+                    aria-label={t(touch ? 'gestures.title' : 'board.shortcuts')}
                   >
-                    <IconKeyboard size={18} />
+                    {touch ? <IconHandFinger size={18} /> : <IconKeyboard size={18} />}
                   </button>
                 )}
                 {/* First tap unlocks audio (browsers require it); then it mutes this device. */}

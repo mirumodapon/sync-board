@@ -30,6 +30,18 @@ export type SportCategory = (typeof SPORT_CATEGORIES)[number]
 export const SOUND_KINDS = ['buzzer', 'horn', 'beep', 'chime'] as const
 export type SoundKind = (typeof SOUND_KINDS)[number]
 
+/** How a gesture is drawn in the on-board help (a solo board on a touch screen). */
+export type GestureKind = 'tap' | 'doubletap' | 'vertical' | 'horizontal' | 'left'
+export interface GestureHelp {
+  gesture: GestureKind
+  label: MessageRef
+}
+/** A help line from the shared `gestures.*` messages. */
+export const gestureHelp = (gesture: GestureKind, key: string): GestureHelp => ({
+  gesture,
+  label: { key: `gestures.${key}` as MessageRef['key'] },
+})
+
 export interface SportPreset<O> {
   id: string
   label: MessageRef
@@ -80,6 +92,8 @@ export interface SportDefinition<S extends SportStateBase<O> = any, O = any> {
   tap?: Record<string, ActionBuilder<S>>
   /** Marked elements that also act on a double tap; their single tap then waits a moment. */
   doubleTap?: Record<string, ActionBuilder<S>>
+  /** What the gestures above do, for the help shown on touch screens. */
+  gestureHelp?: GestureHelp[]
 }
 
 export function defineSport<S extends SportStateBase<O>, O>(

@@ -10,6 +10,14 @@ test('iPad: offline board, its control panel, and deleting it', async ({ page })
   await fouls.tap()
   await expect(fouls).toContainText('1')
 
+  // The help explains the touch gestures; keyboard shortcuts are folded away
+  await page.locator('.sb-board').tap({ position: { x: 20, y: 300 } }) // show the top bar
+  await page.getByRole('button', { name: 'How to operate' }).tap()
+  const help = page.getByRole('dialog')
+  await expect(help).toContainText('Double-tap the shot clock')
+  await expect(help.locator('details')).not.toHaveAttribute('open', '')
+  await help.getByRole('button', { name: 'Close' }).tap()
+
   // The corner link opens the control panel, loaded
   await page.getByRole('link', { name: 'Control panel' }).click()
   await expect(page.getByRole('button', { name: '+1', exact: true }).first()).toBeVisible()
