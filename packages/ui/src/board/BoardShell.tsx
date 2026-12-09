@@ -23,6 +23,7 @@ import type { Transport } from '../sync/transport.ts'
 import { useSignalSound, useTimerAlarm } from './alarm.ts'
 import { isFullscreen, keepAwake, toggleFullscreen } from './device.ts'
 import { followBoardSettings } from './settings.ts'
+import { useLockedPage } from './lock.ts'
 import { swipeHandlers, type SwipeFn } from './swipe.ts'
 import { audioUnlocked, muted, toggleMute, unlockAudio } from './sound.ts'
 import { sitePath } from '../env.ts'
@@ -120,6 +121,9 @@ export function BoardShell({
 
   useTimerAlarm(state, transport.clock)
   useSignalSound(state, transport.clock)
+
+  // A board operated by touch: the browser's zoom, scrolling and the like stay out of the way.
+  useLockedPage(Boolean(onSwipe))
 
   // Stable across renders: a re-render between pointer down and up must not lose the swipe.
   const swipeFn = useRef(onSwipe)

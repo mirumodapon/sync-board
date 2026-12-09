@@ -197,3 +197,54 @@ test('solo create waits for the layout list before opening the board', async ({ 
   await page.getByRole('button', { name: 'Create', exact: true }).click()
   await expect(page).toHaveURL(/board-timer-classic\/#\/solo\/[0-9a-f-]{36}$/)
 })
+
+test('solo board: the mouse wheel swipes, and the browser zoom / scroll gestures are off', async ({
+  page,
+}) => {
+  await page.goto('/#/solo/new/basketball')
+  await page.getByRole('button', { name: 'Create', exact: true }).click()
+  await expect(page).toHaveURL(/board-basketball-classic\/#\/solo\/[0-9a-f-]{36}$/)
+  const score = page.locator('.bb-home [data-swipe="score"]')
+  await expect(score).toHaveText('0', { timeout: 15_000 })
+  const over = async (el: typeof score) => {
+    const box = (await el.boundingBox())!
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+  }
+
+  // Wheel up adds one; a scroll made of several wheel events still counts once
+  await over(score)
+  await page.mouse.wheel(0, -60)
+  await page.mouse.wheel(0, -60)
+  await page.mouse.wheel(0, -60)
+  await expect(score).toHaveText('1')
+  await page.waitForTimeout(300)
+  await page.mouse.wheel(0, 100)
+  await expect(score).toHaveText('0')
+
+  // Sideways (Shift + wheel) on the shot clock: right resets to 14
+  const shot = page.locator('.bb-shot')
+  await over(shot)
+  await page.keyboard.down('Shift')
+  await page.mouse.wheel(0, 100)
+  await page.keyboard.up('Shift')
+  await expect(shot).toHaveText('14')
+
+  // The page is locked: zoom off, browser default actions cancelled
+  await expect(page.locator('html')).toHaveClass(/sb-locked/)
+  await expect(page.locator('meta[name="viewport"]')).toHaveAttribute('content', /user-scalable=no/)
+  const cancelled = await page.evaluate(() =>
+    [
+      new WheelEvent('wheel', { deltaY: 100, ctrlKey: true, bubbles: true, cancelable: true }),
+      new MouseEvent('dblclick', { bubbles: true, cancelable: true }),
+      new MouseEvent('contextmenu', { bubbles: true, cancelable: true }),
+    ].map((e) => !document.body.dispatchEvent(e)),
+  )
+  expect(cancelled).toEqual([true, true, true])
+
+  // A pure display window is not locked
+  const id = /#\/solo\/([0-9a-f-]{36})/.exec(page.url())![1]!
+  const display = await page.context().newPage()
+  await display.goto(`/board-basketball-classic/#/solo/${id}?display=1`)
+  await expect(display.locator('.bb-home [data-swipe="score"]')).toHaveText('0')
+  await expect(display.locator('html')).not.toHaveClass(/sb-locked/)
+})
