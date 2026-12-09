@@ -90,3 +90,44 @@ test('solo board: swipe a number up or down to change it', async ({ page }) => {
   await page.mouse.up()
   await expect(score).toHaveText('1')
 })
+
+test('solo basketball: swipe the shot clock left / right, tap fouls and timeouts', async ({
+  page,
+}) => {
+  await page.goto('/#/solo/new/basketball')
+  await page.getByRole('button', { name: 'Create', exact: true }).click()
+  await page.waitForURL(/board-basketball-classic\/#\/solo\//)
+  const shot = page.locator('.bb-shot')
+  await expect(shot).toHaveText('24', { timeout: 15_000 })
+  const drag = async (el: typeof shot, dx: number) => {
+    const box = (await el.boundingBox())!
+    const x = box.x + box.width / 2
+    const y = box.y + box.height / 2
+    await page.mouse.move(x, y)
+    await page.mouse.down()
+    await page.mouse.move(x + dx / 2, y)
+    await page.mouse.move(x + dx, y)
+    await page.mouse.up()
+  }
+  await drag(shot, 100)
+  await expect(shot).toHaveText('14')
+  await drag(shot, -100)
+  await expect(shot).toHaveText('24')
+
+  const fouls = page.locator('.bb-home [data-swipe="fouls"]')
+  for (let i = 0; i < 5; i++) await fouls.click({ delay: 20 }).then(() => page.waitForTimeout(80))
+  await expect(fouls).toContainText('5')
+  await expect(page.locator('.bb-home')).toContainText('Bonus')
+  await fouls.click()
+  await expect(fouls).toContainText('0')
+
+  const timeouts = page.locator('.bb-home [data-swipe="timeouts"]')
+  await timeouts.click()
+  await expect(page.locator('.bb-home .bb-timeouts')).toHaveAttribute('aria-label', '1')
+  await page.waitForTimeout(80)
+  await timeouts.click()
+  await expect(page.locator('.bb-home .bb-timeouts')).toHaveAttribute('aria-label', '2')
+  await page.waitForTimeout(80)
+  await timeouts.click()
+  await expect(page.locator('.bb-home .bb-timeouts')).toHaveAttribute('aria-label', '0')
+})

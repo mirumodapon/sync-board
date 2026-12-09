@@ -313,6 +313,16 @@ function reduce(
         },
       }
     }
+    case 'foul.set': {
+      if (p.n === s.teamFouls[p.side as TeamSide]) return state
+      return sport({ teamFouls: { ...s.teamFouls, [p.side]: p.n } })
+    }
+    case 'timeout.reset': {
+      // All of this half's timeouts available again (no timeout used).
+      const left = timeoutsAllowed(s)
+      if (left === s.timeoutsLeft[p.side as TeamSide]) return state
+      return sport({ timeoutsLeft: { ...s.timeoutsLeft, [p.side]: left } })
+    }
     case 'timeout.adjust': {
       const next = Math.max(0, Math.min(20, s.timeoutsLeft[p.side as TeamSide] + p.delta))
       if (next === s.timeoutsLeft[p.side as TeamSide]) return state
@@ -475,6 +485,20 @@ export const basketball = defineSport<BasketballState, BasketballOptions>({
       schema: v.object({ side }),
       describe: (p, state) => ({
         key: 'basketball.history.timeout',
+        params: { team: teamParam(state, p.side) },
+      }),
+    },
+    'foul.set': {
+      schema: v.object({ side, n: v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(20)) }),
+      describe: (p, state) => ({
+        key: 'basketball.history.foulSet',
+        params: { team: teamParam(state, p.side), n: p.n },
+      }),
+    },
+    'timeout.reset': {
+      schema: v.object({ side }),
+      describe: (p, state) => ({
+        key: 'basketball.history.timeoutReset',
         params: { team: teamParam(state, p.side) },
       }),
     },
@@ -770,12 +794,46 @@ export const basketball = defineSport<BasketballState, BasketballOptions>({
     game: toggleClocks,
     // Tapping the shot clock resets it to the full value (keeps running with a live ball).
     shot: ({ state }) => ({ type: 'shot.reset', payload: { ms: state.sport.options.shotClockMs } }),
+    // Team fouls count up to the penalty, then start again at 0.
+    fouls: ({ state, side }) => {
+      if (!side) return null
+      const n = state.sport.teamFouls[side]
+      return n >= state.sport.options.teamFoulLimit
+        ? { type: 'foul.set', payload: { side, n: 0 } }
+        : { type: 'foul.add', payload: { side, delta: 1 } }
+    },
+    // Each tap takes a timeout (clocks stop); once all are used, the next tap clears them.
+    timeouts: ({ state, side }) => {
+      if (!side) return null
+      return state.sport.timeoutsLeft[side] > 0
+        ? { type: 'timeout.take', payload: { side } }
+        : { type: 'timeout.reset', payload: { side } }
+    },
   },
   swipe: {
     score: ({ side }, dir) => (side ? { type: 'score.add', payload: { side, points: dir } } : null),
     fouls: ({ side }, dir) => (side ? { type: 'foul.add', payload: { side, delta: dir } } : null),
     game: (_c, dir) => ({ type: 'timer.adjust', payload: { ids: ['game'], deltaMs: dir * 1000 } }),
     shot: (_c, dir) => ({ type: 'timer.adjust', payload: { ids: ['shot'], deltaMs: dir * 1000 } }),
+    // Up takes a timeout (clocks stop), down gives a mistaken one back.
+    timeouts: ({ state, side }, dir) => {
+      if (!side) return null
+      const s = state.sport
+      if (dir > 0)
+        return s.timeoutsLeft[side] > 0 ? { type: 'timeout.take', payload: { side } } : null
+      return s.timeoutsLeft[side] < timeoutsAllowed(s)
+        ? { type: 'timeout.adjust', payload: { side, delta: 1 } }
+        : null
+    },
+  },
+  // Shot clock: swipe left for a full reset (24), right for the short one (14), as on the panel.
+  swipeX: {
+    shot: ({ state }, dir) => ({
+      type: 'shot.reset',
+      payload: {
+        ms: dir < 0 ? state.sport.options.shotClockMs : state.sport.options.shotClockResetShortMs,
+      },
+    }),
   },
   shortcuts: expand(shortcuts),
 })

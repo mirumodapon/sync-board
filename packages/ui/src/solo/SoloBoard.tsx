@@ -17,6 +17,7 @@ import { useT } from '../i18n.ts'
 import { LocalTransport } from './local-transport.ts'
 import { persistStorage } from './store.ts'
 import { sitePath } from '../env.ts'
+import type { Gesture } from '../board/swipe.ts'
 
 export interface SoloBoardProps {
   boardId: string
@@ -84,7 +85,7 @@ export function SoloBoard({ boardId, display, meta, Layout, transparent }: SoloB
             onSwipe: (
               target: string,
               side: 'home' | 'away' | undefined,
-              dir: 1 | -1 | 0,
+              gesture: Gesture,
               item?: string,
             ) => {
               const s = transport.state.peek()
@@ -95,12 +96,15 @@ export function SoloBoard({ boardId, display, meta, Layout, transparent }: SoloB
                 ...(side ? { side } : {}),
                 ...(item ? { item } : {}),
               }
-              if (dir === 0) {
+              if (gesture === 'tap') {
                 const tap = sport.tap?.[target]
                 if (tap) run(tap(ctx))
-              } else {
+              } else if (gesture === 'up' || gesture === 'down') {
                 const swipe = sport.swipe?.[target]
-                if (swipe) run(swipe(ctx, dir))
+                if (swipe) run(swipe(ctx, gesture === 'up' ? 1 : -1))
+              } else {
+                const swipe = sport.swipeX?.[target]
+                if (swipe) run(swipe(ctx, gesture === 'right' ? 1 : -1))
               }
             },
             onShowShortcuts: () => setHelp(true),

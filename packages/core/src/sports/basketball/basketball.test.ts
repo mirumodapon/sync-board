@@ -282,3 +282,52 @@ describe('basketball period correction', () => {
     expect(s().sport.period).toBe(1)
   })
 })
+
+describe('basketball solo-board gestures', () => {
+  const act = (
+    g: ReturnType<typeof game>,
+    a: { type: string; payload: unknown } | null,
+    when: number,
+  ) => {
+    expect(a).not.toBeNull()
+    return g.run(a!.type, a!.payload, when)
+  }
+  const ctx = (g: ReturnType<typeof game>, side?: 'home') => ({
+    state: g.s(),
+    now: 0,
+    ...(side ? { side } : {}),
+  })
+
+  it('swiping the shot clock left resets it to 24, right to 14', () => {
+    const g = game()
+    g.run('timer.adjust', { ids: ['shot'], deltaMs: -10_000 }, 1)
+    act(g, basketball.swipeX!.shot!(ctx(g), 1) as never, 2)
+    expect(displayMsAt(g.s().timers.shot!, 2)).toBe(14_000)
+    act(g, basketball.swipeX!.shot!(ctx(g), -1) as never, 3)
+    expect(displayMsAt(g.s().timers.shot!, 3)).toBe(24_000)
+  })
+
+  it('tapping team fouls counts up to the penalty and starts again at 0', () => {
+    const g = game()
+    const seen: number[] = []
+    for (let i = 0; i < 7; i++) {
+      act(g, basketball.tap!.fouls!(ctx(g, 'home')) as never, i + 1)
+      seen.push(g.s().sport.teamFouls.home)
+    }
+    expect(seen).toEqual([1, 2, 3, 4, 5, 0, 1])
+  })
+
+  it('tapping timeouts takes them (stopping the clocks), then clears them', () => {
+    const g = game()
+    g.run('timer.start', { ids: ['game', 'shot'] }, 1)
+    act(g, basketball.tap!.timeouts!(ctx(g, 'home')) as never, 2)
+    expect(isRunning(g.s().timers.game!)).toBe(false)
+    act(g, basketball.tap!.timeouts!(ctx(g, 'home')) as never, 3)
+    expect(g.s().sport.timeoutsLeft.home).toBe(0)
+    act(g, basketball.tap!.timeouts!(ctx(g, 'home')) as never, 4)
+    expect(g.s().sport.timeoutsLeft.home).toBe(2)
+    // One undo brings the used timeouts back
+    g.e.undo(5)
+    expect(g.s().sport.timeoutsLeft.home).toBe(0)
+  })
+})
