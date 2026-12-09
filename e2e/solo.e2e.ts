@@ -131,3 +131,58 @@ test('solo basketball: swipe the shot clock left / right, tap fouls and timeouts
   await timeouts.click()
   await expect(page.locator('.bb-home .bb-timeouts')).toHaveAttribute('aria-label', '0')
 })
+
+test('solo boards of other sports: tap scores, names, counts; swipe left for the next half', async ({
+  page,
+}) => {
+  const open = async (sport: string, app: string) => {
+    await page.goto(`/#/solo/new/${sport}`)
+    await page.getByRole('button', { name: 'Create', exact: true }).click()
+    await page.waitForURL(new RegExp(`${app}/#/solo/`))
+  }
+  const tap = async (target: ReturnType<typeof page.locator>, n = 1) => {
+    for (let i = 0; i < n; i++) {
+      await target.click()
+      await page.waitForTimeout(80)
+    }
+  }
+
+  // Volleyball: tap the away score, give the serve back to home by tapping its name, timeouts
+  await open('volleyball', 'board-volleyball-classic')
+  const away = page.locator('.vb-away .vb-score')
+  await expect(away).toHaveText('0', { timeout: 15_000 })
+  await tap(away, 2)
+  await expect(away).toHaveText('2')
+  await expect(page.locator('.vb-away .vb-serve')).not.toHaveClass(/invisible/)
+  await tap(page.locator('.vb-home [data-swipe="serve"]'))
+  await expect(page.locator('.vb-home .vb-serve')).not.toHaveClass(/invisible/)
+  const timeouts = page.locator('.vb-home .vb-timeouts')
+  await tap(timeouts, 2)
+  await expect(timeouts).toHaveAttribute('aria-label', '2')
+  await tap(timeouts)
+  await expect(timeouts).toHaveAttribute('aria-label', '0')
+
+  // Baseball: four balls walk the batter, three outs end the top half, swipe the inning back
+  await open('baseball', 'board-baseball-classic')
+  const inning = page.locator('.bb2-inning')
+  await expect(inning).toContainText('Top 1', { timeout: 15_000 })
+  await tap(page.locator('[data-swipe="balls"]'), 4)
+  await expect(page.locator('.bb2-base-1')).toHaveClass(/bb2-on/)
+  await tap(page.locator('[data-swipe="outs"]'), 3)
+  await expect(inning).toContainText('Bottom 1')
+  const box = (await inning.boundingBox())!
+  const y = box.y + box.height / 2
+  await page.mouse.move(box.x + box.width / 2, y)
+  await page.mouse.down()
+  await page.mouse.move(box.x + box.width / 2 + 50, y)
+  await page.mouse.move(box.x + box.width / 2 + 100, y)
+  await page.mouse.up()
+  await expect(inning).toContainText('Top 1')
+
+  // Tennis: tapping a score wins the point
+  await open('tennis', 'board-tennis-classic')
+  const points = page.locator('[data-side="home"] .tn-points')
+  await expect(points).toHaveText('0', { timeout: 15_000 })
+  await tap(points, 2)
+  await expect(points).toHaveText('30')
+})

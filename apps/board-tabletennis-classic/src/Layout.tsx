@@ -22,12 +22,15 @@ function Side({
       data-side={side}
       class={`tt-team tt-${side} flex flex-col items-center justify-center gap-[1.5cqmin] min-w-0`}
     >
-      <div class="flex items-center gap-[1.5cqmin] max-w-full">
+      <div data-swipe="serve" class="flex items-center gap-[1.5cqmin] max-w-full">
         <span class="shrink-0 rounded-[0.6cqmin] size-[3.5cqmin]" style={{ background: color }} />
         <h2 class="tt-name font-semibold truncate">{teamName(state, side, t)}</h2>
       </div>
       <div class="relative">
-        <span data-swipe="score" class="tt-score font-board font-bold tabular-nums leading-none">
+        <span
+          data-swipe="score"
+          class="inline-block tt-score font-board font-bold tabular-nums leading-none"
+        >
           {currentGame(s)[side]}
         </span>
         <IconBallTennis
@@ -37,7 +40,7 @@ function Side({
         />
       </div>
       <div class="tt-meta flex items-center gap-[3cqmin] text-board-muted">
-        <span>
+        <span data-swipe="games">
           {t('tabletennis.games')} <b class="font-board text-board-fg">{gamesWonBy(s)[side]}</b>
         </span>
       </div>
@@ -56,7 +59,9 @@ export function TableTennisClassic({ state, t }: LayoutProps<TableTennisState>) 
     <div class="tt-grid h-full w-full p-[3cqmin]">
       <Side side="home" state={state} t={t} />
       <section class="tt-center flex flex-col items-center justify-center gap-[2cqmin]">
-        <div class="tt-status font-semibold">{status}</div>
+        <div data-swipe="status" class="tt-status font-semibold">
+          {status}
+        </div>
         <ol class="tt-history flex flex-col items-center gap-[0.6cqmin] text-board-muted tabular-nums font-board">
           {s.games.slice(0, -1).map((g, i) => (
             <li key={i}>

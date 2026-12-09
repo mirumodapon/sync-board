@@ -22,14 +22,17 @@ function Side({
       data-side={side}
       class={`pb-team pb-${side} flex flex-col items-center justify-center gap-[1.5cqmin] min-w-0`}
     >
-      <div class="flex items-center gap-[1.5cqmin] max-w-full">
+      <div data-swipe="serve" class="flex items-center gap-[1.5cqmin] max-w-full">
         <span
           class="shrink-0 rounded-[0.6cqmin] size-[3.5cqmin]"
           style={{ background: state.teams![side].color }}
         />
         <h2 class="pb-name font-semibold truncate">{teamName(state, side, t)}</h2>
       </div>
-      <span data-swipe="score" class="pb-score font-board font-bold tabular-nums leading-none">
+      <span
+        data-swipe="score"
+        class="inline-block pb-score font-board font-bold tabular-nums leading-none"
+      >
         {sc.score[side]}
       </span>
       <div class="pb-meta flex items-center gap-[3cqmin] text-board-muted">

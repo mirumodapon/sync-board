@@ -74,7 +74,7 @@ export function BaseballClassic({ state, t }: LayoutProps<BaseballState>) {
         </tbody>
       </table>
       <div class="bb2-situation flex items-center justify-center gap-[6cqmin]">
-        <div class="bb2-inning font-bold flex items-center gap-[1.5cqmin]">
+        <div data-swipe="inning" class="bb2-inning font-bold flex items-center gap-[1.5cqmin]">
           {!over && <span class="bb2-arrow text-board-accent">{isTop(s) ? '▲' : '▼'}</span>}
           {t.ref(baseballStatus(state))}
         </div>

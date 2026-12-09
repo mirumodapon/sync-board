@@ -128,6 +128,13 @@ export const volleyball = defineSport<VolleyballState, VolleyballOptions>({
         params: { team: team(state, p.side), delta: p.delta > 0 ? '+1' : '−1' },
       }),
     },
+    'timeout.reset': {
+      schema: v.object({ side: v.picklist(['home', 'away']) }),
+      describe: (p, state) => ({
+        key: 'volleyball.history.timeoutReset',
+        params: { team: team(state, p.side) },
+      }),
+    },
     'timeout.take': {
       schema: v.object({ side: v.picklist(['home', 'away']) }),
       describe: (p, state) => ({
@@ -148,6 +155,11 @@ export const volleyball = defineSport<VolleyballState, VolleyballOptions>({
     const p = action.payload as { side: TeamSide; delta: 1 | -1 }
     const with_ = (patch: Partial<VolleyballState>) => ({ ...state, sport: { ...s, ...patch } })
     switch (action.type) {
+      case 'timeout.reset':
+        // All of this set's timeouts available again.
+        return s.timeoutsLeft[p.side] === s.options.timeoutsPerSet
+          ? state
+          : with_({ timeoutsLeft: { ...s.timeoutsLeft, [p.side]: s.options.timeoutsPerSet } })
       case 'point.add': {
         const cur = currentSet(s)
         if (p.delta > 0 && (currentSetWinner(s) || matchWinner(s))) return state
@@ -286,7 +298,32 @@ export const volleyball = defineSport<VolleyballState, VolleyballOptions>({
       ],
     },
   ],
+  // Solo board: tap a score for the point, a team name to give them the serve, the timeout
+  // lights to take a timeout (then clear them once all are used); swipe the status left for
+  // the next set once this one is won.
+  tap: {
+    score: ({ side }) => (side ? { type: 'point.add', payload: { side, delta: 1 } } : null),
+    serve: ({ side }) => (side ? { type: 'serve.set', payload: { side } } : null),
+    timeouts: ({ state, side }) =>
+      !side
+        ? null
+        : state.sport.timeoutsLeft[side] > 0
+          ? { type: 'timeout.take', payload: { side } }
+          : { type: 'timeout.reset', payload: { side } },
+  },
+  swipeX: {
+    status: (_c, dir) => (dir < 0 ? { type: 'set.next', payload: {} } : null),
+  },
   swipe: {
+    sets: ({ side }, dir) => (side ? { type: 'sets.adjust', payload: { side, delta: dir } } : null),
+    timeouts: ({ state, side }, dir) => {
+      if (!side) return null
+      const left = state.sport.timeoutsLeft[side]
+      if (dir > 0) return left > 0 ? { type: 'timeout.take', payload: { side } } : null
+      return left < state.sport.options.timeoutsPerSet
+        ? { type: 'timeout.adjust', payload: { side, delta: 1 } }
+        : null
+    },
     score: ({ side }, dir) => (side ? { type: 'point.add', payload: { side, delta: dir } } : null),
   },
   shortcuts: [

@@ -61,11 +61,19 @@
   animation: sb-flash 0.5s steps(1) 6;
 }
 
-/* Solo boards: numbers that can be swiped up / down */
+/* Solo boards: elements that react to taps and swipes */
 .sb-swipeable [data-swipe] {
   touch-action: none;
-  cursor: ns-resize;
+  cursor: pointer;
   user-select: none;
+}
+/* Touch targets stack in document order: a later target (a timeout light under a big score)
+   gets the tap even where the score's tall glyphs reach. In the base layer, so layouts that
+   position a target themselves (absolute bases) keep their own position. */
+@layer base {
+  .sb-swipeable [data-swipe] {
+    position: relative;
+  }
 }
 @keyframes sb-swiped-up {
   from {

@@ -177,6 +177,14 @@ export const scoreboard = defineSport<ScoreboardState, ScoreboardOptions>({
       ],
     },
   ],
+  // Solo board: tap a score or the games to add one; swipe the match number left for the next match.
+  tap: {
+    score: ({ side: t }) => (t ? { type: 'score.add', payload: { side: t, delta: 1 } } : null),
+    games: ({ side: t }) => (t ? { type: 'games.add', payload: { side: t, delta: 1 } } : null),
+  },
+  swipeX: {
+    match: (_c, dir) => (dir < 0 ? { type: 'match.next', payload: {} } : null),
+  },
   swipe: {
     score: ({ side: t }, dir) =>
       t ? { type: 'score.add', payload: { side: t, delta: dir } } : null,

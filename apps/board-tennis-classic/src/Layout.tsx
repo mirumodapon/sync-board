@@ -17,7 +17,7 @@ export function TennisClassic({ state, t }: LayoutProps<TennisState>) {
     return (
       <div class="tn-row contents" data-side={side}>
         <span class={`tn-serve ${sc.server === side && !sc.winner ? '' : 'invisible'}`} />
-        <span class="tn-name flex items-center gap-[1.5cqmin] min-w-0">
+        <span data-swipe="serve" class="tn-name flex items-center gap-[1.5cqmin] min-w-0">
           <span
             class="shrink-0 rounded-[0.5cqmin] w-[1.2cqmin] self-stretch"
             style={{ background: state.teams![side].color }}
@@ -38,7 +38,7 @@ export function TennisClassic({ state, t }: LayoutProps<TennisState>) {
           <span class="tn-games font-board tabular-nums font-bold">{sc.games[side]}</span>
         )}
         {!sc.winner && (
-          <span data-swipe="score" class="tn-points font-board tabular-nums font-bold">
+          <span data-swipe="score" class="inline-block tn-points font-board tabular-nums font-bold">
             {pointLabel(sc, side, s.options.noAd)}
           </span>
         )}

@@ -410,7 +410,18 @@ export const baseball = defineSport<BaseballState, BaseballOptions>({
     strikes: (_c, dir) => ({ type: 'count.adjust', payload: { field: 'strikes', delta: dir } }),
     outs: (_c, dir) => ({ type: 'count.adjust', payload: { field: 'outs', delta: dir } }),
   },
+  // Solo board: tap B / S / O for a ball, strike or out (walks, strikeouts and side changes
+  // follow), R / H / E to add one; swipe the inning left for the next half-inning, right back.
+  swipeX: {
+    inning: (_c, dir) => ({ type: 'half.step', payload: { delta: dir < 0 ? 1 : -1 } }),
+  },
   tap: {
+    balls: pitch('pitch.ball'),
+    strikes: pitch('pitch.strike'),
+    outs: pitch('play.out'),
+    runs: ({ side: t }) => (t ? { type: 'runs.add', payload: { side: t, delta: 1 } } : null),
+    hits: ({ side: t }) => (t ? { type: 'hits.add', payload: { side: t, delta: 1 } } : null),
+    errors: ({ side: t }) => (t ? { type: 'errors.add', payload: { side: t, delta: 1 } } : null),
     base: ({ item }) =>
       item ? { type: 'base.toggle', payload: { base: Number(item) as 0 | 1 | 2 } } : null,
   },
