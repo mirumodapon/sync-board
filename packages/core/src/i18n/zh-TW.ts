@@ -152,6 +152,8 @@ export default {
   },
   board: {
     tapToStart: '點一下以啟用音效',
+    mute: '這台裝置靜音',
+    unmute: '取消靜音',
     updateAvailable: '有新版本可用',
     update: '更新',
     later: '稍後',

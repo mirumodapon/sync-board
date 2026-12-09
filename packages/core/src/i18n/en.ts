@@ -154,6 +154,8 @@ export default {
   },
   board: {
     tapToStart: 'Tap to enable sound',
+    mute: 'Mute this device',
+    unmute: 'Unmute',
     updateAvailable: 'A new version is available',
     update: 'Update',
     later: 'Later',

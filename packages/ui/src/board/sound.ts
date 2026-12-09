@@ -4,6 +4,27 @@ import { signal } from '@preact/signals'
 let ctx: AudioContext | null = null
 export const audioUnlocked = signal(false)
 
+const MUTE_KEY = 'sb:muted'
+const stored = () => {
+  try {
+    return localStorage.getItem(MUTE_KEY) === '1'
+  } catch {
+    return false
+  }
+}
+/** This device only (the board-wide switch is in Settings): kept across reloads. */
+export const muted = signal(stored())
+
+export function toggleMute() {
+  muted.value = !muted.value
+  try {
+    if (muted.value) localStorage.setItem(MUTE_KEY, '1')
+    else localStorage.removeItem(MUTE_KEY)
+  } catch {
+    // private mode: muted for this visit only
+  }
+}
+
 /** Must run inside a user gesture (browsers block audio until then). */
 export function unlockAudio() {
   try {
@@ -18,7 +39,7 @@ export type { SoundKind }
 
 /** Synthesised sounds: no audio files to download or license. */
 export function play(kind: SoundKind, volume = 0.8) {
-  if (!ctx || ctx.state !== 'running' || volume <= 0) return
+  if (muted.value || !ctx || ctx.state !== 'running' || volume <= 0) return
   const t = ctx.currentTime
   const gain = ctx.createGain()
   gain.connect(ctx.destination)

@@ -32,6 +32,7 @@ Browsers only play sound after the page has been touched: if "Tap to enable soun
 - **Reset**: **press and hold** to avoid accidents.
 - **Tenths**: choose when to show tenths of a second: board default, never, last minute only, or always (e.g. `4:59.8`).
 - Every control panel ends with **Low buzzer** and **High buzzer** buttons that sound a long signal on the displays at any time (end of a break, a substitution…). In basketball the game clock ends with the low one and the shot clock with the high one.
+- The **speaker button** at the top right of a display: the first tap enables sound (browsers require it); after that it **mutes this device**. The choice is remembered on that device and does not affect other displays. To silence every display, turn sound off under **Settings**.
 - The timer has more options (**Settings → Board options**):
   - **Last 60 s: seconds only**: `0:45` shows as `45`.
   - **Countdown background from green to red**: the less time is left, the redder it gets, readable from across the room.

@@ -7,6 +7,7 @@ import {
   IconHome,
   IconKeyboard,
   IconVolume,
+  IconVolume3,
   IconVolumeOff,
 } from '@tabler/icons-preact'
 import type { BoardState, Cause, LayoutMeta, Translator } from '@sync-board/core'
@@ -23,7 +24,7 @@ import { useSignalSound, useTimerAlarm } from './alarm.ts'
 import { isFullscreen, keepAwake, toggleFullscreen } from './device.ts'
 import { followBoardSettings } from './settings.ts'
 import { swipeHandlers, type SwipeFn } from './swipe.ts'
-import { audioUnlocked, unlockAudio } from './sound.ts'
+import { audioUnlocked, muted, toggleMute, unlockAudio } from './sound.ts'
 import { sitePath } from '../env.ts'
 
 export interface LayoutProps<S = any> {
@@ -143,7 +144,10 @@ export function BoardShell({
     }
   }, [])
   const soundLocked =
-    !transparent && !audioUnlocked.value && Boolean(state?.settings.sound.value.enabled)
+    !transparent &&
+    !audioUnlocked.value &&
+    !muted.value &&
+    Boolean(state?.settings.sound.value.enabled)
 
   return (
     <div
@@ -203,13 +207,23 @@ export function BoardShell({
                     <IconKeyboard size={18} />
                   </button>
                 )}
+                {/* First tap unlocks audio (browsers require it); then it mutes this device. */}
                 <button
                   type="button"
-                  class="btn btn-sm btn-square"
-                  title={audioUnlocked.value ? t('settings.sound') : t('board.tapToStart')}
-                  onClick={unlockAudio}
+                  class={`btn btn-sm btn-square ${muted.value ? 'btn-active' : ''}`}
+                  title={
+                    !audioUnlocked.value && !muted.value
+                      ? t('board.tapToStart')
+                      : t(muted.value ? 'board.unmute' : 'board.mute')
+                  }
+                  aria-pressed={audioUnlocked.value || muted.value ? muted.value : undefined}
+                  onClick={() =>
+                    audioUnlocked.value || muted.value ? toggleMute() : unlockAudio()
+                  }
                 >
-                  {audioUnlocked.value ? (
+                  {muted.value ? (
+                    <IconVolume3 size={18} />
+                  ) : audioUnlocked.value ? (
                     <IconVolume size={18} />
                   ) : (
                     <IconVolumeOff size={18} class="text-warning" />
@@ -253,7 +267,7 @@ export function BoardShell({
           <div class="absolute inset-0 grid place-items-center bg-base-100/95 text-base-content">
             <div class="flex flex-col items-center gap-4 text-2xl">
               {closed.value}
-              <a class="btn btn-primary" href="/">
+              <a class="btn btn-primary" href={sitePath('')}>
                 <IconHome size={20} />
                 Sync Board
               </a>
