@@ -1,5 +1,6 @@
 import { signal } from '@preact/signals'
 import { DialogHost } from './Dialog.tsx'
+import { HomeScreenHint } from './HomeScreenHint.tsx'
 
 export interface ToastItem {
   id: number
@@ -32,6 +33,7 @@ export function Toasts() {
   return (
     <>
       <DialogHost />
+      <HomeScreenHint />
       <div
         class="toast toast-top toast-center z-50 w-max max-w-[90vw]"
         role="status"

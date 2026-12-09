@@ -36,7 +36,7 @@ If a display loses the server for more than 30 seconds, **Continue offline from 
 When Sync Board is opened over HTTPS (or on `localhost`) it can be installed:
 
 - **Chrome / Edge**: the install icon at the right of the address bar.
-- **iOS Safari**: Share → **Add to Home Screen**.
+- **iOS Safari**: Share → **Add to Home Screen**. The Home Screen app keeps its data apart from Safari, so offline boards made in Safari won't show up in it.
 - **Android Chrome**: menu → **Install app**.
 
 Once installed, or after one visit, the home page, offline mode and every board open without a network. When a new version is ready, **A new version is available** appears at the bottom: it switches only when you press **Update**, so press **Later** during a game.

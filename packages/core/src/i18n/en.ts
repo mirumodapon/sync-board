@@ -165,6 +165,15 @@ export default {
     wakeLockUnavailable: 'This device cannot be kept awake here',
     panel: 'Control panel',
   },
+  homeScreen: {
+    title: 'Full screen with "Add to Home Screen"',
+    why: "On iPhone and iPad, swiping down leaves a web page's full screen, which clashes with swiping on the board. Opened from the Home Screen there are no browser bars and nothing to swipe away.",
+    share: 'In Safari, tap the Share button (if you don\'t see it, tap "⋯" first)',
+    add: 'Choose "Add to Home Screen", then tap "Add"',
+    open: 'From then on, open Sync Board from its Home Screen icon',
+    storage:
+      "The Home Screen app keeps its data apart from Safari: offline boards made in Safari won't show up in it.",
+  },
   gestures: {
     title: 'How to operate',
     keyboard: 'With a keyboard',

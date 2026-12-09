@@ -163,6 +163,14 @@ export default {
     wakeLockUnavailable: '此環境無法防止螢幕休眠',
     panel: '控制面板',
   },
+  homeScreen: {
+    title: '用「加入主畫面」全螢幕顯示',
+    why: 'iPhone、iPad 的網頁全螢幕往下滑就會離開，會和看板的滑動操作衝突。從主畫面開啟則沒有瀏覽器工具列，也不會被下滑關閉。',
+    share: '在 Safari 點「分享」按鈕（若沒看到，先點「⋯」）',
+    add: '選「加入主畫面」，再點「加入」',
+    open: '之後從主畫面的 Sync Board 圖示開啟',
+    storage: '主畫面 App 的資料與 Safari 分開：在 Safari 建立的單機看板不會出現在 App 裡。',
+  },
   gestures: {
     title: '操作方式',
     keyboard: '接上鍵盤時',

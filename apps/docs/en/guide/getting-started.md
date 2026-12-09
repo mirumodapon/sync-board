@@ -22,7 +22,7 @@ Pick any of these:
 | Pairing code | TVs, projectors (no keyboard) | Open `/#/pair` on the display; enter the 4-digit code under **Share → Add display** |
 | Room code    | any device                    | Open a board URL (e.g. `/board-timer-classic/`) and type the room code              |
 
-Browsers only play sound after the page has been touched: if "Tap to enable sound" shows at the bottom left, tap the screen once. Tapping does **not** enter full screen; use the full-screen button at the top right (or the `F` key) when you want it.
+Browsers only play sound after the page has been touched: if "Tap to enable sound" shows at the bottom left, tap the screen once. Tapping does **not** enter full screen; use the full-screen button at the top right (or the `F` key) when you want it. On iPhone and iPad a web page leaves full screen when you swipe down, which clashes with swiping on the board, so there the button explains **Add to Home Screen** instead: opened from the Home Screen there are no browser bars (and the button is hidden).
 
 ## 3. Operating the timer
 

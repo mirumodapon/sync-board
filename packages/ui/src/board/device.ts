@@ -31,12 +31,34 @@ document.addEventListener(
   () => (isFullscreen.value = Boolean(document.fullscreenElement)),
 )
 
+/** iPhone / iPad, iPadOS included (it reports itself as a Mac with a touch screen). */
+export const isIOS = () =>
+  /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+  (navigator.userAgent.includes('Macintosh') && navigator.maxTouchPoints > 1)
+
+/** Opened from the Home Screen (or an installed app): already without browser bars. */
+export const isStandalone = () =>
+  matchMedia('(display-mode: standalone)').matches ||
+  (navigator as { standalone?: boolean }).standalone === true
+
+/** Whether the full-screen button makes sense here. */
+export const fullscreenUseful = () => !(isIOS() && isStandalone())
+
+/** The "Add to Home Screen" guide, shown instead of full screen on iOS. */
+export const homeScreenHint = signal(false)
+
 export async function toggleFullscreen() {
+  // iOS leaves full screen on a swipe down, which clashes with swiping the board;
+  // the Home Screen app has no browser bars and no such gesture.
+  if (isIOS() && !document.fullscreenElement) {
+    if (!isStandalone()) homeScreenHint.value = true
+    return
+  }
   try {
     if (document.fullscreenElement) await document.exitFullscreen()
     else await document.documentElement.requestFullscreen({ navigationUI: 'hide' })
   } catch {
-    // iOS Safari has no Fullscreen API for pages; "Add to Home Screen" is the fallback.
+    // no Fullscreen API here
   }
 }
 
