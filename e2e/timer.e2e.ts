@@ -100,7 +100,23 @@ test('the signal button sounds on the display', async ({ browser }) => {
   await display.locator('.sb-board').click() // unlocks audio, as a real tap would
   await ctl.getByRole('button', { name: 'Control' }).click()
   await ctl.getByRole('button', { name: 'High buzzer' }).click()
-  await expect
-    .poll(() => display.evaluate(() => (window as unknown as { tones: number }).tones))
-    .toBeGreaterThan(0)
+  const tones = () => display.evaluate(() => (window as unknown as { tones: number }).tones)
+  await expect.poll(tones).toBeGreaterThan(0)
+
+  // Muting this display (top bar sound button) silences it; it is remembered after a reload
+  await display.mouse.move(10, 10)
+  await display.getByRole('button', { name: 'Mute this device' }).click()
+  await display.reload()
+  await expect(display.locator('.font-board')).toHaveText('5:00')
+  await display.locator('.sb-board').click()
+  await display.mouse.move(20, 20)
+  await expect(display.getByRole('button', { name: 'Unmute' })).toBeVisible()
+  const before = await tones()
+  await ctl.getByRole('button', { name: 'High buzzer' }).click()
+  await display.waitForTimeout(800)
+  expect(await tones()).toBe(before)
+
+  await display.getByRole('button', { name: 'Unmute' }).click()
+  await ctl.getByRole('button', { name: 'Low buzzer' }).click()
+  await expect.poll(tones).toBeGreaterThan(before)
 })
