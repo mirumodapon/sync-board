@@ -20,6 +20,7 @@ No server or network needed: the board lives in **this device's browser**, and t
 - Sets won (volleyball) and games won (badminton, table tennis) can be corrected by swiping up or down; volleyball's **timeout lights** work like basketball's (below).
 - Baseball: **tap B / S / O** for a ball, strike or out (walks, strikeouts and side changes follow), **tap H / E** to add one; **swipe the inning left** for the next half-inning, right to go back; tap a base to toggle a runner.
 - Timer: **swipe the clock left** to reset it (a countdown goes back to its full time, a stopwatch to zero).
+- On a computer, the **mouse wheel** works as a swipe: scroll up for a swipe up, down for a swipe down, and Shift + scroll (or a sideways trackpad scroll) for left and right. One scroll is one swipe.
 - More in basketball:
   - **Swipe the shot clock left to reset it to 24, right for 14** (the same order as the 24 / 14 buttons on the control panel).
   - **Tap the team fouls** to add one; after the penalty count (5 in FIBA) the next tap goes back to 0.
