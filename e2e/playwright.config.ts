@@ -10,7 +10,11 @@ export default defineConfig({
   fullyParallel: false,
   reporter: 'list',
   use: { baseURL: `http://127.0.0.1:${PORT}`, locale: 'en-US', trace: 'retain-on-failure' },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  projects: [
+    { name: 'chromium', use: { ...devices['Desktop Chrome'] }, testIgnore: 'ipad.e2e.ts' },
+    // Safari's engine with an iPad's screen and touch (`playwright install webkit`).
+    { name: 'ipad', use: { ...devices['iPad Pro 11'] }, testMatch: 'ipad.e2e.ts' },
+  ],
   webServer: {
     command: `node dist/server/index.js`,
     cwd: '..',
