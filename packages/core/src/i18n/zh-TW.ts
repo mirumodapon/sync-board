@@ -131,6 +131,8 @@ export default {
     all: '全部',
     timekeeper: '計時員',
     scorer: '記分員',
+    match: '比賽進行',
+    countKeeper: '球數與壘包',
     panelView: '控制面板顯示',
   },
   settings: {

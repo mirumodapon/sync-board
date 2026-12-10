@@ -262,6 +262,14 @@ export const baseball = defineSport<BaseballState, BaseballOptions>({
         return state
     }
   },
+  controlRoles: [
+    {
+      id: 'count',
+      label: { key: 'roles.countKeeper' },
+      sections: ['pitch', 'count', 'bases'],
+    },
+    { id: 'scorer', label: { key: 'roles.scorer' }, sections: ['teams', 'inning', 'signal'] },
+  ],
   controls: [
     {
       id: 'pitch',

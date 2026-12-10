@@ -12,6 +12,7 @@ import {
   type GameRule,
   type GameScore,
 } from './games.ts'
+import { scorerAndMatch } from './roles.ts'
 
 /**
  * Shared engine for rally-point racket sports (badminton, table tennis). They differ in options:
@@ -194,6 +195,7 @@ export function defineRacketSport({
           return state
       }
     },
+    controlRoles: scorerAndMatch(['games']),
     controls: [
       {
         id: 'score',

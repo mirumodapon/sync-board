@@ -133,6 +133,8 @@ export default {
     all: 'All',
     timekeeper: 'Timekeeper',
     scorer: 'Scorer',
+    match: 'Match',
+    countKeeper: 'Count & bases',
     panelView: 'Control panel view',
   },
   settings: {

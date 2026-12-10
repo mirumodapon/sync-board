@@ -3,6 +3,7 @@ import type { MessageParam } from '../../i18n/types.ts'
 import { defineSport, gestureHelp as g } from '../../engine/sport.ts'
 import type { BoardState } from '../../types/board.ts'
 import type { TeamSide } from '../../types/common.ts'
+import { scorerAndMatch } from '../shared/roles.ts'
 
 /**
  * A general-purpose scoreboard: two teams with a score and games won, and a match number in
@@ -107,6 +108,7 @@ export const scoreboard = defineSport<ScoreboardState, ScoreboardOptions>({
         return state
     }
   },
+  controlRoles: scorerAndMatch(['match']),
   controls: [
     {
       id: 'score',

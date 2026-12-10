@@ -37,7 +37,7 @@ The top of the control panel switches between **All**, **Timekeeper** and **Scor
 - **Timekeeper**: game clock, shot clock, period, next period, new game, buzzers.
 - **Scorer**: points, team fouls, timeouts, possession.
 
-It's a view each device remembers, not a permission: any controller can switch back to **All** at any time.
+It's a view each device remembers, not a permission: any controller can switch back to **All** at any time. Other sports' views are listed in [Getting started](./getting-started#splitting-the-job-control-panel-views).
 
 ## Keyboard shortcuts
 

@@ -5,6 +5,7 @@ import type { BoardState } from '../../types/board.ts'
 import type { TeamSide } from '../../types/common.ts'
 import type { ControlContext } from '../../types/controls.ts'
 import type { GameScore } from '../shared/games.ts'
+import { scorerAndMatch } from '../shared/roles.ts'
 
 /**
  * Tennis. The state is the list of who won each point; games, sets, tiebreaks and the server
@@ -213,6 +214,7 @@ export const tennis = defineSport<TennisState, TennisOptions>({
         return state
     }
   },
+  controlRoles: scorerAndMatch(['match']),
   controls: [
     {
       id: 'score',

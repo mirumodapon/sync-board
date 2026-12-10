@@ -57,6 +57,18 @@ Send the **Invite a controller** link or QR code from the **Share** tab. The oth
 - The creator can **change the password** in **Settings**: every other controller loses control immediately and must re-join with the new password.
 - 5 wrong passwords from one IP within 10 minutes trigger a temporary lockout.
 
+### Splitting the job: control panel views
+
+For ball games, the top of the control panel picks which part to show, so two people can share the job on two devices:
+
+| Sport                                                               | Views                                                                                                            |
+| ------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Basketball                                                          | **Timekeeper** (clocks, shot clock, period, buzzers) / **Scorer** (points, fouls, timeouts, possession)          |
+| Volleyball, tennis, badminton, table tennis, pickleball, scoreboard | **Scorer** (both teams' points, serve, sets / games, timeouts) / **Match** (next set / game, new match, buzzers) |
+| Baseball / softball                                                 | **Count & bases** (balls, strikes, outs, bases) / **Scorer** (runs, hits, errors, inning, buzzers)               |
+
+Each device remembers its choice. It's only a view, not a permission: switch back to **All** at any time. It works in offline mode too.
+
 ## 5. Display settings
 
 **Settings → All displays** on the controller sets language, theme, sound, font size, digit style (standard or seven-segment) and high-contrast mode for every display.

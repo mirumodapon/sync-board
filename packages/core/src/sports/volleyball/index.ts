@@ -12,6 +12,7 @@ import {
   type GameScore,
   withAdjust,
 } from '../shared/games.ts'
+import { scorerAndMatch } from '../shared/roles.ts'
 
 export interface VolleyballOptions {
   /** Sets needed to win the match (3 = best of five). */
@@ -206,6 +207,7 @@ export const volleyball = defineSport<VolleyballState, VolleyballOptions>({
         return state
     }
   },
+  controlRoles: scorerAndMatch(['sets']),
   controls: [
     {
       id: 'score',
