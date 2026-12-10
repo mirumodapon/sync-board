@@ -42,3 +42,24 @@ test('iPad: offline board, its control panel, and deleting it', async ({ page })
   await expect(page.getByText('No offline boards yet')).toBeVisible()
   await expect(del).toHaveCount(0)
 })
+
+test('iPad: an online board uses real full screen, no Home Screen guide', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('link', { name: 'Timer' }).click()
+  await page.getByPlaceholder('123456').fill('4321')
+  await page.getByRole('button', { name: 'Create', exact: true }).click()
+  await expect(page).toHaveURL(/#\/r\/[0-9A-Z]{6}/)
+  const code = /#\/r\/([0-9A-Z]{6})/.exec(page.url())![1]!
+
+  await page.goto(`/board-timer-classic/#/r/${code}`)
+  await expect(page.locator('.font-board')).toHaveText('5:00')
+  await page.evaluate(() => {
+    const el = document.documentElement
+    ;(window as { asked?: boolean }).asked = false
+    el.requestFullscreen = async () => void ((window as { asked?: boolean }).asked = true)
+  })
+  await page.locator('.sb-board').tap({ position: { x: 20, y: 300 } })
+  await page.getByRole('button', { name: 'Full screen' }).tap()
+  await expect.poll(() => page.evaluate(() => (window as { asked?: boolean }).asked)).toBe(true)
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+})

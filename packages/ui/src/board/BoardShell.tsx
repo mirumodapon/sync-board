@@ -250,11 +250,11 @@ export function BoardShell({
                     <IconVolumeOff size={18} class="text-warning" />
                   )}
                 </button>
-                {fullscreenUseful() && (
+                {fullscreenUseful(Boolean(onSwipe)) && (
                   <button
                     type="button"
                     class="btn btn-sm btn-square"
-                    onClick={() => void toggleFullscreen()}
+                    onClick={() => void toggleFullscreen(Boolean(onSwipe))}
                     title={t('common.fullscreen')}
                     aria-label={t('common.fullscreen')}
                   >

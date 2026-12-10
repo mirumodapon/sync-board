@@ -54,7 +54,7 @@ export function SoloBoard({ boardId, display, meta, Layout, transparent }: SoloB
     if (c === 'undo') void transport.undo().then(report)
     else if (c === 'redo') void transport.redo().then(report)
     else if (c === 'help') setHelp((v) => !v)
-    else if (c === 'fullscreen') void toggleFullscreen()
+    else if (c === 'fullscreen') void toggleFullscreen(true)
   }
   useShortcuts(sport.shortcuts, { state, clock: transport.clock, run, command, enabled: !display })
 
