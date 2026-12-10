@@ -258,7 +258,8 @@ export const avalon = defineSport<AvalonState, AvalonOptions>({
   controls: [
     {
       id: 'talk',
-      layout: 'stack',
+      // Clock, start / pause and reset on one line.
+      layout: 'inline',
       items: [
         {
           kind: 'timer',
@@ -266,7 +267,24 @@ export const avalon = defineSport<AvalonState, AvalonOptions>({
           timerIds: ['talk'],
           compact: true,
           adjust: [-10_000, 10_000],
-          allowReset: true,
+        },
+        {
+          kind: 'button',
+          label: ({ state }) => ({
+            key: isRunning(state.timers.talk!) ? 'common.pause' : 'common.start',
+          }),
+          icon: ({ state }) =>
+            isRunning(state.timers.talk!) ? 'IconPlayerPause' : 'IconPlayerPlay',
+          variant: 'primary',
+          size: 'xl',
+          action: toggleTalk,
+        },
+        {
+          kind: 'button',
+          label: { key: 'common.reset' },
+          icon: 'IconRefresh',
+          size: 'xl',
+          action: () => ({ type: 'timer.reset', payload: { ids: ['talk'] } }),
         },
       ],
     },

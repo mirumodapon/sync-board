@@ -21,6 +21,18 @@ test('avalon: a game from the team votes to the assassin, shown on a display', a
   await expect(display.getByText('Leader: seat 1')).toBeVisible()
 
   await panel.getByRole('link', { name: 'Control panel' }).click()
+
+  // The discussion timer starts, pauses and resets from the panel
+  const talk = display.locator('[data-swipe="talk"]')
+  await expect(talk).toHaveText('2:00')
+  await panel.getByRole('button', { name: 'Start', exact: true }).click()
+  await expect(talk).toHaveAttribute('data-running', '')
+  await expect(talk).not.toHaveText('2:00')
+  await panel.getByRole('button', { name: 'Pause', exact: true }).click()
+  await expect(talk).not.toHaveAttribute('data-running', '')
+  await panel.getByRole('button', { name: 'Reset', exact: true }).click()
+  await expect(talk).toHaveText('2:00')
+
   // Buttons swallow a second press within 150 ms (accidental double taps); votes are seconds apart.
   const press = async (name: string) => {
     await panel.waitForTimeout(200)
@@ -48,6 +60,18 @@ test('avalon: a game from the team votes to the assassin, shown on a display', a
   await expect(display.locator('.av-quest').nth(0)).toHaveAttribute('data-state', 'live')
   await press('Fails: 0')
   await expect(display.locator('.av-quest').nth(0)).toHaveAttribute('data-state', 'good')
+  // Successful quests are blue, whatever the theme
+  const blue = await display.evaluate(() => {
+    const probe = document.querySelector('.av-root')!.appendChild(document.createElement('i'))
+    probe.style.background = 'var(--av-good)'
+    const c = getComputedStyle(probe).backgroundColor
+    probe.remove()
+    return c
+  })
+  await expect(display.locator('.av-quest').nth(0).locator('.av-circle')).toHaveCSS(
+    'background-color',
+    blue,
+  )
 
   // Two more good quests: the assassin chooses, and misses
   for (let n = 2; n <= 3; n++) {

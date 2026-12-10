@@ -4,17 +4,19 @@
 
 .av-root {
   --fs: var(--sb-font-scale, 1);
-  --circle: min(15cqw, 30cqh);
+  /* Successful quests are blue whatever the theme (fails use the theme's alert colour). */
+  --av-good: oklch(0.6 0.19 255);
+  --circle: min(14cqw, 24cqh);
 }
 .av-phase {
-  font-size: calc(min(5.5cqw, 9cqh) * var(--fs));
+  font-size: calc(min(5.5cqw, 8cqh) * var(--fs));
 }
 .av-reason,
 .av-small {
   font-size: calc(min(3cqw, 5cqh) * var(--fs));
 }
 .av-clock {
-  font-size: calc(min(7cqw, 12cqh) * var(--fs));
+  font-size: calc(min(7cqw, 10cqh) * var(--fs));
 }
 .av-quest-label,
 .av-quest-note {
@@ -36,9 +38,12 @@
   box-shadow: 0 0 0 max(3px, 0.8cqmin) color-mix(in oklch, var(--color-board-fg) 35%, transparent);
 }
 .av-quest[data-state='good'] .av-circle {
-  background: var(--color-board-accent);
-  border-color: var(--color-board-accent);
-  color: var(--color-board-bg);
+  background: var(--av-good);
+  border-color: var(--av-good);
+  color: #fff;
+}
+.av-good-text {
+  color: var(--av-good);
 }
 .av-quest[data-state='evil'] .av-circle {
   background: var(--color-board-alert);
@@ -46,7 +51,7 @@
   color: var(--color-board-bg);
 }
 .av-reject {
-  --dot: min(6cqw, 10cqh);
+  --dot: min(6cqw, 8cqh);
   width: var(--dot);
   height: var(--dot);
   font-size: calc(var(--dot) * 0.45 * var(--fs));
@@ -96,5 +101,19 @@
   }
   .av-reject {
     --dot: min(10cqw, 6cqh);
+  }
+}
+
+/* Phones held sideways: little height, so everything a bit smaller to clear the corner buttons. */
+@container (orientation: landscape) and (max-height: 480px) {
+  .av-root {
+    --circle: min(14cqw, 20cqh);
+    gap: 1cqmin;
+  }
+  .av-quest {
+    gap: 0;
+  }
+  .av-reject {
+    --dot: min(6cqw, 7cqh);
   }
 }
