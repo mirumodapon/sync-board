@@ -12,6 +12,7 @@ import {
   type TeamSide,
 } from '@sync-board/core'
 import { useTicker } from '../hooks.ts'
+import { controlRoles, setControlRole } from '../prefs.ts'
 import { useT } from '../i18n.ts'
 import { NamedIcon } from '../icons.tsx'
 import type { ClockSource } from '../sync/clock.ts'
@@ -375,12 +376,59 @@ function signalSection(sport: SportDefinition): ControlSection {
   }
 }
 
+/** All / timekeeper / scorer…: which part of the panel this device shows. */
+function RoleSwitch({ sport, role }: { sport: SportDefinition; role: string | null }) {
+  const t = useT()
+  const options = [
+    { id: null, label: t('roles.all') },
+    ...sport.controlRoles!.map((r) => ({ id: r.id, label: t.ref(r.label) })),
+  ]
+  return (
+    <div class="join w-full" role="group" aria-label={t('roles.panelView')}>
+      {options.map((o) => (
+        <button
+          key={o.id ?? ''}
+          type="button"
+          class={`join-item btn btn-sm flex-1 ${role === o.id ? 'btn-primary' : ''}`}
+          aria-pressed={role === o.id}
+          onClick={() => setControlRole(sport.id, o.id)}
+        >
+          {o.label}
+        </button>
+      ))}
+    </div>
+  )
+}
+
 /** Renders a sport's declarative control schema. Used by the controller and solo mode. */
 export function ControlPanel({ sport, state, clock, run, disabled, schema }: ControlPanelProps) {
   // Some labels depend on time (e.g. start vs pause); a slow tick keeps them fresh.
   const now = useTicker(clock, 500)
   const ctx: ControlContext = { state, now }
-  const sections = schema ?? [...sport.controls, signalSection(sport)]
+  const roles = schema ? undefined : sport.controlRoles
+  const role = roles?.find((r) => r.id === controlRoles.value[sport.id]) ?? null
+  // A role's view: its sections plus those no role claims.
+  const claimed = new Set(roles?.flatMap((r) => r.sections))
+  const shown = (s: ControlSection) => !role || role.sections.includes(s.id) || !claimed.has(s.id)
+  const sections = (schema ?? [...sport.controls, signalSection(sport)]).filter(shown)
+  const panel = renderSections(sections, ctx, clock, run, disabled)
+  return roles ? (
+    <div class="flex flex-col gap-3">
+      <RoleSwitch sport={sport} role={role?.id ?? null} />
+      {panel}
+    </div>
+  ) : (
+    panel
+  )
+}
+
+function renderSections(
+  sections: ControlSection[],
+  ctx: ControlContext,
+  clock: ClockSource,
+  run: ControlPanelProps['run'],
+  disabled: boolean | undefined,
+) {
   const render = (section: ControlSection, i: number) => (
     <div key={section.id} style={{ order: i }}>
       <Section section={section} ctx={ctx} clock={clock} run={run} />

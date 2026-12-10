@@ -30,6 +30,15 @@ When creating the board you can enter team names, a short name (up to 4 characte
 - Overtime continues the 4th period's team fouls (FIBA).
 - **New game** (long press) clears the score but keeps the teams.
 
+## Timekeeper and scorer
+
+The top of the control panel switches between **All**, **Timekeeper** and **Scorer**, so two people can split the job on two devices:
+
+- **Timekeeper**: game clock, shot clock, period, next period, new game, buzzers.
+- **Scorer**: points, team fouls, timeouts, possession.
+
+It's a view each device remembers, not a permission: any controller can switch back to **All** at any time.
+
 ## Keyboard shortcuts
 
 | Key         | Action                          |

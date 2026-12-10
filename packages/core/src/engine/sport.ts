@@ -53,6 +53,17 @@ export interface SportStateBase<O> {
   options: O
 }
 
+/**
+ * A part of the control panel one person runs (e.g. timekeeper vs scorer), picked per device.
+ * Sections no role lists appear in every view.
+ */
+export interface ControlRole {
+  id: string
+  label: MessageRef
+  /** Section ids, `signal` included for the signal buttons. */
+  sections: string[]
+}
+
 export interface SportDefinition<S extends SportStateBase<O> = any, O = any> {
   id: string
   /** Bump when S changes shape; provide migrate(). */
@@ -78,6 +89,8 @@ export interface SportDefinition<S extends SportStateBase<O> = any, O = any> {
   shortcuts: ShortcutDef<S>[]
   /** Options shown in the Settings tab (display preferences), not in the control panel. */
   settings?: ControlSchema<S>
+  /** Splits the control panel into views a device can pick, e.g. timekeeper / scorer. */
+  controlRoles?: ControlRole[]
   /** Sound when a timer reaches zero (default `buzzer`), e.g. a different one for a shot clock. */
   timerSounds?: Record<string, SoundKind>
   /** Signals the control panel can sound on the displays (default: low and high buzzer). */

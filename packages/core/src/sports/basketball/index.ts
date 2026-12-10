@@ -749,6 +749,14 @@ export const basketball = defineSport<BasketballState, BasketballOptions>({
       ],
     },
   ],
+  controlRoles: [
+    {
+      id: 'timekeeper',
+      label: { key: 'roles.timekeeper' },
+      sections: ['game-clock', 'shot-clock', 'period', 'signal'],
+    },
+    { id: 'scorer', label: { key: 'roles.scorer' }, sections: ['score'] },
+  ],
   settings: [
     {
       id: 'display',
