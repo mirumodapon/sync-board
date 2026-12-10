@@ -374,3 +374,24 @@ test('basketball control panel: timekeeper and scorer views, remembered per devi
   await view.getByRole('button', { name: 'All' }).click()
   await expect(shot24).toBeVisible()
 })
+
+test('basketball control panel: 24 / 14 sit beside the shot clock, even on a small phone', async ({
+  browser,
+}) => {
+  const page = await (await browser.newContext({ viewport: { width: 320, height: 700 } })).newPage()
+  await page.goto('/#/solo/new/basketball')
+  await page.getByRole('button', { name: 'Create', exact: true }).click()
+  await page.waitForURL(/board-basketball-classic\/#\/solo\//)
+  await page.getByRole('link', { name: 'Control panel' }).click()
+  const clock = page.getByText('Shot clock', { exact: true })
+  const b24 = page.getByRole('button', { name: '24', exact: true })
+  const b14 = page.getByRole('button', { name: '14', exact: true })
+  await expect(b14).toBeVisible()
+  const row = await clock.locator('..').boundingBox() // the shot clock's own box
+  for (const b of [b24, b14]) {
+    const box = (await b.boundingBox())!
+    expect(box.y).toBeLessThan(row!.y + row!.height)
+    expect(box.y + box.height).toBeGreaterThan(row!.y)
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
+})

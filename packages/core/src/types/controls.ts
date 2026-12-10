@@ -95,8 +95,11 @@ export type ControlItem<S = unknown> =
 export interface ControlSection<S = unknown> {
   id: string
   title?: Label<S>
-  /** "teams": the items are rendered once per side, in two columns tinted with team colours. */
-  layout: 'teams' | 'row' | 'grid' | 'stack'
+  /**
+   * "teams": the items are rendered once per side, in two columns tinted with team colours.
+   * "row" wraps on narrow screens; "inline" keeps every item on one line, sharing the width.
+   */
+  layout: 'teams' | 'row' | 'inline' | 'grid' | 'stack'
   visible?: (ctx: ControlContext<S>) => boolean
   items: ControlItem<S>[]
 }
