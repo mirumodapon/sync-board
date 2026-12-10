@@ -2,7 +2,8 @@
 import { defineConfig, type Plugin } from 'vite-plus'
 import preact from '@preact/preset-vite'
 import tailwindcss from '@tailwindcss/vite'
-import { SITE_BASE, appOf } from './apps.ts'
+import { SITE_BASE, appOf, type AppInfo } from './apps.ts'
+import { fontFaceCss, sharedFonts } from './fonts.ts'
 
 /** Site-level files shared by all apps; injected after Vite's base rewriting so they stay at the site base. */
 function rootLinks(): Plugin {
@@ -31,12 +32,42 @@ function rootLinks(): Plugin {
   }
 }
 
+/**
+ * The board fonts exist once for the whole site: the index emits them (and serves them in dev),
+ * every app declares them inline instead of bundling its own copy.
+ */
+function siteFonts(app: AppInfo): Plugin {
+  const owner = app.kind === 'index'
+  return {
+    name: 'sync-board:site-fonts',
+    transformIndexHtml: {
+      order: 'post',
+      handler: () => [{ tag: 'style', children: fontFaceCss(), injectTo: 'head-prepend' }],
+    },
+    configureServer(server) {
+      if (!owner) return
+      server.middlewares.use((req, res, next) => {
+        const path = req.url?.split('?')[0]
+        const font = sharedFonts().find((f) => path === SITE_BASE + f.fileName)
+        if (!font) return next()
+        res.setHeader('Content-Type', 'font/woff2')
+        res.end(font.source)
+      })
+    },
+    generateBundle() {
+      if (!owner) return
+      for (const f of sharedFonts())
+        this.emitFile({ type: 'asset', fileName: f.fileName, source: f.source })
+    },
+  }
+}
+
 export function appConfig(dir: string) {
   const app = appOf(dir)
   return defineConfig({
     base: app.base,
     define: { 'import.meta.env.VITE_SB_BASE': JSON.stringify(SITE_BASE) },
-    plugins: [preact(), tailwindcss(), rootLinks()],
+    plugins: [preact(), tailwindcss(), rootLinks(), siteFonts(app)],
     build: { outDir: 'dist', emptyOutDir: true, target: 'es2022', sourcemap: true },
     server: {
       port: app.devPort,

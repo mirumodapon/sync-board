@@ -3,6 +3,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { gzipSync } from 'node:zlib'
 import { join, extname } from 'node:path'
 import { DIST_DIR, PUBLIC_DIR, listApps } from './lib/apps.ts'
+import { sharedFonts } from './lib/fonts.ts'
 
 const errors: string[] = []
 const BOARD_JS_BUDGET = 120 * 1024 // gzip bytes per board app
@@ -29,6 +30,9 @@ for (const app of listApps().filter((a) => a.kind !== 'server')) {
   let jsGzip = 0
   for (const f of walk(join(dir, 'assets'))) {
     const ext = extname(f)
+    // The board fonts are shared (scripts/lib/fonts.ts); a bundled copy means a stray @font-face.
+    if (/\.(woff2?|ttf|otf)$/.test(ext) && !f.startsWith(join(PUBLIC_DIR, 'assets/fonts/')))
+      errors.push(`${f}: font bundled into an app; fonts are shared`)
     if (!['.js', '.css', '.html'].includes(ext)) continue
     const text = readFileSync(f, 'utf8')
     if (EXTERNAL.test(text)) errors.push(`${f}: references an external URL`)
@@ -38,6 +42,9 @@ for (const app of listApps().filter((a) => a.kind !== 'server')) {
     errors.push(`${app.name}: JS ${Math.round(jsGzip / 1024)} KB gzip exceeds budget`)
   console.log(`check-dist: ${app.name} js ${(jsGzip / 1024).toFixed(1)} KB gzip`)
 }
+
+for (const f of sharedFonts())
+  if (!existsSync(join(PUBLIC_DIR, f.fileName))) errors.push(`missing shared font ${f.fileName}`)
 
 if (errors.length) {
   console.error(errors.map((e) => `  ✗ ${e}`).join('\n'))

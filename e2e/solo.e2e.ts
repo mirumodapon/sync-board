@@ -318,3 +318,23 @@ test('solo timer: the minutes and the seconds are swiped separately', async ({ p
   await drag('min', 80)
   await expect(clock).toHaveText('5:01')
 })
+
+test('boards load the one shared copy of the board fonts', async ({ page }) => {
+  const fonts: string[] = []
+  page.on('response', (r) => {
+    if (/\.woff2?$/.test(new URL(r.url()).pathname))
+      fonts.push(`${r.status()} ${new URL(r.url()).pathname}`)
+  })
+  await page.goto('/#/solo/new/basketball')
+  await page.getByRole('button', { name: 'Create', exact: true }).click()
+  await expect(page.locator('.bb-game')).toHaveText('10:00')
+  await page.evaluate(() => document.fonts.ready)
+  expect(await page.evaluate(() => document.fonts.check('700 1em "Barlow Condensed"'))).toBe(true)
+  expect(fonts.length).toBeGreaterThan(0)
+  for (const f of fonts) expect(f).toMatch(/^200 \/assets\/fonts\//)
+  // The seven-segment digits come from the same place
+  await page.evaluate(() => (document.documentElement.dataset.digits = 'dseg7'))
+  await page.evaluate(() => document.fonts.load('700 1em "DSEG7 Classic"'))
+  expect(await page.evaluate(() => document.fonts.check('700 1em "DSEG7 Classic"'))).toBe(true)
+  for (const f of fonts) expect(f).toMatch(/^200 \/assets\/fonts\//)
+})

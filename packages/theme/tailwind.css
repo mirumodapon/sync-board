@@ -21,16 +21,10 @@
   --color-board-muted: var(--sb-board-muted);
 }
 
-/* ---- Board digits fonts (bundled locally, OFL) ---- */
-@import '@fontsource/barlow-condensed/latin-600.css';
-@import '@fontsource/barlow-condensed/latin-700.css';
-
-@font-face {
-  font-family: 'DSEG7 Classic';
-  font-weight: 700;
-  font-display: block;
-  src: url('./node_modules/dseg/fonts/DSEG7-Classic/DSEG7Classic-Bold.woff2') format('woff2');
-}
+/* ---- Board digits fonts ----
+ * Barlow Condensed (600, 700) and DSEG7 Classic (700), bundled locally (OFL). Declared once per
+ * page by the build (scripts/lib/fonts.ts) so every app shares one copy of the files.
+ */
 
 @theme {
   --font-board: 'Barlow Condensed', ui-sans-serif, system-ui, sans-serif;
