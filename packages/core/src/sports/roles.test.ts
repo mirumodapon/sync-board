@@ -3,7 +3,7 @@ import { createTranslator } from '../i18n/translate.ts'
 import { SPORT_IDS, getSport } from './index.ts'
 
 // Not ball games: one person runs them, nothing to split.
-const UNSPLIT = new Set(['timer', 'leaderboard'])
+const UNSPLIT = new Set(['timer', 'leaderboard', 'avalon'])
 
 describe('control panel views (timekeeper / scorer…)', () => {
   for (const id of SPORT_IDS) {

@@ -1,0 +1,100 @@
+@import 'tailwindcss';
+@import '@sync-board/theme/tailwind.css';
+@source '../../../packages/ui/src';
+
+.av-root {
+  --fs: var(--sb-font-scale, 1);
+  --circle: min(15cqw, 30cqh);
+}
+.av-phase {
+  font-size: calc(min(5.5cqw, 9cqh) * var(--fs));
+}
+.av-reason,
+.av-small {
+  font-size: calc(min(3cqw, 5cqh) * var(--fs));
+}
+.av-clock {
+  font-size: calc(min(7cqw, 12cqh) * var(--fs));
+}
+.av-quest-label,
+.av-quest-note {
+  font-size: calc(min(2.6cqw, 4.5cqh) * var(--fs));
+}
+.av-circle {
+  width: var(--circle);
+  height: var(--circle);
+  font-size: calc(var(--circle) * 0.5 * var(--fs));
+  border: max(2px, 0.6cqmin) solid var(--color-board-muted);
+  color: var(--color-board-fg);
+}
+.av-mark {
+  width: 60%;
+  height: 60%;
+}
+.av-quest[data-state='live'] .av-circle {
+  border-color: var(--color-board-fg);
+  box-shadow: 0 0 0 max(3px, 0.8cqmin) color-mix(in oklch, var(--color-board-fg) 35%, transparent);
+}
+.av-quest[data-state='good'] .av-circle {
+  background: var(--color-board-accent);
+  border-color: var(--color-board-accent);
+  color: var(--color-board-bg);
+}
+.av-quest[data-state='evil'] .av-circle {
+  background: var(--color-board-alert);
+  border-color: var(--color-board-alert);
+  color: var(--color-board-bg);
+}
+.av-reject {
+  --dot: min(6cqw, 10cqh);
+  width: var(--dot);
+  height: var(--dot);
+  font-size: calc(var(--dot) * 0.45 * var(--fs));
+  border: max(2px, 0.5cqmin) solid var(--color-board-muted);
+  color: var(--color-board-muted);
+}
+.av-reject[data-last] {
+  border-color: var(--color-board-alert);
+  color: var(--color-board-alert);
+}
+.av-reject[data-on] {
+  background: var(--color-board-fg);
+  border-color: var(--color-board-fg);
+  color: var(--color-board-bg);
+}
+.av-reject[data-on][data-last] {
+  background: var(--color-board-alert);
+  border-color: var(--color-board-alert);
+}
+
+@container (orientation: portrait) {
+  .av-root {
+    --circle: min(17cqw, 12cqh);
+  }
+  /* The phase needs the whole width; the clock goes on its own line below it. */
+  .av-header {
+    flex-direction: column;
+  }
+  .av-talk {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 2cqw;
+  }
+  .av-phase {
+    font-size: calc(min(7cqw, 5cqh) * var(--fs));
+  }
+  .av-reason,
+  .av-small {
+    font-size: calc(min(4.2cqw, 3cqh) * var(--fs));
+  }
+  .av-clock {
+    font-size: calc(min(10cqw, 7cqh) * var(--fs));
+  }
+  .av-quest-label,
+  .av-quest-note {
+    font-size: calc(min(3cqw, 2.2cqh) * var(--fs));
+  }
+  .av-reject {
+    --dot: min(10cqw, 6cqh);
+  }
+}

@@ -1,0 +1,437 @@
+import * as v from 'valibot'
+import { defineSport, gestureHelp as g } from '../../engine/sport.ts'
+import type { MessageRef } from '../../i18n/types.ts'
+import { clockStep } from '../../timer/format.ts'
+import { displayMsAt, isRunning } from '../../timer/math.ts'
+import { createTimer } from '../../timer/types.ts'
+import type { BoardState } from '../../types/board.ts'
+import type { ControlContext } from '../../types/controls.ts'
+
+// A table companion for a hidden-role quest game: only what every player may see (quests, the
+// rejected-team track, the leader, the winner). Roles stay with the cards.
+
+export const MIN_PLAYERS = 5
+export const MAX_PLAYERS = 10
+export const QUESTS = 5
+/** Five rejected teams in a row hand the game to evil. */
+export const MAX_REJECTS = 5
+
+/** Team size of each quest, by player count. */
+const TEAM_SIZES: Record<number, readonly number[]> = {
+  5: [2, 3, 2, 3, 3],
+  6: [2, 3, 4, 3, 4],
+  7: [2, 3, 3, 4, 4],
+  8: [3, 4, 4, 5, 5],
+  9: [3, 4, 4, 5, 5],
+  10: [3, 4, 4, 5, 5],
+}
+/** [good, evil] by player count. */
+const SIDES: Record<number, readonly [number, number]> = {
+  5: [3, 2],
+  6: [4, 2],
+  7: [4, 3],
+  8: [5, 3],
+  9: [6, 3],
+  10: [6, 4],
+}
+
+export const teamSize = (players: number, quest: number) => TEAM_SIZES[players]![quest]!
+/** Fail cards that make the quest fail: two for the fourth quest with 7 or more players. */
+export const failsNeeded = (players: number, quest: number) => (quest === 3 && players >= 7 ? 2 : 1)
+export const sides = (players: number) => SIDES[players]!
+
+export interface AvalonOptions {
+  players: number
+  /** Discussion countdown. */
+  talkMs: number
+}
+
+export interface QuestResult {
+  fails: number
+  success: boolean
+}
+
+export type AvalonPhase = 'vote' | 'quest' | 'assassin' | 'over'
+export type AvalonWinner = 'good' | 'evil'
+export type AvalonReason = 'quests' | 'rejects' | 'assassin'
+
+export interface AvalonState {
+  options: AvalonOptions
+  quests: (QuestResult | null)[]
+  /** Teams rejected in a row for the current quest. */
+  rejects: number
+  /** Seat of the current leader, 1-based. */
+  leader: number
+  phase: AvalonPhase
+  winner: AvalonWinner | null
+  reason: AvalonReason | null
+}
+
+/** The quest being played: the first one without a result (the last one when all are done). */
+export const currentQuest = (s: AvalonState) => {
+  const i = s.quests.findIndex((q) => q === null)
+  return i < 0 ? QUESTS - 1 : i
+}
+export const tally = (s: AvalonState) => ({
+  good: s.quests.filter((q) => q?.success).length,
+  evil: s.quests.filter((q) => q && !q.success).length,
+})
+
+const MIN = 60_000
+const TALK_STEPS = [30_000, MIN, 2 * MIN, 3 * MIN, 5 * MIN] as const
+
+const initial = (options: AvalonOptions): { sport: AvalonState; timers: BoardState['timers'] } => ({
+  sport: {
+    options,
+    quests: Array.from({ length: QUESTS }, () => null),
+    rejects: 0,
+    leader: 1,
+    phase: 'vote',
+    winner: null,
+    reason: null,
+  },
+  timers: { talk: createTimer('down', options.talkMs) },
+})
+
+const nextSeat = (s: AvalonState) => (s.leader % s.options.players) + 1
+
+/** The shown phase, e.g. "Team vote for quest 2". */
+export function phaseLabel(s: AvalonState): MessageRef {
+  if (s.phase === 'over')
+    return { key: s.winner === 'good' ? 'avalon.goodWins' : 'avalon.evilWins' }
+  if (s.phase === 'assassin') return { key: 'avalon.assassinPhase' }
+  const n = currentQuest(s) + 1
+  return s.phase === 'quest'
+    ? { key: 'avalon.questPhase', params: { n, size: teamSize(s.options.players, n - 1) } }
+    : { key: 'avalon.votePhase', params: { n, size: teamSize(s.options.players, n - 1) } }
+}
+
+type Ctx = ControlContext<AvalonState>
+
+const toggleTalk = ({ state, now }: Ctx) => {
+  const t = state.timers.talk!
+  if (isRunning(t)) return { type: 'timer.pause', payload: { ids: ['talk'] } }
+  if (displayMsAt(t, now) === 0)
+    return [
+      { type: 'timer.reset', payload: { ids: ['talk'] } },
+      { type: 'timer.start', payload: { ids: ['talk'] } },
+    ]
+  return { type: 'timer.start', payload: { ids: ['talk'] } }
+}
+const vote =
+  (approved: boolean) =>
+  ({ state }: Ctx) =>
+    state.sport.phase === 'vote' ? { type: 'vote.result', payload: { approved } } : null
+
+const playersSchema = v.pipe(
+  v.number(),
+  v.integer(),
+  v.minValue(MIN_PLAYERS),
+  v.maxValue(MAX_PLAYERS),
+)
+const talkSchema = v.picklist([...TALK_STEPS])
+
+export const avalon = defineSport<AvalonState, AvalonOptions>({
+  id: 'avalon',
+  version: 1,
+  teams: false,
+  icon: 'IconSwords',
+  category: 'boardgames',
+  defaultLayout: 'avalon-classic',
+  optionsSchema: v.object({ players: playersSchema, talkMs: talkSchema }),
+  defaultOptions: { players: 7, talkMs: 2 * MIN },
+  // The create page starts on the one matching defaultOptions (7 players).
+  presets: Array.from({ length: MAX_PLAYERS - MIN_PLAYERS + 1 }, (_, i) => i + MIN_PLAYERS).map(
+    (n) => ({
+      id: `p${n}`,
+      label: { key: 'avalon.playersN', params: { n } },
+      options: { players: n },
+    }),
+  ),
+  createInitialState: initial,
+  actions: {
+    'vote.result': {
+      schema: v.object({ approved: v.boolean() }),
+      describe: (p) => ({
+        key: p.approved ? 'avalon.history.approved' : 'avalon.history.rejected',
+      }),
+    },
+    'quest.result': {
+      schema: v.object({
+        fails: v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(5)),
+      }),
+      describe: (p) => ({ key: 'avalon.history.quest', params: { fails: p.fails } }),
+    },
+    'assassin.result': {
+      schema: v.object({ hit: v.boolean() }),
+      describe: (p) => ({ key: p.hit ? 'avalon.history.hit' : 'avalon.history.miss' }),
+    },
+    'leader.set': {
+      schema: v.object({
+        seat: v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(MAX_PLAYERS)),
+      }),
+      describe: (p) => ({ key: 'avalon.history.leader', params: { seat: p.seat } }),
+    },
+    'players.set': {
+      schema: v.object({ players: playersSchema }),
+      describe: (p) => ({ key: 'avalon.playersN', params: { n: p.players } }),
+    },
+    'talk.length': {
+      schema: v.object({ ms: talkSchema }),
+      describe: (p) => ({ key: 'avalon.history.talk', params: { s: p.ms / 1000 } }),
+    },
+  },
+  reduce(state, action, ctx) {
+    const s = state.sport
+    const p = action.payload as any
+    const talk = state.timers.talk!
+    // A new team is proposed: the discussion clock goes back to the top.
+    const freshTalk = { ...state.timers, talk: ctx.timers.reset(talk) }
+    switch (action.type) {
+      case 'vote.result': {
+        if (s.phase !== 'vote') return state
+        if (p.approved)
+          return {
+            ...state,
+            sport: { ...s, phase: 'quest', rejects: 0, leader: nextSeat(s) },
+            timers: freshTalk,
+          }
+        const rejects = s.rejects + 1
+        const lost = rejects >= MAX_REJECTS
+        return {
+          ...state,
+          sport: lost
+            ? { ...s, rejects, phase: 'over', winner: 'evil', reason: 'rejects' }
+            : { ...s, rejects, leader: nextSeat(s) },
+          timers: freshTalk,
+        }
+      }
+      case 'quest.result': {
+        if (s.phase !== 'quest') return state
+        const i = currentQuest(s)
+        const size = teamSize(s.options.players, i)
+        if (p.fails > size) return state
+        const result = { fails: p.fails, success: p.fails < failsNeeded(s.options.players, i) }
+        const quests = s.quests.map((q, j) => (j === i ? result : q))
+        const next = { ...s, quests }
+        const { good, evil } = tally(next)
+        const sport: AvalonState =
+          evil >= 3
+            ? { ...next, phase: 'over', winner: 'evil', reason: 'quests' }
+            : good >= 3
+              ? { ...next, phase: 'assassin' }
+              : { ...next, phase: 'vote' }
+        return { ...state, sport }
+      }
+      case 'assassin.result':
+        if (s.phase !== 'assassin') return state
+        return {
+          ...state,
+          sport: {
+            ...s,
+            phase: 'over',
+            winner: p.hit ? 'evil' : 'good',
+            reason: p.hit ? 'assassin' : 'quests',
+          },
+        }
+      case 'leader.set':
+        if (p.seat > s.options.players || p.seat === s.leader) return state
+        return { ...state, sport: { ...s, leader: p.seat } }
+      case 'players.set': {
+        if (p.players === s.options.players) return state
+        // A different table is a new game.
+        const fresh = initial({ ...s.options, players: p.players })
+        return { ...state, sport: fresh.sport, timers: fresh.timers }
+      }
+      case 'talk.length': {
+        if (p.ms === s.options.talkMs) return state
+        return {
+          ...state,
+          sport: { ...s, options: { ...s.options, talkMs: p.ms } },
+          timers: { ...state.timers, talk: ctx.timers.reset(talk, p.ms) },
+        }
+      }
+      default:
+        return state
+    }
+  },
+  controls: [
+    {
+      id: 'talk',
+      layout: 'stack',
+      items: [
+        {
+          kind: 'timer',
+          label: { key: 'avalon.talk' },
+          timerIds: ['talk'],
+          compact: true,
+          adjust: [-10_000, 10_000],
+          allowReset: true,
+        },
+      ],
+    },
+    {
+      id: 'vote',
+      title: ({ state }) => phaseLabel(state.sport),
+      layout: 'grid',
+      visible: ({ state }) => state.sport.phase === 'vote',
+      items: [
+        {
+          kind: 'button',
+          label: { key: 'avalon.approve' },
+          icon: 'IconCheck',
+          variant: 'primary',
+          size: 'xl',
+          action: vote(true),
+        },
+        {
+          kind: 'button',
+          label: { key: 'avalon.reject' },
+          icon: 'IconX',
+          variant: 'neutral',
+          size: 'xl',
+          action: vote(false),
+        },
+      ],
+    },
+    {
+      id: 'quest',
+      title: ({ state }) => phaseLabel(state.sport),
+      layout: 'grid',
+      visible: ({ state }) => state.sport.phase === 'quest',
+      items: [0, 1, 2, 3, 4, 5].map((fails) => ({
+        kind: 'button' as const,
+        label: { key: 'avalon.failCards', params: { n: fails } } satisfies MessageRef,
+        variant: fails === 0 ? ('primary' as const) : ('neutral' as const),
+        size: 'lg' as const,
+        hidden: ({ state }: Ctx) =>
+          fails > teamSize(state.sport.options.players, currentQuest(state.sport)),
+        action: () => ({ type: 'quest.result', payload: { fails } }),
+      })),
+    },
+    {
+      id: 'assassin',
+      title: { key: 'avalon.assassinPhase' },
+      layout: 'grid',
+      visible: ({ state }) => state.sport.phase === 'assassin',
+      items: [
+        {
+          kind: 'button',
+          label: { key: 'avalon.assassinHit' },
+          variant: 'danger',
+          size: 'xl',
+          guard: 'confirm',
+          action: () => ({ type: 'assassin.result', payload: { hit: true } }),
+        },
+        {
+          kind: 'button',
+          label: { key: 'avalon.assassinMiss' },
+          variant: 'primary',
+          size: 'xl',
+          guard: 'confirm',
+          action: () => ({ type: 'assassin.result', payload: { hit: false } }),
+        },
+      ],
+    },
+    {
+      id: 'over',
+      layout: 'stack',
+      visible: ({ state }) => state.sport.phase === 'over',
+      items: [{ kind: 'value', label: '', value: ({ state }) => phaseLabel(state.sport) }],
+    },
+    {
+      id: 'table',
+      layout: 'row',
+      items: [
+        {
+          kind: 'value',
+          label: { key: 'avalon.rejects' },
+          value: ({ state }) => ({
+            key: 'avalon.rejectsOf',
+            params: { n: state.sport.rejects, max: MAX_REJECTS },
+          }),
+        },
+        {
+          kind: 'stepper',
+          label: { key: 'avalon.leader' },
+          value: ({ state }) => ({ key: 'avalon.seatN', params: { n: state.sport.leader } }),
+          dec: ({ state: { sport: s } }) => ({
+            type: 'leader.set',
+            payload: { seat: s.leader === 1 ? s.options.players : s.leader - 1 },
+          }),
+          inc: ({ state: { sport: s } }) => ({
+            type: 'leader.set',
+            payload: { seat: nextSeat(s) },
+          }),
+        },
+        {
+          kind: 'button',
+          label: { key: 'avalon.newGame' },
+          icon: 'IconRefresh',
+          guard: 'longPress',
+          variant: 'danger',
+          size: 'lg',
+          action: () => ({ type: 'board.reset', payload: {} }),
+        },
+      ],
+    },
+  ],
+  settings: [
+    {
+      id: 'game',
+      layout: 'stack',
+      items: [
+        {
+          kind: 'select',
+          label: { key: 'avalon.players' },
+          options: Array.from({ length: MAX_PLAYERS - MIN_PLAYERS + 1 }, (_, i) => ({
+            value: String(i + MIN_PLAYERS),
+            label: { key: 'avalon.playersN', params: { n: i + MIN_PLAYERS } },
+          })),
+          value: ({ state }) => String(state.sport.options.players),
+          action: (value) => ({ type: 'players.set', payload: { players: Number(value) } }),
+        },
+        {
+          kind: 'select',
+          label: { key: 'avalon.talkLength' },
+          options: TALK_STEPS.map((ms) => ({
+            value: String(ms),
+            label:
+              ms < MIN
+                ? { key: 'avalon.seconds', params: { n: ms / 1000 } }
+                : { key: 'avalon.minutes', params: { n: ms / MIN } },
+          })),
+          value: ({ state }) => String(state.sport.options.talkMs),
+          action: (value) => ({ type: 'talk.length', payload: { ms: Number(value) } }),
+        },
+      ],
+    },
+  ],
+  timerSounds: { talk: 'chime' },
+  signals: ['chime', 'buzzer'],
+  gestureHelp: [g('tap', 'clockTap'), g('vertical', 'clock'), g('left', 'clockReset')],
+  tap: { talk: toggleTalk },
+  swipeX: {
+    talk: (_c, dir) => (dir < 0 ? { type: 'timer.reset', payload: { ids: ['talk'] } } : null),
+  },
+  swipe: {
+    talk: ({ item }, dir) => ({
+      type: 'timer.adjust',
+      payload: { ids: ['talk'], deltaMs: dir * clockStep(item) },
+    }),
+  },
+  shortcuts: [
+    { keys: ['Space'], label: { key: 'avalon.shortcuts.talk' }, group: 'timer', run: toggleTalk },
+    { keys: ['KeyA'], label: { key: 'avalon.shortcuts.approve' }, group: 'game', run: vote(true) },
+    { keys: ['KeyR'], label: { key: 'avalon.shortcuts.reject' }, group: 'game', run: vote(false) },
+    ...[0, 1, 2, 3, 4, 5].map((fails) => ({
+      keys: [`Digit${fails}`],
+      label: { key: 'avalon.shortcuts.fails' } satisfies MessageRef,
+      group: 'game' as const,
+      run: ({ state }: Ctx) =>
+        state.sport.phase === 'quest' ? { type: 'quest.result', payload: { fails } } : null,
+    })),
+  ],
+})
+
+export { toggleTalk }

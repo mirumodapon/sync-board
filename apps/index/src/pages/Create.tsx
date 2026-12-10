@@ -30,7 +30,16 @@ import { TeamsEditor } from './TeamEditor.tsx'
 export function Create({ sportId, solo = false }: { sportId: string; solo?: boolean }) {
   const t = useT()
   const sport = getSport(sportId)
-  const [preset, setPreset] = useState(sport?.presets?.[0]?.id ?? '')
+  // The preset that matches the sport's defaults (e.g. 7 players), else the first one.
+  const [preset, setPreset] = useState(
+    (
+      sport?.presets?.find((p) =>
+        Object.entries(p.options).every(
+          ([k, v]) => (sport.defaultOptions as Record<string, unknown>)[k] === v,
+        ),
+      ) ?? sport?.presets?.[0]
+    )?.id ?? '',
+  )
   const [layoutId, setLayoutId] = useState(sport?.defaultLayout ?? '')
   const [password, setPassword] = useState('')
   const [teams, setTeams] = useState<Record<TeamSide, TeamInfo>>(DEFAULT_TEAMS)

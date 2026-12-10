@@ -49,6 +49,7 @@ export default {
     categories: {
       general: 'General',
       sports: 'Sports',
+      boardgames: 'Board games',
     },
     more: 'More',
     joinHint: 'Enter a room code or return to a recent room',
