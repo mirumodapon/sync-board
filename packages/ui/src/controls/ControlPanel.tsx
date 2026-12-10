@@ -344,9 +344,13 @@ function Section({
     section.layout === 'row'
       ? // Items keep a usable width and wrap to the next line on narrow screens.
         'flex flex-row flex-wrap gap-2 [&>*]:flex-[1_1_9rem] [&>*]:min-w-0'
-      : section.layout === 'grid'
-        ? 'grid grid-cols-2 gap-2'
-        : 'flex flex-col gap-2'
+      : section.layout === 'inline'
+        ? // Everything at its own width; the text buttons share what is left. Square icon
+          // buttons keep their own height (not the row's) so they stay small.
+          'flex flex-row gap-1.5 sm:gap-2 [&>*]:flex-none [&>*]:w-auto [&>.btn:not(.btn-square)]:flex-[1_1_0] [&>.btn]:px-2 [&>.btn-square]:self-center [&>.btn-square]:min-h-0 [&>.btn-square]:h-12'
+        : section.layout === 'grid'
+          ? 'grid grid-cols-2 gap-2'
+          : 'flex flex-col gap-2'
   return (
     <section class="flex flex-col gap-2">
       {title && <h3 class="text-sm font-semibold opacity-70">{title}</h3>}

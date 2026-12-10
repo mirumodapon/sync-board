@@ -602,7 +602,8 @@ export const basketball = defineSport<BasketballState, BasketballOptions>({
     },
     {
       id: 'shot-clock',
-      layout: 'row',
+      // The reset buttons stay right beside the shot clock, even on a phone.
+      layout: 'inline',
       items: [
         {
           kind: 'timer',
