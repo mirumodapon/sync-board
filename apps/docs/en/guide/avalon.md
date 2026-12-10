@@ -19,7 +19,7 @@ With 7 or more players, **quest 4 needs 2 fails** to fail; the board marks it un
 
 1. **Team vote**: once the leader proposes a team and everyone votes, press **Approved** or **Rejected** on the control panel. After every vote the leader passes to the next seat and the discussion timer goes back to the top.
 2. **Rejected teams** add up on the track at the bottom; **five in a row hand the game to evil**. An approved team clears the track.
-3. **On the quest**: after collecting the quest cards, press **Fails: N** (0 up to the team size). The board colours the quest as a success or a fail and shows the number of fail cards.
+3. **On the quest**: after collecting the quest cards, press **Fails: N** (0 up to the team size). The board shows a successful quest in blue and a failed one in red and shows the number of fail cards.
 4. **Three failed quests**: evil wins.
 5. **Three successful quests**: the **assassin** chooses; press **Hit** or **Missed** and the board shows the winning side.
 
@@ -27,7 +27,7 @@ Use **Undo** at the top right to take back a mistake. The leader can also be set
 
 ## Discussion timer
 
-The **Discussion** countdown at the top of the control panel (2 minutes by default) starts / pauses and takes ±10 s; the displays chime when it runs out. The discussion length and the number of players are in **Settings → Board options** (changing the players starts a new game).
+The **Discussion** countdown at the top of the control panel (2 minutes by default) has **Start / Pause** and **Reset** buttons beside it and takes ±10 s; the displays chime when it runs out. The discussion length and the number of players are in **Settings → Board options** (changing the players starts a new game).
 
 On an offline board: **tap** the time to start / pause it, **swipe** the minutes or the seconds up / down, **swipe left** to reset.
 

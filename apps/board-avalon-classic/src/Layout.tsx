@@ -52,7 +52,7 @@ export function AvalonClassic({ state, clock, t }: LayoutProps<AvalonState>) {
       <header class="av-header flex items-start justify-between gap-[3cqmin]">
         <div class="min-w-0">
           <h1
-            class={`av-phase font-bold leading-tight ${over ? (s.winner === 'good' ? 'text-board-accent' : 'text-board-alert') : ''}`}
+            class={`av-phase font-bold leading-tight ${over ? (s.winner === 'good' ? 'av-good-text' : 'text-board-alert') : ''}`}
           >
             {t.ref(phaseLabel(s))}
           </h1>
