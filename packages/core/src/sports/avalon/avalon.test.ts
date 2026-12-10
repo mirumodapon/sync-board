@@ -2,11 +2,13 @@ import { describe, expect, it } from 'vite-plus/test'
 import { BoardEngine } from '../../engine/engine.ts'
 import { displayMsAt, isRunning } from '../../timer/math.ts'
 import type { Actor } from '../../types/action.ts'
+import { getSport } from '../index.ts'
 import {
   currentQuest,
   failsNeeded,
   phaseLabel,
   sides,
+  talkOn,
   teamSize,
   type AvalonState,
 } from './index.ts'
@@ -157,6 +159,23 @@ describe('avalon', () => {
     run('vote.result', { approved: false })
     expect(isRunning(e.state.timers.talk!)).toBe(false)
     expect(displayMsAt(e.state.timers.talk!, 10_000)).toBe(120_000)
+  })
+
+  it('the discussion timer can be switched off (stopped, silent) and back on', () => {
+    const { e, run, s } = game()
+    expect(talkOn(s())).toBe(true)
+    run('timer.start', { ids: ['talk'] })
+    run('talk.enable', { on: false })
+    expect(talkOn(s())).toBe(false)
+    expect(isRunning(e.state.timers.talk!)).toBe(false)
+    expect(displayMsAt(e.state.timers.talk!, 50_000)).toBe(120_000)
+    expect(getSport('avalon')!.silentTimers!(e.state, 0)).toEqual(['talk'])
+    // stays off for a new game
+    run('board.reset')
+    expect(talkOn(s())).toBe(false)
+    run('talk.enable', { on: true })
+    expect(talkOn(s())).toBe(true)
+    expect(getSport('avalon')!.silentTimers!(e.state, 0)).toEqual([])
   })
 
   it('new game keeps the player count', () => {

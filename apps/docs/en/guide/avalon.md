@@ -27,7 +27,7 @@ Use **Undo** at the top right to take back a mistake. The leader can also be set
 
 ## Discussion timer
 
-The **Discussion** countdown at the top of the control panel (2 minutes by default) has **Start / Pause** and **Reset** buttons beside it and takes ±10 s; the displays chime when it runs out. The discussion length and the number of players are in **Settings → Board options** (changing the players starts a new game).
+The **Discussion** countdown at the top of the control panel (2 minutes by default) has **Start / Pause** and **Reset** buttons beside it and takes ±10 s; the displays chime when it runs out. The discussion length and the number of players are in **Settings → Board options** (changing the players starts a new game). Don't need a timer? Switch off **Discussion timer** there: the board and the control panel no longer show the time and nothing chimes (a new game keeps the choice).
 
 On an offline board: **tap** the time to start / pause it, **swipe** the minutes or the seconds up / down, **swipe left** to reset.
 

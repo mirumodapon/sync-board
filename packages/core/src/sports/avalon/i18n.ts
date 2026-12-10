@@ -18,6 +18,7 @@ export default defineMessages({
     leaderSeat: '隊長 {n} 號',
     talk: '討論',
     talkLength: '討論時間',
+    talkOn: '顯示討論計時',
     seconds: '{n} 秒',
     minutes: '{n} 分鐘',
     votePhase: '任務 {n}：組隊投票（{size} 人）',
@@ -46,6 +47,8 @@ export default defineMessages({
       miss: '刺殺失敗',
       leader: '隊長改為 {seat} 號',
       talk: '討論時間 {s} 秒',
+      talkOn: '開啟討論計時',
+      talkOff: '關閉討論計時',
     },
     shortcuts: {
       talk: '討論計時 開始／暫停',
@@ -70,6 +73,7 @@ export default defineMessages({
     leaderSeat: 'Leader: seat {n}',
     talk: 'Discussion',
     talkLength: 'Discussion time',
+    talkOn: 'Discussion timer',
     seconds: '{n} s',
     minutes: '{n} min',
     votePhase: 'Quest {n}: team vote ({size} players)',
@@ -98,6 +102,8 @@ export default defineMessages({
       miss: 'The assassin missed',
       leader: 'Leader is now seat {seat}',
       talk: 'Discussion time {s} s',
+      talkOn: 'Discussion timer on',
+      talkOff: 'Discussion timer off',
     },
     shortcuts: {
       talk: 'Discussion timer start / pause',

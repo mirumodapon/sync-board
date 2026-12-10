@@ -6,6 +6,7 @@ import {
   phaseLabel,
   QUESTS,
   sides,
+  talkOn,
   teamSize,
   type AvalonState,
 } from '@sync-board/core/sports/avalon'
@@ -60,15 +61,17 @@ export function AvalonClassic({ state, clock, t }: LayoutProps<AvalonState>) {
             <div class="av-reason text-board-muted">{t(`avalon.reason.${s.reason}`)}</div>
           )}
         </div>
-        <div class="av-talk flex flex-col items-end shrink-0">
-          <div class="av-small text-board-muted">{t('avalon.talk')}</div>
-          <Clock
-            timer={state.timers.talk!}
-            clock={clock}
-            swipe="talk"
-            class="av-clock font-bold leading-none"
-          />
-        </div>
+        {talkOn(s) && (
+          <div class="av-talk flex flex-col items-end shrink-0">
+            <div class="av-small text-board-muted">{t('avalon.talk')}</div>
+            <Clock
+              timer={state.timers.talk!}
+              clock={clock}
+              swipe="talk"
+              class="av-clock font-bold leading-none"
+            />
+          </div>
+        )}
       </header>
 
       <ol class="av-quests grid grid-cols-5 items-start gap-[2cqmin]">

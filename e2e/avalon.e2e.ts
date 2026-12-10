@@ -89,6 +89,30 @@ test('avalon: a game from the team votes to the assassin, shown on a display', a
   await expect(phase).toHaveText('Good wins')
 })
 
+test('avalon: the discussion timer can be switched off in the settings', async ({ browser }) => {
+  const ctx = await browser.newContext()
+  const page = await ctx.newPage()
+  await page.goto('/#/solo/new/avalon')
+  await page.getByRole('button', { name: 'Create', exact: true }).click()
+  await page.waitForURL(/board-avalon-classic\/#\/solo\//)
+  const id = /#\/solo\/([0-9a-f-]{36})/.exec(page.url())![1]!
+  const display = await ctx.newPage()
+  await display.goto(`/board-avalon-classic/#/solo/${id}?display=1`)
+  await expect(display.locator('[data-swipe="talk"]')).toBeVisible()
+
+  await page.getByRole('link', { name: 'Control panel' }).click()
+  await expect(page.getByRole('button', { name: 'Start', exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'Settings' }).click()
+  const toggle = page.getByRole('checkbox', { name: 'Discussion timer' })
+  await expect(toggle).toBeChecked()
+  await toggle.click()
+  await expect(toggle).not.toBeChecked()
+  await expect(display.locator('[data-swipe="talk"]')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Control' }).click()
+  await expect(page.getByRole('button', { name: 'Start', exact: true })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Approved', exact: true })).toBeVisible()
+})
+
 test('avalon: five rejected teams in a row hand the game to evil', async ({ page }) => {
   await page.goto('/#/solo/new/avalon')
   await page.getByRole('button', { name: 'Create', exact: true }).click()
