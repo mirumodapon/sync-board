@@ -130,6 +130,10 @@ export default {
     controller: 'Controller',
     display: 'Display',
     viewer: 'Viewer',
+    all: 'All',
+    timekeeper: 'Timekeeper',
+    scorer: 'Scorer',
+    panelView: 'Control panel view',
   },
   settings: {
     tenthsFor: '{timer}: tenths of a second',

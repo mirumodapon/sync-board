@@ -36,6 +36,16 @@ export function setClientName(name: string) {
   write('sb:clientName', name)
 }
 
+/** The control-panel view each sport is shown in on this device (e.g. timekeeper). */
+export const controlRoles = signal<Record<string, string>>(read('sb:controlRoles', {}))
+export function setControlRole(sportId: string, role: string | null) {
+  const next = { ...controlRoles.value }
+  if (role) next[sportId] = role
+  else delete next[sportId]
+  controlRoles.value = next
+  write('sb:controlRoles', next)
+}
+
 type TokenMap = Record<string, string>
 export function getToken(roomCode: string): string | undefined {
   return read<TokenMap>('sb:tokens', {})[roomCode]

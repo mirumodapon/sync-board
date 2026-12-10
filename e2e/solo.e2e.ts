@@ -338,3 +338,39 @@ test('boards load the one shared copy of the board fonts', async ({ page }) => {
   expect(await page.evaluate(() => document.fonts.check('700 1em "DSEG7 Classic"'))).toBe(true)
   for (const f of fonts) expect(f).toMatch(/^200 \/assets\/fonts\//)
 })
+
+test('basketball control panel: timekeeper and scorer views, remembered per device', async ({
+  page,
+}) => {
+  await page.goto('/#/solo/new/basketball')
+  await page.getByRole('button', { name: 'Create', exact: true }).click()
+  await page.waitForURL(/board-basketball-classic\/#\/solo\//)
+  await page.getByRole('link', { name: 'Control panel' }).click()
+  const view = page.getByRole('group', { name: 'Control panel view' })
+  const plus3 = page.getByRole('button', { name: '+3', exact: true })
+  const shot24 = page.getByRole('button', { name: '24', exact: true })
+  const nextPeriod = page.getByRole('button', { name: /next period/i })
+  await expect(view.getByRole('button', { name: 'All' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(plus3).toHaveCount(2)
+  await expect(shot24).toBeVisible()
+
+  await view.getByRole('button', { name: 'Timekeeper' }).click()
+  await expect(plus3).toHaveCount(0)
+  await expect(shot24).toBeVisible()
+  await expect(nextPeriod).toBeVisible()
+  await expect(page.getByRole('button', { name: 'High buzzer' })).toBeVisible()
+
+  await view.getByRole('button', { name: 'Scorer' }).click()
+  await expect(plus3).toHaveCount(2)
+  await expect(shot24).toHaveCount(0)
+  await expect(nextPeriod).toHaveCount(0)
+  await plus3.first().click()
+  await expect(page.locator('header .font-board').first()).toHaveText('3')
+
+  // The choice stays on this device
+  await page.reload()
+  await expect(view.getByRole('button', { name: 'Scorer' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(shot24).toHaveCount(0)
+  await view.getByRole('button', { name: 'All' }).click()
+  await expect(shot24).toBeVisible()
+})

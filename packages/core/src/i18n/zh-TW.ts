@@ -128,6 +128,10 @@ export default {
     controller: '控制者',
     display: '顯示端',
     viewer: '觀看者',
+    all: '全部',
+    timekeeper: '計時員',
+    scorer: '記分員',
+    panelView: '控制面板顯示',
   },
   settings: {
     tenthsFor: '{timer}：1/10 秒顯示',
