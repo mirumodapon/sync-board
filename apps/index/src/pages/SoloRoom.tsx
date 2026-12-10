@@ -63,7 +63,7 @@ export function SoloRoom({ boardId }: { boardId: string }) {
     if (c === 'undo') undo()
     else if (c === 'redo') redo()
     else if (c === 'help') setHelp((v) => !v)
-    else if (c === 'fullscreen') void toggleFullscreen()
+    else if (c === 'fullscreen') void toggleFullscreen(true)
   }
   useShortcuts(sport?.shortcuts ?? [], {
     state,
