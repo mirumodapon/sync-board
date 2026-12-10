@@ -44,6 +44,8 @@ export interface AvalonOptions {
   players: number
   /** Discussion countdown. */
   talkMs: number
+  /** false: no discussion timer at all (Settings). Missing means on. */
+  talk?: boolean
 }
 
 export interface QuestResult {
@@ -108,7 +110,11 @@ export function phaseLabel(s: AvalonState): MessageRef {
 
 type Ctx = ControlContext<AvalonState>
 
+/** Whether the discussion timer is used (Settings). */
+export const talkOn = (s: AvalonState) => s.options.talk !== false
+
 const toggleTalk = ({ state, now }: Ctx) => {
+  if (!talkOn(state.sport)) return null
   const t = state.timers.talk!
   if (isRunning(t)) return { type: 'timer.pause', payload: { ids: ['talk'] } }
   if (displayMsAt(t, now) === 0)
@@ -138,7 +144,11 @@ export const avalon = defineSport<AvalonState, AvalonOptions>({
   icon: 'IconSwords',
   category: 'boardgames',
   defaultLayout: 'avalon-classic',
-  optionsSchema: v.object({ players: playersSchema, talkMs: talkSchema }),
+  optionsSchema: v.object({
+    players: playersSchema,
+    talkMs: talkSchema,
+    talk: v.optional(v.boolean()),
+  }),
   defaultOptions: { players: 7, talkMs: 2 * MIN },
   // The create page starts on the one matching defaultOptions (7 players).
   presets: Array.from({ length: MAX_PLAYERS - MIN_PLAYERS + 1 }, (_, i) => i + MIN_PLAYERS).map(
@@ -175,6 +185,10 @@ export const avalon = defineSport<AvalonState, AvalonOptions>({
     'players.set': {
       schema: v.object({ players: playersSchema }),
       describe: (p) => ({ key: 'avalon.playersN', params: { n: p.players } }),
+    },
+    'talk.enable': {
+      schema: v.object({ on: v.boolean() }),
+      describe: (p) => ({ key: p.on ? 'avalon.history.talkOn' : 'avalon.history.talkOff' }),
     },
     'talk.length': {
       schema: v.object({ ms: talkSchema }),
@@ -243,6 +257,15 @@ export const avalon = defineSport<AvalonState, AvalonOptions>({
         const fresh = initial({ ...s.options, players: p.players })
         return { ...state, sport: fresh.sport, timers: fresh.timers }
       }
+      case 'talk.enable': {
+        if (p.on === talkOn(s)) return state
+        return {
+          ...state,
+          sport: { ...s, options: { ...s.options, talk: p.on } },
+          // Off stops it and puts it back to the top, so it can't buzz unseen.
+          timers: freshTalk,
+        }
+      }
       case 'talk.length': {
         if (p.ms === s.options.talkMs) return state
         return {
@@ -260,6 +283,7 @@ export const avalon = defineSport<AvalonState, AvalonOptions>({
       id: 'talk',
       // Clock, start / pause and reset on one line.
       layout: 'inline',
+      visible: ({ state }) => talkOn(state.sport),
       items: [
         {
           kind: 'timer',
@@ -400,6 +424,12 @@ export const avalon = defineSport<AvalonState, AvalonOptions>({
       layout: 'stack',
       items: [
         {
+          kind: 'toggle',
+          label: { key: 'avalon.talkOn' },
+          value: ({ state }) => talkOn(state.sport),
+          action: ({ state }) => ({ type: 'talk.enable', payload: { on: !talkOn(state.sport) } }),
+        },
+        {
           kind: 'select',
           label: { key: 'avalon.players' },
           options: Array.from({ length: MAX_PLAYERS - MIN_PLAYERS + 1 }, (_, i) => ({
@@ -426,6 +456,7 @@ export const avalon = defineSport<AvalonState, AvalonOptions>({
     },
   ],
   timerSounds: { talk: 'chime' },
+  silentTimers: (state) => (talkOn(state.sport) ? [] : ['talk']),
   signals: ['chime', 'buzzer'],
   gestureHelp: [g('tap', 'clockTap'), g('vertical', 'clock'), g('left', 'clockReset')],
   tap: { talk: toggleTalk },
