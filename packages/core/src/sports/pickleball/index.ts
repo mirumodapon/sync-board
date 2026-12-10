@@ -5,6 +5,7 @@ import type { BoardState } from '../../types/board.ts'
 import type { TeamSide } from '../../types/common.ts'
 import type { ControlContext } from '../../types/controls.ts'
 import type { GameScore } from '../shared/games.ts'
+import { scorerAndMatch } from '../shared/roles.ts'
 
 /**
  * Pickleball. The operator records who won each rally; the rules decide whether that is a
@@ -179,6 +180,7 @@ export const pickleball = defineSport<PickleballState, PickleballOptions>({
         return state
     }
   },
+  controlRoles: scorerAndMatch(['match']),
   controls: [
     {
       id: 'score',
