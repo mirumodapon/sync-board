@@ -23,7 +23,7 @@ export interface ActionSpec<P = any, S = any> {
 }
 
 /** Home-page groups, in display order. */
-export const SPORT_CATEGORIES = ['general', 'sports'] as const
+export const SPORT_CATEGORIES = ['general', 'sports', 'boardgames'] as const
 export type SportCategory = (typeof SPORT_CATEGORIES)[number]
 
 /** Synthesised sounds the boards can play. */

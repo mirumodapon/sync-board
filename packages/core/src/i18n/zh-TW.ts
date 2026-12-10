@@ -47,6 +47,7 @@ export default {
     categories: {
       general: '一般',
       sports: '運動',
+      boardgames: '桌遊',
     },
     more: '更多',
     joinHint: '輸入房間代碼，或回到最近的房間',

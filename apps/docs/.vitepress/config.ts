@@ -20,6 +20,7 @@ function sidebar(prefix: string, zh: boolean): DefaultTheme.Sidebar {
         { text: t('網球', 'Tennis'), link: `${prefix}/guide/tennis` },
         { text: t('匹克球', 'Pickleball'), link: `${prefix}/guide/pickleball` },
         { text: t('棒壘球', 'Baseball / softball'), link: `${prefix}/guide/baseball` },
+        { text: t('阿瓦隆', 'Avalon'), link: `${prefix}/guide/avalon` },
         { text: t('單機模式與安裝', 'Offline & install'), link: `${prefix}/guide/offline` },
       ],
     },
@@ -58,7 +59,7 @@ function nav(prefix: string, zh: boolean): DefaultTheme.NavItem[] {
     },
     {
       text: t('看板類型', 'Boards'),
-      activeMatch: `^${prefix}/guide/(scoreboard|leaderboard|basketball|volleyball|badminton|table-tennis|tennis|pickleball|baseball)`,
+      activeMatch: `^${prefix}/guide/(scoreboard|leaderboard|basketball|volleyball|badminton|table-tennis|tennis|pickleball|baseball|avalon)`,
       items: [
         {
           text: t('一般', 'General'),
@@ -78,6 +79,10 @@ function nav(prefix: string, zh: boolean): DefaultTheme.NavItem[] {
             { text: t('匹克球', 'Pickleball'), link: `${prefix}/guide/pickleball` },
             { text: t('棒壘球', 'Baseball / softball'), link: `${prefix}/guide/baseball` },
           ],
+        },
+        {
+          text: t('桌遊', 'Board games'),
+          items: [{ text: t('阿瓦隆', 'Avalon'), link: `${prefix}/guide/avalon` }],
         },
       ],
     },

@@ -9,6 +9,7 @@ import leaderboard from './leaderboard/i18n.ts'
 import tennis from './tennis/i18n.ts'
 import pickleball from './pickleball/i18n.ts'
 import baseball from './baseball/i18n.ts'
+import avalon from './avalon/i18n.ts'
 
 export const sportMessages = {
   timer,
@@ -21,4 +22,5 @@ export const sportMessages = {
   tennis,
   pickleball,
   baseball,
+  avalon,
 }

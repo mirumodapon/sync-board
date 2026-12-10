@@ -28,6 +28,9 @@ import {
   IconSpeakerphone,
   IconStopwatch,
   IconTrophy,
+  IconCheck,
+  IconSwords,
+  IconX,
   type Icon,
 } from '@tabler/icons-preact'
 
@@ -59,6 +62,9 @@ export const ICONS: Record<string, Icon> = {
   IconSpeakerphone,
   IconStopwatch,
   IconTrophy,
+  IconCheck,
+  IconSwords,
+  IconX,
 }
 
 export function NamedIcon({
