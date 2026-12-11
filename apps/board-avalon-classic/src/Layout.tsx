@@ -18,7 +18,13 @@ function Quest({ s, i, t }: { s: AvalonState; i: number } & Pick<LayoutProps, 't
   const live = s.phase !== 'over' && s.phase !== 'assassin' && currentQuest(s) === i
   const state = result ? (result.success ? 'good' : 'evil') : live ? 'live' : 'todo'
   return (
-    <li class="av-quest flex flex-col items-center gap-[1cqmin] min-w-0" data-state={state}>
+    // Solo boards: tap to go round not played → success → fail.
+    <li
+      class="av-quest flex flex-col items-center gap-[1cqmin] min-w-0"
+      data-state={state}
+      data-swipe="quest"
+      data-item={String(i)}
+    >
       <div class="av-quest-label text-board-muted font-semibold whitespace-nowrap">
         {t('avalon.questN', { n: i + 1 })}
       </div>
@@ -35,7 +41,10 @@ function Quest({ s, i, t }: { s: AvalonState; i: number } & Pick<LayoutProps, 't
       </div>
       <div class="av-quest-note text-board-muted whitespace-nowrap">
         {result
-          ? t('avalon.failCards', { n: result.fails })
+          ? // A tapped result has no card count.
+            result.fails === null
+            ? ' '
+            : t('avalon.failCards', { n: result.fails })
           : failsNeeded(players, i) > 1
             ? t('avalon.twoFails')
             : ' '}
@@ -44,7 +53,7 @@ function Quest({ s, i, t }: { s: AvalonState; i: number } & Pick<LayoutProps, 't
   )
 }
 
-export function AvalonClassic({ state, clock, t }: LayoutProps<AvalonState>) {
+export function AvalonClassic({ state, clock, t, solo }: LayoutProps<AvalonState>) {
   const s = state.sport
   const [good, evil] = sides(s.options.players)
   const over = s.phase === 'over'
@@ -53,6 +62,8 @@ export function AvalonClassic({ state, clock, t }: LayoutProps<AvalonState>) {
       <header class="av-header flex items-start justify-between gap-[3cqmin]">
         <div class="min-w-0">
           <h1
+            // Solo boards: once three quests succeeded, tap for the assassin's pick.
+            data-swipe="phase"
             class={`av-phase font-bold leading-tight ${over ? (s.winner === 'good' ? 'av-good-text' : 'text-board-alert') : ''}`}
           >
             {t.ref(phaseLabel(s))}
@@ -80,7 +91,8 @@ export function AvalonClassic({ state, clock, t }: LayoutProps<AvalonState>) {
         ))}
       </ol>
 
-      <section class="flex flex-col items-center gap-[1.5cqmin]">
+      {/* Solo boards: tap to add a rejected team (back to none after five). */}
+      <section data-swipe="rejects" class="flex flex-col items-center gap-[1.5cqmin]">
         <div class="av-small text-board-muted font-semibold">{t('avalon.rejects')}</div>
         <ol class="flex gap-[2.5cqmin]">
           {Array.from({ length: MAX_REJECTS }, (_, i) => (
@@ -100,7 +112,7 @@ export function AvalonClassic({ state, clock, t }: LayoutProps<AvalonState>) {
         <span>
           {t('avalon.playersN', { n: s.options.players })} · {t('avalon.sides', { good, evil })}
         </span>
-        {!over && (
+        {!over && !solo && (
           <span class="flex items-center gap-[1cqmin] text-board-fg font-semibold">
             <IconCrown size="1.2em" class="text-board-accent" />
             {t('avalon.leaderSeat', { n: s.leader })}

@@ -163,7 +163,7 @@ export function SoloRoom({ boardId }: { boardId: string }) {
             <span class="loading loading-spinner loading-lg" />
           </div>
         ) : tab === 'control' ? (
-          <ControlPanel sport={sport} state={state} clock={transport.clock} run={run} />
+          <ControlPanel sport={sport} state={state} clock={transport.clock} run={run} solo />
         ) : (
           <SettingsTab state={state} transport={transport} run={run} isOwner canEdit />
         )}
