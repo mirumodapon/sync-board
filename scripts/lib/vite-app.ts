@@ -2,7 +2,9 @@
 import { defineConfig, type Plugin } from 'vite-plus'
 import preact from '@preact/preset-vite'
 import tailwindcss from '@tailwindcss/vite'
-import { SITE_BASE, appOf, type AppInfo } from './apps.ts'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { ROOT, SITE_BASE, appOf, type AppInfo } from './apps.ts'
 import { fontFaceCss, sharedFonts } from './fonts.ts'
 
 /** Site-level files shared by all apps; injected after Vite's base rewriting so they stay at the site base. */
@@ -62,11 +64,20 @@ function siteFonts(app: AppInfo): Plugin {
   }
 }
 
+const VERSION = (
+  JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')) as { version: string }
+).version
+
 export function appConfig(dir: string) {
   const app = appOf(dir)
   return defineConfig({
     base: app.base,
-    define: { 'import.meta.env.VITE_SB_BASE': JSON.stringify(SITE_BASE) },
+    define: {
+      'import.meta.env.VITE_SB_BASE': JSON.stringify(SITE_BASE),
+      // What this build is, for the About dialog's update check (see version.json).
+      'import.meta.env.VITE_SB_VERSION': JSON.stringify(VERSION),
+      'import.meta.env.VITE_SB_BUILD': JSON.stringify(process.env.SB_BUILD_ID ?? 'dev'),
+    },
     plugins: [preact(), tailwindcss(), rootLinks(), siteFonts(app)],
     build: { outDir: 'dist', emptyOutDir: true, target: 'es2022', sourcemap: true },
     server: {

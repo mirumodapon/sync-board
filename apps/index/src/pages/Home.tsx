@@ -10,6 +10,7 @@ import type { ComponentChildren } from 'preact'
 import { useEffect, useState } from 'preact/hooks'
 import { SPORT_CATEGORIES, SPORT_IDS, getSport } from '@sync-board/core'
 import { STATIC_BUILD, NamedIcon, lobbySocket, recentRooms, useT, sitePath } from '@sync-board/ui'
+import { AboutButton } from '../About.tsx'
 import { TopBar } from '../TopBar.tsx'
 
 function Entry({
@@ -71,7 +72,7 @@ export function Home() {
 
   return (
     <>
-      <TopBar />
+      <TopBar end={<AboutButton />} />
       <main class="mx-auto w-full max-w-2xl p-4 flex flex-col gap-8">
         <header class="text-center pt-6">
           <h1 class="text-4xl font-bold">{t('app.name')}</h1>
