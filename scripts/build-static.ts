@@ -5,11 +5,13 @@ import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { execSync } from 'node:child_process'
 import { join } from 'node:path'
 import { ROOT, SITE_BASE, listApps } from './lib/apps.ts'
+import { shownReleases } from './lib/changelog.ts'
 import { layoutsJson } from './lib/layouts.ts'
 import { run } from './lib/run.ts'
 
 const OUT = join(ROOT, 'dist-static')
 const t0 = Date.now()
+process.env.SB_BUILD_ID ??= new Date().toISOString()
 const env = { ...process.env, VITE_SB_STATIC: '1' }
 // GitHub Pages and other static hosts may serve the site from a sub-path (SB_BASE=/repo/);
 // .nojekyll keeps Pages from hiding files that start with an underscore.
@@ -54,11 +56,18 @@ const pkg = (await import(join(ROOT, 'package.json'), { with: { type: 'json' } }
 writeFileSync(
   join(OUT, 'version.json'),
   JSON.stringify(
-    { version: pkg.version, commit, builtAt: new Date().toISOString(), static: true },
+    {
+      version: pkg.version,
+      commit,
+      build: process.env.SB_BUILD_ID,
+      builtAt: new Date().toISOString(),
+      static: true,
+    },
     null,
     2,
   ),
 )
+writeFileSync(join(OUT, 'changelog.json'), JSON.stringify(shownReleases(), null, 2))
 writeFileSync(join(OUT, '.nojekyll'), '')
 writeFileSync(join(OUT, 'layouts.json'), JSON.stringify(await layoutsJson(), null, 2))
 await run('node', ['scripts/build-sw.ts'], {

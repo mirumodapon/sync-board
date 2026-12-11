@@ -19,7 +19,8 @@
     "new:board": "node scripts/new-board.ts",
     "new:sport": "node scripts/new-sport.ts",
     "gen:themes": "pnpm --filter @sync-board/theme run gen",
-    "gen:icons": "node scripts/gen-icons.ts"
+    "gen:icons": "node scripts/gen-icons.ts",
+    "changelog": "node scripts/changelog.ts"
   },
   "devDependencies": {
     "@babel/core": "catalog:",

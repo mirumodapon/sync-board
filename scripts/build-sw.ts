@@ -22,7 +22,7 @@ const { count, size, warnings } = await generateSW({
   skipWaiting: false,
   runtimeCaching: [
     {
-      urlPattern: ({ url }) => /\/(layouts|version)\.json$/.test(url.pathname),
+      urlPattern: ({ url }) => /\/(layouts|version|changelog)\.json$/.test(url.pathname),
       handler: 'NetworkFirst',
       options: { cacheName: 'sb-meta', networkTimeoutSeconds: 3 },
     },

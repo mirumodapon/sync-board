@@ -57,3 +57,52 @@ test('Update works in every open window, not only the first one clicked', async 
     await ctx.close()
   }
 })
+
+// In this file (not run in parallel with itself): the tests below rewrite dist/public files too.
+test('About on the home page: the version and the latest changes', async ({ page }) => {
+  const pkg = JSON.parse(readFileSync('package.json', 'utf8')) as { version: string }
+  await page.goto('/')
+  await page.getByRole('button', { name: 'About and version' }).click()
+  const about = page.getByRole('dialog', { name: 'About Sync Board' })
+  await expect(about.getByTestId('app-version')).toHaveText(`Version ${pkg.version}`)
+  await expect(about.getByText(/^The last \d+ versions$/)).toBeVisible()
+  await expect(about.locator('ol > li').first()).toContainText(pkg.version)
+  expect(await about.locator('ol > li').count()).toBeLessThanOrEqual(10)
+
+  await about.getByRole('button', { name: 'Check for updates' }).click()
+  await expect(about.getByRole('status')).toHaveText("You're up to date")
+  await about.getByRole('button', { name: 'Close' }).click()
+  await expect(about).toHaveCount(0)
+})
+
+test('About: checking finds a new release and updates to it', async ({ browser }) => {
+  const sw = 'dist/public/sw.js'
+  const version = 'dist/public/version.json'
+  const originals = [sw, version].map((f) => [f, readFileSync(f, 'utf8')] as const)
+  const ctx = await browser.newContext()
+  try {
+    const page = await ctx.newPage()
+    await page.goto('/')
+    await page.waitForFunction(() => navigator.serviceWorker.controller !== null, null, {
+      timeout: 15_000,
+    })
+    // The server now has another build
+    writeFileSync(sw, `${originals[0]![1]}\n// next release\n`)
+    const next = { ...JSON.parse(originals[1]![1]), version: '9.9.9', build: 'next-build' }
+    writeFileSync(version, JSON.stringify(next))
+
+    await page.getByRole('button', { name: 'About and version' }).click()
+    const about = page.getByRole('dialog', { name: 'About Sync Board' })
+    await about.getByRole('button', { name: 'Check for updates' }).click()
+    await expect(about.getByRole('status')).toHaveText('Version 9.9.9 is available', {
+      timeout: 25_000,
+    })
+    const reload = page.waitForEvent('load')
+    await about.getByRole('button', { name: 'Update', exact: true }).click()
+    await reload
+    await expect(page.getByRole('dialog', { name: 'About Sync Board' })).toHaveCount(0)
+  } finally {
+    for (const [f, text] of originals) writeFileSync(f, text)
+    await ctx.close()
+  }
+})

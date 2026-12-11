@@ -12,5 +12,9 @@ export const STATIC_BUILD = import.meta.env.VITE_SB_STATIC === '1'
  */
 export const BASE: string = import.meta.env.VITE_SB_BASE || '/'
 
+/** This app's version (package.json) and build id; "dev" under the dev server. */
+export const APP_VERSION: string = import.meta.env.VITE_SB_VERSION || 'dev'
+export const APP_BUILD: string = import.meta.env.VITE_SB_BUILD || 'dev'
+
 /** A site path under BASE: sitePath('docs/') -> "/repo/docs/". */
 export const sitePath = (path: string) => BASE + path.replace(/^\//, '')

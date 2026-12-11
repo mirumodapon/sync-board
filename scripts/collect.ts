@@ -3,6 +3,7 @@ import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { execSync } from 'node:child_process'
 import { join } from 'node:path'
 import { DIST_DIR, PUBLIC_DIR, ROOT, SITE_BASE, listApps } from './lib/apps.ts'
+import { shownReleases } from './lib/changelog.ts'
 import { layoutsJson } from './lib/layouts.ts'
 
 // The server always serves the site from "/"; SB_BASE is only for build:static.
@@ -34,7 +35,17 @@ const pkg = (await import(join(ROOT, 'package.json'), { with: { type: 'json' } }
 }
 writeFileSync(
   join(PUBLIC_DIR, 'version.json'),
-  JSON.stringify({ version: pkg.version, commit, builtAt: new Date().toISOString() }, null, 2),
+  JSON.stringify(
+    {
+      version: pkg.version,
+      commit,
+      build: process.env.SB_BUILD_ID ?? null,
+      builtAt: new Date().toISOString(),
+    },
+    null,
+    2,
+  ),
 )
+writeFileSync(join(PUBLIC_DIR, 'changelog.json'), JSON.stringify(shownReleases(), null, 2))
 writeFileSync(join(PUBLIC_DIR, 'layouts.json'), JSON.stringify(await layoutsJson(), null, 2))
-console.log('collect: wrote version.json and layouts.json')
+console.log('collect: wrote version.json, changelog.json and layouts.json')

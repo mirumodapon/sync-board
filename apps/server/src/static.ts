@@ -1,7 +1,13 @@
 import express, { type RequestHandler } from 'express'
 import { basename } from 'node:path'
 
-const NO_CACHE = new Set(['sw.js', 'manifest.webmanifest', 'layouts.json', 'version.json'])
+const NO_CACHE = new Set([
+  'sw.js',
+  'manifest.webmanifest',
+  'layouts.json',
+  'version.json',
+  'changelog.json',
+])
 
 /** Serves dist/public with cache headers: hashed assets are immutable, entry files revalidate. */
 export function staticFiles(publicDir: string): RequestHandler {
