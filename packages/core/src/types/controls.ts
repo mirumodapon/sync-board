@@ -11,6 +11,8 @@ export interface ControlContext<S = unknown> {
   item?: string
   /** Current (server) time, e.g. to decide between start and pause. */
   now: EpochMs
+  /** A solo (offline) board's control panel. */
+  solo?: boolean
 }
 
 /**

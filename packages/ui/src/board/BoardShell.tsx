@@ -36,6 +36,8 @@ export interface LayoutProps<S = any> {
   t: Translator
   transparent: boolean
   cause: Cause | null
+  /** A solo (offline) board, in its own window or a display window. */
+  solo: boolean
 }
 export type LayoutComponent<S = any> = ComponentType<LayoutProps<S>>
 
@@ -183,6 +185,7 @@ export function BoardShell({
             t={t}
             transparent={transparent}
             cause={transport.lastCause.value}
+            solo={transport.kind === 'local'}
           />
         ) : (
           <div class="grid h-full place-items-center text-[4cqh] opacity-60">

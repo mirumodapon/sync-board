@@ -25,6 +25,16 @@ With 7 or more players, **quest 4 needs 2 fails** to fail; the board marks it un
 
 Use **Undo** at the top right to take back a mistake. The leader can also be set with − / + (e.g. to choose who leads first). **Hold** **New game** to start again with the same players.
 
+## Offline board: tap to cycle
+
+On an offline (solo) board, the board itself is the control; every tap moves to the next state:
+
+- **A quest**: success → fail → not played (a tapped result has no fail-card count).
+- **The rejected track**: +1; at five evil wins, one more tap clears it.
+- **The headline** (after three good quests): hit → missed → undecided.
+
+The winner always follows the current quests, rejected teams and the assassin's pick, so a wrong tap is fixed by tapping round again, or with Undo on the control panel. Offline boards **leave the leader out** (on the board and on the control panel).
+
 ## Discussion timer
 
 The **Discussion** countdown at the top of the control panel (2 minutes by default) has **Start / Pause** and **Reset** buttons beside it and takes ±10 s; the displays chime when it runs out. The discussion length and the number of players are in **Settings → Board options** (changing the players starts a new game). Don't need a timer? Switch off **Discussion timer** there: the board and the control panel no longer show the time and nothing chimes (a new game keeps the choice).

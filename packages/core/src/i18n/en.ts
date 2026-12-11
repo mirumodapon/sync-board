@@ -183,6 +183,9 @@ export default {
   },
   gestures: {
     title: 'How to operate',
+    questCycle: 'Tap a quest: success → fail → not played',
+    rejectsCycle: 'Tap the rejected track: +1, back to 0 after 5',
+    assassinCycle: 'After three good quests, tap the headline: hit → missed → undecided',
     keyboard: 'With a keyboard',
     numbers: 'Swipe a number up for +1, down for −1',
     clock: 'Clock: swipe the minutes for ±1 minute, the seconds for ±1 second',

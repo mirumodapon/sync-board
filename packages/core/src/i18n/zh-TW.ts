@@ -180,6 +180,9 @@ export default {
   },
   gestures: {
     title: '操作方式',
+    questCycle: '點任務：成功 → 失敗 → 未進行',
+    rejectsCycle: '點否決列：+1，滿 5 次後歸零',
+    assassinCycle: '三次任務成功後點標題：刺中 → 沒刺中 → 未決定',
     keyboard: '接上鍵盤時',
     numbers: '數字往上滑 +1、往下滑 −1',
     clock: '時鐘：在分鐘上滑動 ±1 分，在秒數上滑動 ±1 秒',

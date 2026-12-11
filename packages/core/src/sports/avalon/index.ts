@@ -49,7 +49,8 @@ export interface AvalonOptions {
 }
 
 export interface QuestResult {
-  fails: number
+  /** Fail cards played; null when set by a tap on a solo board (count not known). */
+  fails: number | null
   success: boolean
 }
 
@@ -67,7 +68,13 @@ export interface AvalonState {
   phase: AvalonPhase
   winner: AvalonWinner | null
   reason: AvalonReason | null
+  /** The assassin's pick once three quests succeeded; missing means not yet. */
+  assassin?: AssassinResult | null
 }
+
+export type AssassinResult = 'hit' | 'miss'
+export const QUEST_CYCLE = [null, 'success', 'fail'] as const
+export const ASSASSIN_CYCLE = [null, 'hit', 'miss'] as const
 
 /** The quest being played: the first one without a result (the last one when all are done). */
 export const currentQuest = (s: AvalonState) => {
@@ -94,6 +101,35 @@ const initial = (options: AvalonOptions): { sport: AvalonState; timers: BoardSta
   },
   timers: { talk: createTimer('down', options.talkMs) },
 })
+
+/**
+ * Phase and winner follow from the data (quests, rejected teams, the assassin's pick), so any
+ * of them can be changed in any order, e.g. tapped round on a solo board. `playing` is the phase
+ * while nobody has won yet.
+ */
+export function settle(s: AvalonState, playing: 'vote' | 'quest' = 'vote'): AvalonState {
+  const { good, evil } = tally(s)
+  const end = (winner: AvalonWinner, reason: AvalonReason): AvalonState => ({
+    ...s,
+    phase: 'over',
+    winner,
+    reason,
+  })
+  if (evil >= 3) return end('evil', 'quests')
+  if (s.rejects >= MAX_REJECTS) return end('evil', 'rejects')
+  if (good >= 3) {
+    if (s.assassin === 'hit') return end('evil', 'assassin')
+    if (s.assassin === 'miss') return end('good', 'quests')
+    return { ...s, phase: 'assassin', winner: null, reason: null }
+  }
+  // Fewer than three good quests: an earlier pick no longer counts.
+  return { ...s, phase: playing, winner: null, reason: null, assassin: null }
+}
+/** The assassin may choose: three good quests, evil has not already won. */
+export const assassinUp = (s: AvalonState) => {
+  const { good, evil } = tally(s)
+  return good >= 3 && evil < 3 && s.rejects < MAX_REJECTS
+}
 
 const nextSeat = (s: AvalonState) => (s.leader % s.options.players) + 1
 
@@ -176,6 +212,33 @@ export const avalon = defineSport<AvalonState, AvalonOptions>({
       schema: v.object({ hit: v.boolean() }),
       describe: (p) => ({ key: p.hit ? 'avalon.history.hit' : 'avalon.history.miss' }),
     },
+    'quest.set': {
+      schema: v.object({
+        quest: v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(QUESTS - 1)),
+        result: v.nullable(v.picklist(['success', 'fail'])),
+      }),
+      describe: (p) => ({
+        key: `avalon.history.quest${p.result === 'success' ? 'Success' : p.result === 'fail' ? 'Fail' : 'Clear'}`,
+        params: { n: p.quest + 1 },
+      }),
+    },
+    'rejects.set': {
+      schema: v.object({
+        n: v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(MAX_REJECTS)),
+      }),
+      describe: (p) => ({ key: 'avalon.history.rejects', params: { n: p.n } }),
+    },
+    'assassin.set': {
+      schema: v.object({ result: v.nullable(v.picklist(['hit', 'miss'])) }),
+      describe: (p) => ({
+        key:
+          p.result === 'hit'
+            ? 'avalon.history.hit'
+            : p.result === 'miss'
+              ? 'avalon.history.miss'
+              : 'avalon.history.assassinClear',
+      }),
+    },
     'leader.set': {
       schema: v.object({
         seat: v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(MAX_PLAYERS)),
@@ -210,13 +273,9 @@ export const avalon = defineSport<AvalonState, AvalonOptions>({
             sport: { ...s, phase: 'quest', rejects: 0, leader: nextSeat(s) },
             timers: freshTalk,
           }
-        const rejects = s.rejects + 1
-        const lost = rejects >= MAX_REJECTS
         return {
           ...state,
-          sport: lost
-            ? { ...s, rejects, phase: 'over', winner: 'evil', reason: 'rejects' }
-            : { ...s, rejects, leader: nextSeat(s) },
+          sport: settle({ ...s, rejects: s.rejects + 1, leader: nextSeat(s) }),
           timers: freshTalk,
         }
       }
@@ -227,27 +286,34 @@ export const avalon = defineSport<AvalonState, AvalonOptions>({
         if (p.fails > size) return state
         const result = { fails: p.fails, success: p.fails < failsNeeded(s.options.players, i) }
         const quests = s.quests.map((q, j) => (j === i ? result : q))
-        const next = { ...s, quests }
-        const { good, evil } = tally(next)
-        const sport: AvalonState =
-          evil >= 3
-            ? { ...next, phase: 'over', winner: 'evil', reason: 'quests' }
-            : good >= 3
-              ? { ...next, phase: 'assassin' }
-              : { ...next, phase: 'vote' }
-        return { ...state, sport }
+        return { ...state, sport: settle({ ...s, quests }) }
       }
       case 'assassin.result':
         if (s.phase !== 'assassin') return state
+        return { ...state, sport: settle({ ...s, assassin: p.hit ? 'hit' : 'miss' }) }
+      // Solo-board taps: set one piece of data, the rest follows.
+      case 'quest.set': {
+        const cur = s.quests[p.quest]
+        const now = cur ? (cur.success ? 'success' : 'fail') : null
+        if (p.result === now) return state
+        const quests = s.quests.map((q, j) =>
+          j === p.quest ? (p.result ? { fails: null, success: p.result === 'success' } : null) : q,
+        )
+        const next = { ...s, quests }
+        // Still waiting for the same quest's cards: stay on it.
+        const playing =
+          s.phase === 'quest' && currentQuest(next) === currentQuest(s) ? 'quest' : 'vote'
+        return { ...state, sport: settle(next, playing) }
+      }
+      case 'rejects.set':
+        if (p.n === s.rejects) return state
         return {
           ...state,
-          sport: {
-            ...s,
-            phase: 'over',
-            winner: p.hit ? 'evil' : 'good',
-            reason: p.hit ? 'assassin' : 'quests',
-          },
+          sport: settle({ ...s, rejects: p.n }, s.phase === 'quest' ? 'quest' : 'vote'),
         }
+      case 'assassin.set':
+        if (!assassinUp(s) || (s.assassin ?? null) === p.result) return state
+        return { ...state, sport: settle({ ...s, assassin: p.result }) }
       case 'leader.set':
         if (p.seat > s.options.players || p.seat === s.leader) return state
         return { ...state, sport: { ...s, leader: p.seat } }
@@ -382,17 +448,11 @@ export const avalon = defineSport<AvalonState, AvalonOptions>({
       items: [{ kind: 'value', label: '', value: ({ state }) => phaseLabel(state.sport) }],
     },
     {
-      id: 'table',
+      id: 'leader',
       layout: 'row',
+      // Solo tables track only the board; nobody needs the leader there.
+      visible: ({ solo }) => !solo,
       items: [
-        {
-          kind: 'value',
-          label: { key: 'avalon.rejects' },
-          value: ({ state }) => ({
-            key: 'avalon.rejectsOf',
-            params: { n: state.sport.rejects, max: MAX_REJECTS },
-          }),
-        },
         {
           kind: 'stepper',
           label: { key: 'avalon.leader' },
@@ -404,6 +464,20 @@ export const avalon = defineSport<AvalonState, AvalonOptions>({
           inc: ({ state: { sport: s } }) => ({
             type: 'leader.set',
             payload: { seat: nextSeat(s) },
+          }),
+        },
+      ],
+    },
+    {
+      id: 'table',
+      layout: 'row',
+      items: [
+        {
+          kind: 'value',
+          label: { key: 'avalon.rejects' },
+          value: ({ state }) => ({
+            key: 'avalon.rejectsOf',
+            params: { n: state.sport.rejects, max: MAX_REJECTS },
           }),
         },
         {
@@ -458,8 +532,38 @@ export const avalon = defineSport<AvalonState, AvalonOptions>({
   timerSounds: { talk: 'chime' },
   silentTimers: (state) => (talkOn(state.sport) ? [] : ['talk']),
   signals: ['chime', 'buzzer'],
-  gestureHelp: [g('tap', 'clockTap'), g('vertical', 'clock'), g('left', 'clockReset')],
-  tap: { talk: toggleTalk },
+  gestureHelp: [
+    g('tap', 'questCycle'),
+    g('tap', 'rejectsCycle'),
+    g('tap', 'assassinCycle'),
+    g('tap', 'clockTap'),
+    g('vertical', 'clock'),
+    g('left', 'clockReset'),
+  ],
+  tap: {
+    talk: toggleTalk,
+    // A quest goes round: not played → success → fail → not played.
+    quest: ({ state, item }) => {
+      const i = Number(item)
+      if (!Number.isInteger(i) || i < 0 || i >= QUESTS) return null
+      const q = state.sport.quests[i]
+      const now = q ? (q.success ? 'success' : 'fail') : null
+      const result = QUEST_CYCLE[(QUEST_CYCLE.indexOf(now) + 1) % QUEST_CYCLE.length]!
+      return { type: 'quest.set', payload: { quest: i, result } }
+    },
+    // +1 up to five (evil wins), then back to none.
+    rejects: ({ state }) => ({
+      type: 'rejects.set',
+      payload: { n: (state.sport.rejects + 1) % (MAX_REJECTS + 1) },
+    }),
+    // After three good quests: undecided → hit → missed → undecided.
+    phase: ({ state }) => {
+      if (!assassinUp(state.sport)) return null
+      const now = state.sport.assassin ?? null
+      const result = ASSASSIN_CYCLE[(ASSASSIN_CYCLE.indexOf(now) + 1) % ASSASSIN_CYCLE.length]!
+      return { type: 'assassin.set', payload: { result } }
+    },
+  },
   swipeX: {
     talk: (_c, dir) => (dir < 0 ? { type: 'timer.reset', payload: { ids: ['talk'] } } : null),
   },

@@ -42,6 +42,8 @@ export interface ControlPanelProps {
   disabled?: boolean
   /** Defaults to the sport's controls (the Settings tab passes `sport.settings`). */
   schema?: ControlSchema
+  /** A solo board's panel (sections can hide, e.g. what only a full table needs). */
+  solo?: boolean
 }
 
 // Heights are minimums: long labels (e.g. in English) wrap instead of overflowing.
@@ -405,10 +407,18 @@ function RoleSwitch({ sport, role }: { sport: SportDefinition; role: string | nu
 }
 
 /** Renders a sport's declarative control schema. Used by the controller and solo mode. */
-export function ControlPanel({ sport, state, clock, run, disabled, schema }: ControlPanelProps) {
+export function ControlPanel({
+  sport,
+  state,
+  clock,
+  run,
+  disabled,
+  schema,
+  solo,
+}: ControlPanelProps) {
   // Some labels depend on time (e.g. start vs pause); a slow tick keeps them fresh.
   const now = useTicker(clock, 500)
-  const ctx: ControlContext = { state, now }
+  const ctx: ControlContext = { state, now, ...(solo ? { solo } : {}) }
   const roles = schema ? undefined : sport.controlRoles
   const role = roles?.find((r) => r.id === controlRoles.value[sport.id]) ?? null
   // A role's view: its sections plus those no role claims.
